@@ -6,9 +6,52 @@ PyQuest, Python'u sıfırdan profesyonel seviyeye öğreten bir Electron masaüs
 
 ![PyQuest öğrenme yolu: Python Temelleri bölümünün ders kartları ve günlük hedef paneli](assets/screenshots/ogrenme-yolu.jpg)
 
-## English summary
+## English
 
-PyQuest is an Electron desktop coding academy: 122 Python lessons in 19 chapters plus 12 JavaScript lessons, available in Turkish and English. Python runs inside the app via bundled Pyodide (Python 3.14), so no Python installation is needed. Progress is stored locally on your device. Run with `npm ci` and `npm start`; licensed under MIT.
+PyQuest is a free, open-source desktop app that teaches Python from zero to a professional level. The interface and every lesson are available in **Turkish and English**; the app was built first for Turkish-speaking learners, who have few structured, hands-on Python resources in their own language.
+
+### Why PyQuest
+
+Many beginners watch hours of video tutorials but get stuck the moment they write code on their own. PyQuest makes every lesson active: you read a short explanation, practise with quick exercises, then write and run real code that is checked immediately.
+
+### Highlights
+
+- **122 Python lessons in 19 chapters**, from `print()` to OOP, testing, SQLite, packaging and `async`/`await`, plus 12 JavaScript lessons
+- **Learn → Practise → Code** in every lesson: guide with runnable examples, concept questions and block quizzes, then a coding task
+- **Instant feedback**: output comparison, required constructs and hidden tests; error messages are explained in plain language
+- **Python built in**: code runs on bundled [Pyodide](https://pyodide.org/) (Python 3.14), so learners do not need to install Python, and it works offline
+- **Motivation and memory**: XP, streaks, badges, chapter exams and a spaced-repetition review queue
+- **Private by design**: no account, no telemetry; progress stays on the device and can be exported as a backup file
+- **Accessible**: keyboard navigation, 4.5:1 text contrast in all 9 themes, reduced-motion support
+
+### Download (Windows)
+
+Get the latest zip from [Releases](https://github.com/kodvera/pyquest/releases/latest), extract it and open `PyQuest.exe`. The app is not code-signed yet, so Windows SmartScreen may warn you: choose **More info → Run anyway**. Each release lists the SHA-256 checksum of the zip.
+
+### Run from source
+
+Requires Node.js 22.15 or newer.
+
+```bash
+npm ci
+npm start   # launch the app
+npm test    # 68 tests: lesson solutions, sandbox, storage, build
+```
+
+### How it works
+
+- **Electron** shell with plain HTML/CSS/JS (no framework or bundler). Lessons are data files (`lessons*.js`, `guides*.js`).
+- Learner code runs in a **separate process** with a time limit and output cap, so an infinite loop never freezes the app.
+- The Python process is **sandboxed**: Node's permission model plus a lockdown of Node APIs after Pyodide loads, so lesson code cannot read or write your files, start processes or reach the network. Tests cover known escape paths.
+- JavaScript lessons run on Node with your user's permissions; the app says so before you run them.
+
+### Quality
+
+Every Python lesson solution, hidden test and guide example is executed in CI on each push (both Turkish and English versions), together with security, storage and build tests.
+
+### Contributing
+
+Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/kodvera/pyquest/issues). Please run `npm test` before opening a pull request.
 
 ## Özellikler
 
