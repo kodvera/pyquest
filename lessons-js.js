@@ -1,0 +1,271 @@
+// JavaScript yolu. Veri biçimi lessons-python.js ile aynıdır.
+CHAPTERS.push(
+  {
+    id: 'js-basics',
+    track: 'js',
+    title: 'Bölüm 1: JavaScript Temelleri',
+    subtitle: 'Web’in diliyle ilk adımlar',
+    color: '#e5b968',
+    badge: 'Başlangıç',
+    en: { title: 'Part 1: JavaScript Basics', subtitle: 'First steps in the language of the web', badge: 'Beginner' },
+  },
+  {
+    id: 'js-core',
+    track: 'js',
+    title: 'Bölüm 2: Veri ve Fonksiyonlar',
+    subtitle: 'Diziler, nesneler, fonksiyonlar ve sınıflar',
+    color: '#f09a5b',
+    badge: 'Orta',
+    en: { title: 'Part 2: Data and Functions', subtitle: 'Arrays, objects, functions and classes', badge: 'Intermediate' },
+  },
+);
+
+addLesson(101, 'js-basics', 50, {
+  short: 'console.log', title: 'Merhaba JavaScript',
+  desc: '<p><strong>JavaScript</strong> web sayfalarını canlandıran dildir. Ekrana yazmak için <code>console.log()</code> kullanılır.</p><p>Satır sonuna <code>;</code> koymak iyi bir alışkanlıktır.</p>',
+  task: 'Ekrana "Merhaba JavaScript!" yazdır.',
+  hint: 'Tırnak içindeki yazıyı değiştir. Büyük ve küçük harflere dikkat et.',
+  starter: 'console.log("...");',
+  solution: 'console.log("Merhaba JavaScript!");',
+  out: 'Merhaba JavaScript!',
+  steps: [['console.log("Selam");', 'Parantez içindeki yazdırılır.'], ['Selam', 'Çıktı terminalde görünür.']],
+  quiz: ['Ekrana "Selam" yazdır:', ['console', '.log(', '"Selam"', ')', ';'], ['print', 'echo']],
+}, {
+  short: 'console.log', title: 'Hello JavaScript',
+  desc: '<p><strong>JavaScript</strong> is the language that brings web pages to life. Use <code>console.log()</code> to show text.</p><p>Ending lines with <code>;</code> is a good habit.</p>',
+  task: 'Print "Hello JavaScript!".',
+  hint: 'Change the text inside the quotes. Watch the capital letters.',
+  solution: 'console.log("Hello JavaScript!");',
+  out: 'Hello JavaScript!',
+  steps: [['console.log("Hi");', 'The text in parentheses is printed.'], ['Hi', 'The output shows in the terminal.']],
+  quiz: ['Print "Hi":', ['console', '.log(', '"Hi"', ')', ';'], ['print', 'echo']],
+});
+
+addLesson(102, 'js-basics', 60, {
+  short: 'let / const', title: 'Değişkenler: let ve const',
+  desc: '<p><code>let</code> sonradan değişebilen kutudur. <code>const</code> ise sabittir, yeniden atanamaz.</p>',
+  task: 'puan 10 ile başlasın, 5 artır ve yazdır.',
+  hint: 'puan = puan + 5 ya da puan += 5 yaz.',
+  starter: 'let puan = 10;\nconsole.log(puan);',
+  solution: 'let puan = 10;\npuan += 5;\nconsole.log(puan);',
+  out: '15',
+  steps: [['let puan = 10;', 'Kutu açıldı.'], ['puan += 5;', 'Değer 15 oldu.'], ['const ad = "Ada";', 'Bu kutu sabittir.']],
+  quiz: ['Sabit bir isim tanımla:', ['const', 'ad', '=', '"Ada"', ';'], ['var:', 'def']],
+}, {
+  short: 'let / const', title: 'Variables: let and const',
+  desc: '<p><code>let</code> is a box that can change. <code>const</code> is fixed and cannot be reassigned.</p>',
+  task: 'Start score at 10, add 5 and print it.',
+  hint: 'Write score = score + 5 or score += 5.',
+  starter: 'let score = 10;\nconsole.log(score);',
+  solution: 'let score = 10;\nscore += 5;\nconsole.log(score);',
+  steps: [['let score = 10;', 'A box is opened.'], ['score += 5;', 'The value is now 15.'], ['const name = "Ada";', 'This box is fixed.']],
+  quiz: ['Declare a constant name:', ['const', 'name', '=', '"Ada"', ';'], ['var:', 'def']],
+});
+
+addLesson(103, 'js-basics', 60, {
+  short: 'typeof', title: 'Veri Tipleri',
+  desc: '<p>Temel tipler: <code>string</code> (yazı), <code>number</code> (sayı) ve <code>boolean</code> (doğru/yanlış).</p><p><code>typeof</code> bir değerin tipini söyler.</p>',
+  task: '"Kod", 42 ve true değerlerinin tiplerini alt alta yazdır.',
+  hint: 'Her değer için ayrı console.log(typeof ...) yaz.',
+  starter: 'console.log(typeof "Kod");',
+  solution: 'console.log(typeof "Kod");\nconsole.log(typeof 42);\nconsole.log(typeof true);',
+  out: 'string\nnumber\nboolean',
+  steps: [['typeof "a"', 'string'], ['typeof 3.5', 'number: tam ve ondalık aynı tip.'], ['typeof false', 'boolean']],
+  quiz: ['Bir sayının tipini yazdır:', ['console.log(', 'typeof', '7', ')'], ['type(', 'kind']],
+}, {
+  short: 'typeof', title: 'Data Types',
+  desc: '<p>The basic types are <code>string</code> (text), <code>number</code> and <code>boolean</code> (true/false).</p><p><code>typeof</code> tells you the type of a value.</p>',
+  task: 'Print the types of "Code", 42 and true, one per line.',
+  hint: 'Write a separate console.log(typeof ...) for each value.',
+  starter: 'console.log(typeof "Code");',
+  solution: 'console.log(typeof "Code");\nconsole.log(typeof 42);\nconsole.log(typeof true);',
+  steps: [['typeof "a"', 'string'], ['typeof 3.5', 'number: whole and decimal share it.'], ['typeof false', 'boolean']],
+  quiz: ['Print the type of a number:', ['console.log(', 'typeof', '7', ')'], ['type(', 'kind']],
+});
+
+addLesson(104, 'js-basics', 70, {
+  short: 'Şablonlar', title: 'Şablon Metinler',
+  desc: '<p>Ters tırnak <code>`</code> ile yazılan metne <strong>şablon</strong> denir.</p><p><code>${ad}</code> yazdığın yere değişkenin değeri gelir.</p>',
+  task: 'Şablon metin kullanarak "Ada: 95 puan" yazdır.',
+  hint: 'Tırnak yerine ters tırnak kullan ve değişkenleri ${ } içine al.',
+  starter: 'const ad = "Ada";\nconst skor = 95;\n',
+  solution: 'const ad = "Ada";\nconst skor = 95;\nconsole.log(`${ad}: ${skor} puan`);',
+  out: 'Ada: 95 puan',
+  steps: [['`Selam ${ad}`', 'Boşluk hazır.'], ['ad = "Ada"', 'Değer yerine oturur.'], ['Selam Ada', 'Sonuç.']],
+  quiz: ['Şablon metin yazdır:', ['console.log(', '`Puan: ${puan}`', ')'], ['"Puan: ${puan}"', 'f"Puan"']],
+}, {
+  short: 'Templates', title: 'Template Strings',
+  desc: '<p>Text written with backticks <code>`</code> is a <strong>template string</strong>.</p><p>Wherever you write <code>${name}</code>, the value appears.</p>',
+  task: 'Use a template string to print "Ada: 95 points".',
+  hint: 'Use backticks instead of quotes and wrap variables in ${ }.',
+  starter: 'const name = "Ada";\nconst score = 95;\n',
+  solution: 'const name = "Ada";\nconst score = 95;\nconsole.log(`${name}: ${score} points`);',
+  out: 'Ada: 95 points',
+  steps: [['`Hi ${name}`', 'The slot is ready.'], ['name = "Ada"', 'The value drops in.'], ['Hi Ada', 'The result.']],
+  quiz: ['Print a template string:', ['console.log(', '`Score: ${score}`', ')'], ['"Score: ${score}"', 'f"Score"']],
+});
+
+addLesson(105, 'js-basics', 80, {
+  short: 'if / else', title: 'Kararlar: if ve else',
+  desc: '<p>Koşul parantez içine, çalışacak kod süslü parantez içine yazılır.</p><p>Eşitlik için <code>===</code> kullanılır.</p>',
+  task: 'sicaklik 18. 25 ve üstüyse "Sıcak", 15 ve üstüyse "Ilık", değilse "Soğuk" yazdır.',
+  hint: 'if, else if ve else sırasını kur. En yüksek sınırı önce kontrol et.',
+  starter: 'const sicaklik = 18;\n',
+  solution: 'const sicaklik = 18;\nif (sicaklik >= 25) {\n  console.log("Sıcak");\n} else if (sicaklik >= 15) {\n  console.log("Ilık");\n} else {\n  console.log("Soğuk");\n}',
+  out: 'Ilık',
+  steps: [['if (x >= 25)', 'İlk koşul.'], ['else if (x >= 15)', 'İkinci koşul.'], ['else', 'Hiçbiri tutmazsa.']],
+  quiz: ['Eşitlik koşulu kur:', ['if', '(', 'x === 5', ')', '{'], ['then', ':']],
+}, {
+  short: 'if / else', title: 'Decisions: if and else',
+  desc: '<p>The condition goes in parentheses and the code goes in curly braces.</p><p>Use <code>===</code> to check equality.</p>',
+  task: 'temp is 18. Print "Hot" for 25+, "Warm" for 15+, otherwise "Cold".',
+  hint: 'Chain if, else if and else. Check the highest limit first.',
+  starter: 'const temp = 18;\n',
+  solution: 'const temp = 18;\nif (temp >= 25) {\n  console.log("Hot");\n} else if (temp >= 15) {\n  console.log("Warm");\n} else {\n  console.log("Cold");\n}',
+  out: 'Warm',
+  steps: [['if (x >= 25)', 'First condition.'], ['else if (x >= 15)', 'Second condition.'], ['else', 'When nothing matches.']],
+  quiz: ['Build an equality check:', ['if', '(', 'x === 5', ')', '{'], ['then', ':']],
+});
+
+addLesson(106, 'js-basics', 90, {
+  short: 'for', title: 'for Döngüsü',
+  desc: '<p><code>for</code> üç parçadan oluşur: başlangıç, koşul ve artış.</p><p><code>for (let i = 1; i <= 3; i++)</code> üç kez döner.</p>',
+  task: '1’den 4’e kadar sayıların karelerini yazdır.',
+  hint: 'Koşul i <= 4 olsun ve i * i yazdır.',
+  starter: 'for (let i = 1; i <= 4; i++) {\n  console.log(i);\n}',
+  solution: 'for (let i = 1; i <= 4; i++) {\n  console.log(i * i);\n}',
+  out: '1\n4\n9\n16',
+  steps: [['let i = 1', 'Başlangıç.'], ['i <= 4', 'Devam koşulu.'], ['i++', 'Her turda 1 artar.']],
+  quiz: ['Döngü başlığını kur:', ['for (', 'let i = 0;', 'i < 3;', 'i++', ')'], ['in range', 'i--']],
+}, {
+  short: 'for', title: 'The for Loop',
+  desc: '<p>A <code>for</code> loop has three parts: start, condition and step.</p><p><code>for (let i = 1; i <= 3; i++)</code> runs three times.</p>',
+  task: 'Print the squares of the numbers 1 to 4.',
+  hint: 'Use i <= 4 as the condition and print i * i.',
+  steps: [['let i = 1', 'The start.'], ['i <= 4', 'Keep going while true.'], ['i++', 'Adds 1 each round.']],
+  quiz: ['Build the loop header:', ['for (', 'let i = 0;', 'i < 3;', 'i++', ')'], ['in range', 'i--']],
+});
+
+addLesson(107, 'js-core', 100, {
+  short: 'Diziler', title: 'Diziler (Array)',
+  desc: '<p>Diziler sıralı listelerdir ve sayma 0’dan başlar.</p><p><code>.push()</code> sona ekler, <code>.length</code> eleman sayısını verir.</p>',
+  task: 'sayilar dizisine 40 ekle. İlk elemanı ve uzunluğu yazdır.',
+  hint: 'push ile ekle, [0] ile ilk elemana eriş.',
+  starter: 'const sayilar = [10, 20, 30];\n',
+  solution: 'const sayilar = [10, 20, 30];\nsayilar.push(40);\nconsole.log(sayilar[0]);\nconsole.log(sayilar.length);',
+  out: '10\n4',
+  steps: [['[10, 20, 30]', 'Üç elemanlı dizi.'], ['push(40)', 'Sona eklenir.'], ['length', '4 olur.']],
+  quiz: ['Diziye eleman ekle:', ['liste', '.push(', '5', ')', ';'], ['.append(', '.add(']],
+}, {
+  short: 'Arrays', title: 'Arrays',
+  desc: '<p>Arrays are ordered lists and counting starts at 0.</p><p><code>.push()</code> adds to the end and <code>.length</code> counts items.</p>',
+  task: 'Add 40 to numbers. Print the first item and the length.',
+  hint: 'Add with push and read the first item with [0].',
+  starter: 'const numbers = [10, 20, 30];\n',
+  solution: 'const numbers = [10, 20, 30];\nnumbers.push(40);\nconsole.log(numbers[0]);\nconsole.log(numbers.length);',
+  steps: [['[10, 20, 30]', 'Three items.'], ['push(40)', 'Added to the end.'], ['length', 'It becomes 4.']],
+  quiz: ['Add an item to an array:', ['list', '.push(', '5', ')', ';'], ['.append(', '.add(']],
+});
+
+addLesson(108, 'js-core', 100, {
+  short: 'Nesneler', title: 'Nesneler (Object)',
+  desc: '<p>Nesneler bilgiyi <strong>anahtar: değer</strong> olarak saklar.</p><p>Değere nokta ile ulaşırsın: <code>oyuncu.ad</code>.</p>',
+  task: 'profil nesnesindeki puanı 100 yap ve yazdır.',
+  hint: 'profil.puan alanına yeni değer ata.',
+  starter: 'const profil = { ad: "Ali", puan: 80 };\n',
+  solution: 'const profil = { ad: "Ali", puan: 80 };\nprofil.puan = 100;\nconsole.log(profil.puan);',
+  out: '100',
+  steps: [['{ ad: "Ali" }', 'Anahtar ve değer.'], ['profil.ad', '"Ali" okunur.'], ['profil.puan = 100', 'Değer güncellenir.']],
+  quiz: ['Nesneden adı yazdır:', ['console.log(', 'kisi', '.ad', ')'], ['->ad', '[ad']],
+}, {
+  short: 'Objects', title: 'Objects',
+  desc: '<p>Objects store data as <strong>key: value</strong> pairs.</p><p>Read a value with a dot: <code>player.name</code>.</p>',
+  task: 'Set the score in profile to 100 and print it.',
+  hint: 'Assign a new value to profile.score.',
+  starter: 'const profile = { name: "Ali", score: 80 };\n',
+  solution: 'const profile = { name: "Ali", score: 80 };\nprofile.score = 100;\nconsole.log(profile.score);',
+  steps: [['{ name: "Ali" }', 'Key and value.'], ['profile.name', 'Reads "Ali".'], ['profile.score = 100', 'The value is updated.']],
+  quiz: ['Print the name from an object:', ['console.log(', 'user', '.name', ')'], ['->name', '[name']],
+});
+
+addLesson(109, 'js-core', 110, {
+  short: 'function', title: 'Fonksiyonlar',
+  desc: '<p><code>function</code> ile tekrar kullanılabilir komut yazarsın.</p><p><code>return</code> sonucu geri verir.</p>',
+  task: 'ikiKati fonksiyonu sayıyı 2 ile çarpıp döndürsün. ikiKati(21) yazdır.',
+  hint: 'Fonksiyonun içinde return ile sonucu ver.',
+  starter: 'function ikiKati(n) {\n  // return yaz\n}\n\nconsole.log(ikiKati(21));',
+  solution: 'function ikiKati(n) {\n  return n * 2;\n}\n\nconsole.log(ikiKati(21));',
+  out: '42',
+  steps: [['ikiKati(21)', 'Girdi gönderilir.'], ['return n * 2', 'Hesap yapılır.'], ['42', 'Sonuç döner.']],
+  quiz: ['Fonksiyon başlığı kur:', ['function', 'topla', '(a, b)', '{'], ['def', ':']],
+}, {
+  short: 'function', title: 'Functions',
+  desc: '<p>With <code>function</code> you write a command you can reuse.</p><p><code>return</code> hands back the result.</p>',
+  task: 'Make double return the number times 2. Print double(21).',
+  hint: 'Use return inside the function.',
+  starter: 'function double(n) {\n  // write return\n}\n\nconsole.log(double(21));',
+  solution: 'function double(n) {\n  return n * 2;\n}\n\nconsole.log(double(21));',
+  steps: [['double(21)', 'The input is sent.'], ['return n * 2', 'It calculates.'], ['42', 'The result comes back.']],
+  quiz: ['Build a function header:', ['function', 'add', '(a, b)', '{'], ['def', ':']],
+});
+
+addLesson(110, 'js-core', 130, {
+  short: 'map / filter', title: 'Ok Fonksiyonları, map ve filter',
+  desc: '<p><code>x => x * 2</code> kısa bir fonksiyondur.</p><p><code>.filter()</code> uyanları seçer, <code>.map()</code> her elemanı dönüştürür.</p>',
+  task: 'Çift sayıları seç, 10 ile çarp ve .join(", ") ile yazdır.',
+  hint: 'Önce filter, sonra map uygula. Çift sayının 2’ye bölümünden kalan 0’dır.',
+  starter: 'const sayilar = [1, 2, 3, 4];\n',
+  solution: 'const sayilar = [1, 2, 3, 4];\nconst sonuc = sayilar.filter(x => x % 2 === 0).map(x => x * 10);\nconsole.log(sonuc.join(", "));',
+  out: '20, 40',
+  steps: [['[1, 2, 3, 4]', 'Kaynak dizi.'], ['filter → [2, 4]', 'Çiftler kaldı.'], ['map → [20, 40]', 'Her biri 10 katı oldu.']],
+  quiz: ['Her sayıyı iki katına çevir:', ['sayilar', '.map(', 'x => x * 2', ')'], ['.each(', 'x -> x']],
+}, {
+  short: 'map / filter', title: 'Arrow Functions, map and filter',
+  desc: '<p><code>x => x * 2</code> is a short function.</p><p><code>.filter()</code> picks matches and <code>.map()</code> transforms every item.</p>',
+  task: 'Pick the even numbers, multiply by 10 and print with .join(", ").',
+  hint: 'Apply filter first, then map. An even number has remainder 0 when divided by 2.',
+  starter: 'const numbers = [1, 2, 3, 4];\n',
+  solution: 'const numbers = [1, 2, 3, 4];\nconst result = numbers.filter(x => x % 2 === 0).map(x => x * 10);\nconsole.log(result.join(", "));',
+  steps: [['[1, 2, 3, 4]', 'The source array.'], ['filter → [2, 4]', 'Only evens remain.'], ['map → [20, 40]', 'Each is ten times bigger.']],
+  quiz: ['Double every number:', ['numbers', '.map(', 'x => x * 2', ')'], ['.each(', 'x -> x']],
+});
+
+addLesson(111, 'js-core', 150, {
+  short: 'class', title: 'Sınıflar',
+  desc: '<p><code>class</code> nesne üretmek için kalıptır.</p><p><code>constructor</code> yeni nesne doğarken çalışır; <code>this</code> o nesnedir.</p>',
+  task: 'Araba sınıfından "Togg" markalı nesne üret ve markasını yazdır.',
+  hint: 'new anahtar kelimesiyle nesne oluştur.',
+  starter: 'class Araba {\n  constructor(marka) {\n    this.marka = marka;\n  }\n}\n',
+  solution: 'class Araba {\n  constructor(marka) {\n    this.marka = marka;\n  }\n}\nconst a = new Araba("Togg");\nconsole.log(a.marka);',
+  out: 'Togg',
+  steps: [['class Araba', 'Kalıp.'], ['new Araba("Togg")', 'Nesne üretildi.'], ['a.marka', '"Togg"']],
+  quiz: ['Yeni nesne oluştur:', ['const a', '=', 'new', 'Araba("Togg")'], ['create', 'make']],
+}, {
+  short: 'class', title: 'Classes',
+  desc: '<p>A <code>class</code> is a blueprint for making objects.</p><p>The <code>constructor</code> runs when an object is born; <code>this</code> is that object.</p>',
+  task: 'Create a "Togg" car from the Car class and print its brand.',
+  hint: 'Create the object with the new keyword.',
+  starter: 'class Car {\n  constructor(brand) {\n    this.brand = brand;\n  }\n}\n',
+  solution: 'class Car {\n  constructor(brand) {\n    this.brand = brand;\n  }\n}\nconst car = new Car("Togg");\nconsole.log(car.brand);',
+  steps: [['class Car', 'The blueprint.'], ['new Car("Togg")', 'An object is made.'], ['car.brand', '"Togg"']],
+  quiz: ['Create a new object:', ['const car', '=', 'new', 'Car("Togg")'], ['create', 'make']],
+});
+
+addLesson(112, 'js-core', 200, {
+  short: 'FizzBuzz', title: 'Final: JavaScript FizzBuzz',
+  desc: '<p>Son görev! 1’den 15’e kadar say.</p><p>3’e bölünene <code>Fizz</code>, 5’e bölünene <code>Buzz</code>, ikisine bölünene <code>FizzBuzz</code> yaz. Diğerlerinde sayıyı yaz.</p>',
+  task: '1–15 için FizzBuzz kuralını uygula ve alt alta yazdır.',
+  hint: 'Önce iki sayıya birden bölünme durumunu && ile kontrol et.',
+  starter: 'for (let n = 1; n <= 15; n++) {\n  console.log(n);\n}',
+  solution: 'for (let n = 1; n <= 15; n++) {\n  if (n % 3 === 0 && n % 5 === 0) console.log("FizzBuzz");\n  else if (n % 3 === 0) console.log("Fizz");\n  else if (n % 5 === 0) console.log("Buzz");\n  else console.log(n);\n}',
+  out: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz',
+  steps: [['3 → Fizz', '3’e bölünür.'], ['5 → Buzz', '5’e bölünür.'], ['15 → FizzBuzz', 'İkisine de bölünür.']],
+  quiz: ['İkisine de bölünme koşulu:', ['n % 3 === 0', '&&', 'n % 5 === 0'], ['||', 'and']],
+}, {
+  short: 'FizzBuzz', title: 'Final: JavaScript FizzBuzz',
+  desc: '<p>The last mission! Count from 1 to 15.</p><p>Print <code>Fizz</code> for multiples of 3, <code>Buzz</code> for 5, <code>FizzBuzz</code> for both, otherwise the number.</p>',
+  task: 'Apply the FizzBuzz rule to 1–15, one result per line.',
+  hint: 'First check divisibility by both numbers with &&.',
+  steps: [['3 → Fizz', 'Divisible by 3.'], ['5 → Buzz', 'Divisible by 5.'], ['15 → FizzBuzz', 'Divisible by both.']],
+  quiz: ['Condition for both:', ['n % 3 === 0', '&&', 'n % 5 === 0'], ['||', 'and']],
+});

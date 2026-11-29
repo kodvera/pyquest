@@ -1,0 +1,8 @@
+﻿PyQuest-App/
+PyQuest-App-backup-*/
+node_modules/
+*.bak
+.claude/
+*.log
+dist/
+out/

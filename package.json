@@ -1,0 +1,27 @@
+{
+  "name": "pyquest",
+  "version": "3.0.0",
+  "description": "PyQuest - Python'u sıfırdan profesyonel seviyeye öğreten kodlama akademisi",
+  "author": "Salyh Gurbanow",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rikemade/pyquest.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rikemade/pyquest/issues"
+  },
+  "homepage": "https://github.com/rikemade/pyquest#readme",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "node build-exe.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  },
+  "dependencies": {
+    "pyodide": "314.0.8"
+  }
+}

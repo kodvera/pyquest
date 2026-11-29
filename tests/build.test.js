@@ -1,0 +1,51 @@
+// build-exe.js sahte dosya sistemiyle çalıştırılır: hiçbir şey paketlenmez, kopyalananlar kaydedilir.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+
+function packagedFiles() {
+  const copied = new Set();
+  const fakeFs = {
+    existsSync: () => true, mkdirSync() {}, writeFileSync() {}, rmSync() {}, renameSync() {}, readdirSync: () => [],
+    readFileSync: fs.readFileSync, statSync: fs.statSync,
+    copyFileSync: (from) => copied.add(path.relative(root, from).replaceAll('\\', '/')),
+    cpSync: (from) => copied.add(path.relative(root, from).replaceAll('\\', '/')),
+  };
+  const modules = { fs: fakeFs, path, zlib: require('node:zlib'), child_process: { execSync() {}, execFileSync() {}, spawnSync: () => ({ status: 0 }) } };
+  vm.runInNewContext(read('build-exe.js'), {
+    require: (name) => {
+      const found = modules[name.replace(/^node:/, '')];
+      if (!found) throw new Error(`build-exe.js requires ${name}; add a safe fake to this test`);
+      return found;
+    },
+    __dirname: root, Buffer, console: { log() {}, warn() {}, error() {} },
+    process: { argv: ['node', 'build-exe.js', '--replace-existing'], env: { USERPROFILE: 'C:/fake' }, exit() {} },
+  });
+  return copied;
+}
+
+const local = (text) => [...text.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+)"/g)].map((match) => match[1]);
+
+test('everything index.html loads exists and is packaged', () => {
+  const copied = packagedFiles();
+  const used = local(read('index.html'));
+  assert.ok(used.includes('app.js') && used.includes('styles.css'));
+  assert.deepEqual(used.filter((file) => !fs.existsSync(path.join(root, file))), [], 'missing on disk');
+  assert.deepEqual(used.filter((file) => !copied.has(file)), [], 'missing from the package');
+});
+
+test('every packaged file exists, including local modules the app requires', () => {
+  const copied = packagedFiles();
+  assert.deepEqual([...copied].filter((file) => !fs.existsSync(path.join(root, file))), []);
+  const needed = ['package.json', 'index.html', 'main.js', 'preload.js', 'py-runner.js'];
+  for (const file of copied) {
+    if (!file.endsWith('.js')) continue;
+    for (const match of read(file).matchAll(/(?:require\(|path\.join\(__dirname, )'(?:\.\/)?([\w./-]+?\.(?:js|json|html|png|ico))'/g)) needed.push(match[1]);
+  }
+  assert.deepEqual([...new Set(needed)].filter((file) => !copied.has(file)), []);
+});

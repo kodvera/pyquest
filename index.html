@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-j/n92wqjMpwn9vn3xoTZpUVK+aqkuJDuDefLtEtvG5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <title>PyQuest — Python Öğrenme Alanı</title>
+  <script>try{var t=localStorage.getItem('pyquest_theme_v1')||'dark',l={light:1,paper:1,mint:1};document.documentElement.dataset.skin=t;document.documentElement.dataset.theme=l[t]?'light':'dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-viewport">Ana içeriğe geç</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="fx-layer" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog class="snippet-dialog" id="snippet-dialog" aria-labelledby="snippet-title">
+    <form method="dialog">
+      <label id="snippet-title" for="snippet-name">Bu kod parçasına bir ad ver</label>
+      <input id="snippet-name" type="text" maxlength="60" autocomplete="off" required>
+      <div class="snippet-actions">
+        <button class="duo-btn duo-cyan small-btn" value="save">Kaydet</button>
+        <button class="duo-btn duo-ghost small-btn" value="cancel" formnovalidate>Vazgeç</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="celebrate hidden" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
+    <div class="celebrate-card">
+      <div class="celebrate-ring" data-icon="trophy" data-size="34" aria-hidden="true"></div>
+      <h2 id="celebrate-title">Ders tamamlandı!</h2>
+      <p id="celebrate-lesson"></p>
+      <div class="celebrate-stats">
+        <div><strong id="celebrate-xp">+0</strong><span>XP</span></div>
+        <div><strong id="celebrate-streak">0</strong><span>Günlük seri</span></div>
+        <div><strong id="celebrate-done">0</strong><span>Tamamlanan</span></div>
+      </div>
+      <div class="celebrate-actions">
+        <button class="duo-btn duo-ghost" id="celebrate-close" type="button">Kapat</button>
+        <button class="duo-btn duo-cyan" id="celebrate-next" type="button">Sonraki ders</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="nav-rail" aria-label="Ana Menü">
+      <div class="brand">
+        <div class="brand-logo" data-icon="brand" data-size="18" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1>PyQuest</h1>
+          <span class="brand-sub">Python Akademisi</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Kenar çubuğunu daralt" aria-expanded="true" title="Kenar çubuğunu daralt">
+          <span class="btn-ico" data-icon="chevLeft" data-size="16" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav class="nav-links" aria-label="Ana Navigasyon">
+        <span class="nav-section-label">Genel</span>
+        <button class="nav-btn active" data-view="dashboard" aria-current="page">
+          <span class="nav-icon" data-icon="grid" data-size="16"></span>
+          <span>Genel Bakış</span>
+        </button>
+        <button class="nav-btn" data-view="path">
+          <span class="nav-icon" data-icon="map" data-size="16"></span>
+          <span>Öğrenme Yolu</span>
+        </button>
+        <button class="nav-btn" data-view="lesson">
+          <span class="nav-icon" data-icon="bolt" data-size="16"></span>
+          <span>Aktif Ders</span>
+        </button>
+
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Araçlar</span>
+        <button class="nav-btn" data-view="review">
+          <span class="nav-icon" data-icon="replay" data-size="16"></span>
+          <span>Tekrar</span>
+          <span class="nav-badge hidden" id="nav-review-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="sandbox">
+          <span class="nav-icon" data-icon="terminal" data-size="16"></span>
+          <span>Kod Laboratuvarı</span>
+        </button>
+        <button class="nav-btn" data-view="badges">
+          <span class="nav-icon" data-icon="trophy" data-size="16"></span>
+          <span>Başarımlar</span>
+          <span class="nav-badge hidden" id="nav-badge-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="stats">
+          <span class="nav-icon" data-icon="chart" data-size="16"></span>
+          <span>İstatistikler</span>
+        </button>
+
+        <div class="nav-divider"></div>
+        <button class="nav-btn" data-view="settings">
+          <span class="nav-icon" data-icon="cog" data-size="16"></span>
+          <span>Ayarlar</span>
+        </button>
+        <button class="nav-btn" data-view="about">
+          <span class="nav-icon" data-icon="info" data-size="16"></span>
+          <span>Hakkında</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="hud-card" aria-label="İlerleme Özeti">
+          <div class="hud-row">
+            <span class="hud-label"><span class="hud-ico flame" data-icon="flame" data-size="14"></span> <span class="hud-name">Seri</span></span>
+            <strong id="hud-streak">0 Gün</strong>
+          </div>
+          <div class="hud-row" id="xp-target">
+            <span class="hud-label"><span class="hud-ico gem" data-icon="gem" data-size="14"></span> <span class="hud-name">XP</span></span>
+            <strong id="hud-xp">0</strong>
+          </div>
+          <div class="hud-row">
+            <span class="hud-label"><span class="hud-ico grad" data-icon="grad" data-size="14"></span> <span class="hud-name">Seviye</span></span>
+            <strong id="hud-level">1</strong>
+          </div>
+          <div class="xp-meta"><span id="hud-xp-next">Sonraki seviyeye 200 XP</span></div>
+          <div class="xp-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" id="hud-xp-progressbar">
+            <div class="xp-bar-fill" id="hud-xp-bar"></div>
+          </div>
+        </div>
+
+        <div class="footer-toggles">
+          <button class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Sesler">
+            <span class="btn-ico" id="sound-ico" data-icon="volumeOn" data-size="14"></span>
+            <span id="sound-label">Sesler Açık</span>
+          </button>
+          <button class="sound-toggle" id="bg-toggle" aria-pressed="true" title="Arka Plan">
+            <span class="btn-ico" data-icon="sparkles" data-size="14"></span>
+            <span id="bg-label">Canlı Sahne</span>
+          </button>
+        </div>
+        <button class="sound-toggle" id="lang-toggle" type="button" title="Language / Dil">
+          <span class="btn-ico" data-icon="map" data-size="14" aria-hidden="true"></span>
+          <span>English</span>
+        </button>
+        <button class="profile-card" id="profile-settings" type="button" aria-label="Yerel profili ve ayarları aç">
+          <span class="profile-avatar" aria-hidden="true">P</span>
+          <span class="profile-copy"><strong id="profile-name">Öğrenci</strong><small>Bu cihazda saklanır</small></span>
+          <span class="btn-ico" data-icon="cog" data-size="15" aria-hidden="true"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="viewport" id="main-viewport" tabindex="-1">
+
+      <!-- VIEW: DASHBOARD -->
+      <section class="view active" id="view-dashboard" aria-label="Dashboard">
+        <header class="path-topbar">
+          <div>
+            <h2>Genel Bakış</h2>
+            <p id="dashboard-greeting">İlerleme ve çalışma hedeflerin</p>
+          </div>
+          <div class="path-stats">
+            <button class="duo-btn duo-ghost small-btn" id="cmd-trigger" title="Komut paleti (Ctrl+K)" aria-label="Ders ve ekran ara, Ctrl+K" aria-haspopup="dialog" aria-expanded="false">
+              <span class="btn-ico" data-icon="search" data-size="14" aria-hidden="true"></span>
+              <span>Ara</span>
+              <span class="cmd-kbd">Ctrl+K</span>
+            </button>
+          </div>
+        </header>
+        <div class="dashboard-grid" id="dashboard-grid"></div>
+      </section>
+
+      <!-- VIEW: SKILL PATH -->
+      <section class="view" id="view-path" aria-label="Öğrenme Yolu">
+        <header class="path-topbar">
+          <div>
+            <h2>Öğrenme Yolu</h2>
+            <p>Adım adım ustalığa ilerle</p>
+          </div>
+          <div class="path-stats">
+            <div class="track-switch" role="group" aria-label="Programlama dili">
+              <button type="button" data-track="python" aria-pressed="true">Python</button>
+              <button type="button" data-track="js" aria-pressed="false">JavaScript</button>
+            </div>
+            <label class="search-field" for="lesson-search">
+              <span class="btn-ico" data-icon="search" data-size="14" aria-hidden="true"></span>
+              <input id="lesson-search" type="search" name="lesson-search" autocomplete="off" placeholder="Ders ara…" aria-label="Öğrenme yolunda ders ara">
+            </label>
+            <span class="stat-pill blue" id="path-progress-pill">0 / 15 Ders</span>
+            <button class="duo-btn duo-cyan small-btn" id="continue-btn">
+              <span>Devam Et</span>
+              <span class="btn-ico" data-icon="arrowRight" data-size="14"></span>
+            </button>
+          </div>
+        </header>
+        <div class="path-workspace">
+          <div class="path-scroll" id="path-container"></div>
+          <aside class="path-sidebar" aria-label="Günlük Hedefler">
+            <div class="side-card guide-card">
+              <div class="guide-icon"><span class="btn-ico" data-icon="book" data-size="20" aria-hidden="true"></span></div>
+              <div class="guide-copy">
+                <span class="side-kicker">ÖĞRENME NOTU</span>
+                <p id="mascot-tip">İlk dersini tamamlayınca ilerlemen burada görünür.</p>
+              </div>
+            </div>
+            <div class="side-card next-lesson-card">
+              <div class="side-card-head">
+                <span class="head-title">
+                  <span class="btn-ico side-ico-green" data-icon="bolt" data-size="14"></span>
+                  <span>Sıradaki Ders</span>
+                </span>
+                <span class="xp-pill" id="side-next-xp">+50 XP</span>
+              </div>
+              <h3 id="side-next-title">1. Merhaba Python!</h3>
+              <p id="side-next-desc">Sıradaki dersi tamamla.</p>
+              <button class="duo-btn duo-cyan full-btn small-btn" id="side-start-btn">
+                <span>Derse Başla</span>
+                <span class="btn-ico" data-icon="arrowRight" data-size="14"></span>
+              </button>
+            </div>
+            <div class="side-card">
+              <div class="side-card-head">
+                <span class="head-title">
+                  <span class="btn-ico side-ico-gold" data-icon="target" data-size="14"></span>
+                  <span>Günlük Hedef</span>
+                </span>
+                <span class="side-meta" id="daily-goal-text">0 / 100 XP</span>
+              </div>
+              <div class="xp-bar-bg">
+                <div class="xp-bar-fill daily-fill" id="daily-goal-bar"></div>
+              </div>
+              <p class="side-sub" id="daily-goal-sub">Bugünkü hedefi tamamlamak için ders çöz!</p>
+            </div>
+            <div class="side-card">
+              <div class="side-card-head">
+                <span class="head-title">
+                  <span class="btn-ico side-ico-purple" data-icon="trophy" data-size="14"></span>
+                  <span>Sonraki Rozet</span>
+                </span>
+                <span class="side-meta" id="side-badge-meta">0 / 6</span>
+              </div>
+              <div class="next-badge-row">
+                <div class="next-badge-ico" id="side-badge-ico"></div>
+                <div>
+                  <strong id="side-badge-title">Temel Usta</strong>
+                  <p class="side-sub" id="side-badge-desc">Bölüm 1'i tamamla</p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW: LESSON STUDIO -->
+      <section class="view" id="view-lesson" aria-label="Aktif Ders">
+        <header class="lesson-topbar">
+          <button class="duo-btn duo-ghost small-btn" id="back-to-path">
+            <span class="btn-ico" data-icon="arrowLeft" data-size="14"></span>
+            <span>Geri</span>
+          </button>
+          <div class="lesson-progress-wrap">
+            <div class="lesson-progress-track">
+              <div class="lesson-progress-fill" id="lesson-step-bar"></div>
+            </div>
+            <span class="step-label" id="lesson-step-label">Adım 1/3</span>
+          </div>
+          <div class="lesson-hud-mini">
+            <span class="badge-pill" id="lesson-chapter-badge">Beginner</span>
+            <span class="xp-pill" id="lesson-xp-pill">+50 XP</span>
+          </div>
+        </header>
+        <div class="studio-grid">
+          <!-- Left: Theory + Quiz -->
+          <div class="studio-left">
+            <h2 id="lesson-title">Ders Başlığı</h2>
+            <div class="step-tabs" role="tablist" aria-label="Ders adımları">
+              <button type="button" role="tab" id="step-tab-learn" data-lesson-step="learn" aria-selected="true" aria-controls="lesson-meta lesson-desc lesson-guide" tabindex="0">1. Öğren</button>
+              <button type="button" role="tab" id="step-tab-practice" data-lesson-step="practice" aria-selected="false" aria-controls="exercise-host" tabindex="-1">2. Alıştır</button>
+              <button type="button" role="tab" id="step-tab-code" data-lesson-step="code" aria-selected="false" aria-controls="lesson-code-panel" tabindex="-1">3. Kodla</button>
+            </div>
+            <div class="lesson-meta" id="lesson-meta"></div>
+            <div class="lesson-desc" id="lesson-desc"></div>
+            <div class="lesson-guide" id="lesson-guide"></div>
+            <div class="stage-card">
+              <div class="stage-head">
+                <span class="head-title">
+                  <span class="btn-ico" data-icon="film" data-size="14"></span>
+                  <span>Görsel Simülasyon</span>
+                </span>
+                <div class="stage-controls">
+                  <button class="mini-btn" id="play-anim" title="Oynat/Duraklat">
+                    <span class="btn-ico" id="play-anim-ico" data-icon="pause" data-size="12"></span>
+                    <span id="play-anim-label">Duraklat</span>
+                  </button>
+                  <button class="mini-btn" id="step-anim" title="Sonraki adım">
+                    <span class="btn-ico" data-icon="stepForward" data-size="12"></span>
+                  </button>
+                  <button class="mini-btn" id="replay-anim" title="Baştan oynat">
+                    <span class="btn-ico" data-icon="replay" data-size="12"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="anim-stage" id="anim-stage"></div>
+              <div class="stage-timeline"><div class="stage-timeline-fill" id="stage-timeline-fill"></div></div>
+              <div class="stage-caption" id="anim-caption"></div>
+            </div>
+            <button class="duo-btn duo-cyan" id="to-practice" type="button">Alıştırmaya geç</button>
+            <div id="exercise-host" role="tabpanel" aria-labelledby="step-tab-practice"></div>
+          </div>
+          <!-- Right: Code Editor + Terminal -->
+          <div class="studio-right" id="lesson-code-panel" role="tabpanel" aria-labelledby="step-tab-code">
+            <div class="task-banner">
+              <div class="task-title">
+                <span class="btn-ico" data-icon="target" data-size="14"></span>
+                <span>Kodlama Görevi</span>
+              </div>
+              <p id="lesson-task"></p>
+              <p class="task-criteria" id="lesson-criteria"></p>
+              <div class="task-helpers">
+                <button class="link-btn" id="hint-btn" aria-expanded="false">
+                  <span class="btn-ico" data-icon="bulb" data-size="12" aria-hidden="true"></span>
+                  <span>İpucu</span>
+                </button>
+                <button class="link-btn" id="lesson-load-starter">
+                  <span>Başlangıç kodunu yükle</span>
+                </button>
+                <button class="link-btn" id="solution-btn">
+                  <span class="btn-ico" data-icon="key" data-size="12" aria-hidden="true"></span>
+                  <span>Çözümü göster</span>
+                </button>
+              </div>
+              <pre class="hint-box hidden" id="hint-box"></pre>
+            </div>
+            <div class="ide-box">
+              <div class="ide-toolbar">
+                <div class="ide-tabs">
+                  <span class="ide-tab active">
+                    <span class="btn-ico" data-icon="fileCode" data-size="14"></span>
+                    <span id="lesson-filename">main.py</span>
+                  </span>
+                  <span class="ide-shortcut">Ctrl+Enter → Çalıştır</span>
+                  <span class="ide-shortcut tab-hint" id="lesson-editor-hint" aria-live="polite">Esc, sonra Tab → editörden çık</span>
+                </div>
+                <div class="ide-btns">
+                  <button class="duo-btn duo-ghost small-btn" id="copy-lesson-code" type="button">Kodu kopyala</button>
+                  <button class="duo-btn duo-ghost small-btn" id="reset-code">
+                    <span class="btn-ico" data-icon="replay" data-size="12" aria-hidden="true"></span>
+                    <span>Sıfırla</span>
+                  </button>
+                  <button class="duo-btn duo-cyan small-btn" id="run-code">
+                    <span class="btn-ico" data-icon="play" data-size="12" aria-hidden="true"></span>
+                    <span>Çalıştır</span>
+                  </button>
+                </div>
+              </div>
+              <div class="editor-wrap">
+                <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
+                <div class="code-surface">
+                  <pre class="code-highlight" id="code-highlight" aria-hidden="true"></pre>
+                  <textarea id="code-editor" spellcheck="false" aria-label="Kod editörü" aria-describedby="lesson-editor-hint"></textarea>
+                </div>
+              </div>
+              <div class="editor-terminal-splitter" id="lesson-terminal-splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="120" aria-valuemax="360" aria-valuenow="180" aria-label="Terminal panelinin yüksekliğini ayarla"></div>
+              <div class="terminal-box">
+                <div class="terminal-head">
+                  <span class="head-title">
+                    <span class="btn-ico" data-icon="terminal" data-size="12"></span>
+                    <span>TERMINAL</span>
+                  </span>
+                  <span class="term-status" id="term-status" aria-live="polite">Hazır</span>
+                </div>
+                <div class="terminal-body">
+                  <p class="input-note" id="input-note"></p>
+                  <div class="error-help hidden" id="error-help" role="status"></div>
+                  <pre id="console-out" aria-live="polite">Kodu çalıştırmak için "Çalıştır" butonuna bas...</pre>
+                  <div class="output-diff hidden" id="output-diff">
+                    <div class="diff-col">
+                      <span class="diff-label expected">Beklenen</span>
+                      <pre id="diff-expected"></pre>
+                    </div>
+                    <div class="diff-col">
+                      <span class="diff-label actual">Senin Çıktın</span>
+                      <pre id="diff-actual"></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="execution-note">Yalnızca anladığın veya güvendiğin kodu çalıştır.</p>
+            </div>
+            <div class="victory-bar hidden" id="victory-bar">
+              <div>
+                <strong>Tebrikler, görev tamam!</strong>
+                <span id="victory-msg">Görevi başarıyla tamamladın!</span>
+              </div>
+              <button class="duo-btn duo-cyan small-btn" id="next-lesson-btn">
+                <span>Sonraki Ders</span>
+                <span class="btn-ico" data-icon="arrowRight" data-size="14"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SANDBOX / PLAYGROUND -->
+      <section class="view" id="view-sandbox" aria-label="Python Playground">
+        <header class="path-topbar">
+          <div>
+            <h2>Python Playground</h2>
+            <p>Serbest Python kodu yaz ve çalıştır. input() desteklenir.</p>
+          </div>
+          <div class="path-stats">
+            <button class="duo-btn duo-ghost small-btn" data-tpl="calc">Hesap Makinesi</button>
+            <button class="duo-btn duo-ghost small-btn" data-tpl="pattern">Yıldız Piramidi</button>
+            <button class="duo-btn duo-ghost small-btn" data-tpl="oop">Mini OOP</button>
+            <button class="duo-btn duo-ghost small-btn" id="sandbox-save-snippet">Parçayı kaydet</button>
+            <button class="duo-btn duo-ghost small-btn" id="sandbox-clear">
+              <span class="btn-ico" data-icon="trash" data-size="12"></span>
+              <span>Temizle</span>
+            </button>
+            <button class="duo-btn duo-ghost small-btn hidden" id="sandbox-stop" type="button">Durdur</button>
+            <button class="duo-btn duo-cyan small-btn" id="sandbox-run">
+              <span class="btn-ico" data-icon="play" data-size="14"></span>
+              <span>Çalıştır</span>
+            </button>
+          </div>
+        </header>
+        <div class="sandbox-grid">
+          <div class="sandbox-editor-pane">
+            <div class="ide-toolbar">
+              <div class="ide-tabs">
+                <span class="ide-tab active">
+                  <span class="btn-ico" data-icon="fileCode" data-size="14"></span>
+                  <span>sandbox.py</span>
+                </span>
+                  <span class="ide-shortcut">Tab → 4 boşluk · Ctrl+Enter → Çalıştır</span>
+                <span class="ide-shortcut tab-hint" id="sandbox-editor-hint" aria-live="polite">Esc, sonra Tab → editörden çık</span>
+              </div>
+            </div>
+            <div class="editor-wrap">
+              <div class="line-numbers" id="sandbox-line-numbers" aria-hidden="true">1</div>
+              <div class="code-surface">
+                <pre class="code-highlight" id="sandbox-highlight" aria-hidden="true"></pre>
+                <textarea id="sandbox-editor" spellcheck="false" aria-label="Serbest Python editörü" aria-describedby="sandbox-editor-hint"># Buraya istediğin Python kodunu yaz!
+for i in range(1, 6):
+    print("*" * i)
+</textarea>
+              </div>
+            </div>
+            <details class="sandbox-library" id="sandbox-library">
+              <summary>Kod parçaları ve son çalıştırmalar</summary>
+              <div class="sandbox-library-tabs" role="tablist" aria-label="Kaydedilmiş kodlar">
+                <button class="library-tab active" type="button" id="library-tab-snippets" data-library-tab="snippets" role="tab" aria-selected="true" aria-controls="sandbox-library-list">Parçalar</button>
+                <button class="library-tab" type="button" id="library-tab-history" data-library-tab="history" role="tab" aria-selected="false" aria-controls="sandbox-library-list" tabindex="-1">Geçmiş</button>
+              </div>
+              <div class="sandbox-library-list" id="sandbox-library-list" role="tabpanel" aria-labelledby="library-tab-snippets" aria-live="polite"></div>
+            </details>
+          </div>
+          <div class="sandbox-resizer" id="sandbox-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="72" aria-valuenow="60" aria-label="Editör ve çıktı paneli genişliğini ayarla"></div>
+          <div class="sandbox-term">
+            <div class="terminal-head">
+              <span class="head-title">
+                <span class="btn-ico" data-icon="terminal" data-size="12"></span>
+                <span>ÇIKTI</span>
+              </span>
+              <span class="term-status" id="sandbox-status" aria-live="polite">Hazır</span>
+            </div>
+            <div class="error-help hidden" id="sandbox-error-help" role="status"></div>
+            <pre id="sandbox-out" aria-live="polite">Sonuçlar burada görünecek...</pre>
+            <form class="input-row hidden" id="sandbox-input-row">
+              <label for="sandbox-input">Girdi</label>
+              <input id="sandbox-input" type="text" autocomplete="off" maxlength="10000">
+              <button class="duo-btn duo-cyan small-btn" type="submit">Gönder</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: REVIEW -->
+      <section class="view" id="view-review" aria-label="Tekrar">
+        <header class="path-topbar">
+          <div>
+            <h2>Tekrar</h2>
+            <p>Öğrendiklerini unutmamak için kısa sorular</p>
+          </div>
+        </header>
+        <div class="review-root" id="review-root"></div>
+      </section>
+
+      <!-- VIEW: EXAM -->
+      <section class="view" id="view-exam" aria-label="Bölüm sınavı">
+        <header class="path-topbar">
+          <div>
+            <h2 id="exam-title">Bölüm Sınavı</h2>
+            <p id="exam-sub"></p>
+          </div>
+          <div class="path-stats">
+            <button class="duo-btn duo-ghost small-btn" id="exam-exit" type="button">Öğrenme yoluna dön</button>
+          </div>
+        </header>
+        <div class="review-root" id="exam-root"></div>
+      </section>
+
+      <!-- VIEW: ABOUT -->
+      <section class="view" id="view-about" aria-label="Hakkında">
+        <header class="path-topbar">
+          <div>
+            <h2>Hakkında</h2>
+            <p>Geliştirici ve iletişim</p>
+          </div>
+        </header>
+        <div class="about-root">
+          <section class="about-hero">
+            <div class="about-logo" data-icon="brand" data-size="38" aria-hidden="true"></div>
+            <div>
+              <h3>PyQuest</h3>
+              <p>Python’u sıfırdan profesyonel seviyeye öğreten etkileşimli kodlama akademisi.</p>
+              <div class="about-meta">
+                <span id="about-version">Sürüm</span>
+                <span id="about-lessons"></span>
+                <span>Türkçe · English</span>
+              </div>
+            </div>
+          </section>
+          <section class="settings-card">
+            <h3>Geliştirici</h3>
+            <div class="about-person">
+              <span class="about-avatar" aria-hidden="true">SG</span>
+              <div>
+                <strong>Salyh Gurbanow</strong>
+                <p>PyQuest’i tasarlayan ve geliştiren kişi.</p>
+              </div>
+            </div>
+          </section>
+          <section class="settings-card">
+            <h3>Bize ulaşın</h3>
+            <p>Bir sorun mu yaşadın, hata mı buldun ya da bir önerin mi var? GitHub sayfamızda bir kayıt (issue) aç, en kısa sürede dönüş yapalım.</p>
+            <div class="settings-actions">
+              <button class="duo-btn duo-cyan small-btn" id="about-mail" type="button">
+                <span class="btn-ico" data-icon="branch" data-size="14" aria-hidden="true"></span>
+                <span>GitHub'da geri bildirim / hata bildir</span>
+              </button>
+            </div>
+          </section>
+          <section class="settings-card">
+            <h3>Teşekkürler</h3>
+            <p>PyQuest şu açık kaynak projeler üzerine kuruludur:</p>
+            <div class="about-credits">
+              <div><strong>Python</strong><span>PSF Lisansı</span></div>
+              <div><strong>Pyodide</strong><span>MPL-2.0 Lisansı</span></div>
+              <div><strong>Electron</strong><span>MIT Lisansı</span></div>
+            </div>
+          </section>
+          <p class="about-foot">© 2026 Salyh Gurbanow. Tüm hakları saklıdır.</p>
+        </div>
+      </section>
+
+      <!-- VIEW: BADGES -->
+      <section class="view" id="view-badges" aria-label="Başarımlar">
+        <header class="path-topbar">
+          <div>
+            <h2>Başarımlar</h2>
+            <p>Derslerini tamamladıkça rozetleri topla</p>
+          </div>
+          <div class="path-stats">
+            <span class="stat-pill blue" id="badges-progress-pill">0 / 4 Rozet</span>
+          </div>
+        </header>
+        <div class="badges-grid" id="badges-grid"></div>
+      </section>
+
+      <!-- VIEW: STATS -->
+      <section class="view" id="view-stats" aria-label="İstatistikler">
+        <header class="path-topbar">
+          <div>
+            <h2>İstatistikler</h2>
+            <p>Öğrenme performansın</p>
+          </div>
+        </header>
+        <div class="stats-grid" id="stats-grid"></div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section class="view" id="view-settings" aria-label="Ayarlar">
+        <header class="path-topbar">
+          <div>
+            <h2>Ayarlar</h2>
+            <p>Uygulama tercihlerini yönet</p>
+          </div>
+        </header>
+        <div class="settings-scroll" id="settings-scroll"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="icons.js"></script>
+  <script src="sound.js"></script>
+  <script src="i18n.js"></script>
+  <script src="themes.js"></script>
+  <script src="lessons.js"></script>
+  <script src="lessons-python.js"></script>
+  <script src="lessons-pro.js"></script>
+  <script src="lessons-pro-2.js"></script>
+  <script src="lessons-pro-3.js"></script>
+  <script src="lessons-pro-4.js"></script>
+  <script src="lessons-pro-5.js"></script>
+  <script src="lessons-pro-6.js"></script>
+  <script src="lessons-en.js"></script>
+  <script src="guides.js"></script>
+  <script src="guides-2.js"></script>
+  <script src="lessons-js.js"></script>
+  <script src="animations.js"></script>
+  <script src="practice.js"></script>
+  <script src="study.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
