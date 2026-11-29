@@ -2,6 +2,8 @@
 
 PyQuest, Python'u sıfırdan profesyonel seviyeye öğreten bir Electron masaüstü kodlama akademisidir. 19 bölümde 122 Python dersi ve 2 bölümde 12 JavaScript dersi içerir; arayüz ve dersler Türkçe ve İngilizcedir. Python kodu uygulamaya gömülü Pyodide (Python 3.14) ile çalışır, ayrıca Python kurmak gerekmez.
 
+![PyQuest öğrenme yolu: Python Temelleri bölümünün ders kartları ve günlük hedef paneli](assets/screenshots/ogrenme-yolu.jpg)
+
 ## English summary
 
 PyQuest is an Electron desktop coding academy: 122 Python lessons in 19 chapters plus 12 JavaScript lessons, available in Turkish and English. Python runs inside the app via bundled Pyodide (Python 3.14), so no Python installation is needed. Progress is stored locally on your device. Run with `npm ci` and `npm start`; licensed under MIT.
@@ -25,6 +27,16 @@ PyQuest is an Electron desktop coding academy: 122 Python lessons in 19 chapters
 ### Yerel ilerleme
 
 Tüm ilerleme bu cihazda saklanır; hesap veya sunucu yoktur. Ders taslakları ve Playground kodu otomatik kaydedilir. Arayüz verileri `pyquest_*_v1` anahtarlarında tutulur; var olan ders, XP, seri ve hedef kayıtları güncellemelerde sıfırlanmaz. İlerlemeyi sıfırlama seçeneği uygulama içinde onay ister.
+
+## Ekran görüntüleri
+
+![Genel bakış ekranı: kaldığın ders, XP, günlük hedef ve öğrenme yolları](assets/screenshots/genel-bakis.jpg)
+
+![Ders ekranı, Öğren adımı: dersin hedefleri ve çalıştırılabilir örnekler](assets/screenshots/ders-ogren.jpg)
+
+![Ders ekranı, Kodla adımı: kod çalıştırıldı, terminalde "Görev Tamam" görünüyor](assets/screenshots/kodla-gorev-tamam.jpg)
+
+![Açık tema (Gün Işığı) ile öğrenme yolu](assets/screenshots/acik-tema.jpg)
 
 ## Müfredat
 
@@ -70,6 +82,12 @@ Bölüm 15-19 ek bölümlerdir; "Python Mühendisi" rozeti için gerekmez.
 Uygulamayı kullanmak için Python kurmak gerekmez.
 
 ## Kurulum ve çalıştırma
+
+### İndir
+
+En son sürümü [Releases](https://github.com/rikemade/pyquest/releases/latest) sayfasından indir: zip'i çıkar, PyQuest.exe'yi aç. Python kurmana gerek yok. Windows SmartScreen imzasız uygulama uyarısı verebilir: Ek bilgi → Yine de çalıştır.
+
+### Kaynaktan çalıştır
 
 ```bash
 npm ci        # bağımlılıkları package-lock.json'a göre kurar
