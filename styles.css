@@ -2004,3 +2004,6 @@ body { background: var(--bg-app); color: var(--text-primary); }
 .k-pill.glow-purple { color: var(--accent-primary); }
 .nav-badge { color: var(--on-brand); }
 :root[data-theme="light"] .nav-badge { color: #fff; }
+
+/* Logo görseli: kendi zemini olduğu için marka geçişi ve parıltı kapatılır. */
+img.brand-logo, img.about-logo, :root[data-theme="light"] img.brand-logo { background: none; box-shadow: none; object-fit: cover; }
