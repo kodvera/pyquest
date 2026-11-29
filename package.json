@@ -6,12 +6,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rikemade/pyquest.git"
+    "url": "https://github.com/kodvera/pyquest.git"
   },
   "bugs": {
-    "url": "https://github.com/rikemade/pyquest/issues"
+    "url": "https://github.com/kodvera/pyquest/issues"
   },
-  "homepage": "https://github.com/rikemade/pyquest#readme",
+  "homepage": "https://github.com/kodvera/pyquest#readme",
   "main": "main.js",
   "scripts": {
     "start": "electron .",

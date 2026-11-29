@@ -1,3 +1,5 @@
+<p align="center"><img src="icon.png" width="128" alt="PyQuest logosu" /></p>
+
 # PyQuest
 
 PyQuest, Python'u sıfırdan profesyonel seviyeye öğreten bir Electron masaüstü kodlama akademisidir. 19 bölümde 122 Python dersi ve 2 bölümde 12 JavaScript dersi içerir; arayüz ve dersler Türkçe ve İngilizcedir. Python kodu uygulamaya gömülü Pyodide (Python 3.14) ile çalışır, ayrıca Python kurmak gerekmez.
@@ -85,7 +87,7 @@ Uygulamayı kullanmak için Python kurmak gerekmez.
 
 ### İndir
 
-En son sürümü [Releases](https://github.com/rikemade/pyquest/releases/latest) sayfasından indir: zip'i çıkar, PyQuest.exe'yi aç. Python kurmana gerek yok. Windows SmartScreen imzasız uygulama uyarısı verebilir: Ek bilgi → Yine de çalıştır.
+En son sürümü [Releases](https://github.com/kodvera/pyquest/releases/latest) sayfasından indir: zip'i çıkar, PyQuest.exe'yi aç. Python kurmana gerek yok. Windows SmartScreen imzasız uygulama uyarısı verebilir: Ek bilgi → Yine de çalıştır.
 
 ### Kaynaktan çalıştır
 
@@ -149,7 +151,7 @@ Katkılar memnuniyetle karşılanır.
 3. `npm test` ile testlerin geçtiğini doğrula.
 4. Ne değiştiğini ve nasıl test ettiğini anlatan bir pull request aç.
 
-Hata ve önerileri [GitHub Issues](https://github.com/rikemade/pyquest/issues) üzerinden bildir.
+Hata ve önerileri [GitHub Issues](https://github.com/kodvera/pyquest/issues) üzerinden bildir.
 
 ## Lisans
 
