@@ -2,6 +2,8 @@
 
 # PyQuest
 
+[![Tests](https://github.com/kodvera/pyquest/actions/workflows/test.yml/badge.svg)](https://github.com/kodvera/pyquest/actions/workflows/test.yml)
+
 PyQuest, Python'u sıfırdan profesyonel seviyeye öğreten bir Electron masaüstü kodlama akademisidir. 19 bölümde 122 Python dersi ve 2 bölümde 12 JavaScript dersi içerir; arayüz ve dersler Türkçe ve İngilizcedir. Python kodu uygulamaya gömülü Pyodide (Python 3.14) ile çalışır, ayrıca Python kurmak gerekmez.
 
 ![PyQuest öğrenme yolu: Python Temelleri bölümünün ders kartları ve günlük hedef paneli](assets/screenshots/ogrenme-yolu.jpg)
