@@ -3,7 +3,9 @@
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini izler; sürümler [Semantic Versioning](https://semver.org/lang/tr/) kullanır.
 Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyquest/releases) sayfasındadır.
 
-## [1.0.0] — yayın adayı
+## [Unreleased]
+
+## [1.0.0] - 2026-12-01
 
 > Sürüm numaralandırması bu sürümle 1.0.0'dan yeniden başlıyor. GitHub'daki eski `v3.0.0` ve `v3.0.1` yayınları önceki numaralandırmaya aittir.
 
