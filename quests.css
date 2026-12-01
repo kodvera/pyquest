@@ -1,0 +1,103 @@
+/* Günlük Görevler (quests.js). Yalnız styles.css belirteçlerini kullanır; temalarla uyumlu. */
+#quests-root { display: flex; flex-direction: column; gap: var(--card-gap); padding: var(--page-pad); max-width: 920px; }
+
+.quest-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.quest-heading h2 { margin: 0; font-size: var(--text-page); font-weight: var(--weight-heading); letter-spacing: -0.02em; color: var(--text-primary); }
+.quest-countdown { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.quest-streak {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default); border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+.quest-streak .quest-icon { color: var(--accent-warning); }
+.quest-streak > div { display: flex; flex-direction: column; line-height: var(--leading-tight); }
+.quest-streak-label, .quest-streak small { font-size: var(--text-meta); color: var(--text-muted); }
+.quest-streak strong { font-size: var(--text-section); font-weight: var(--weight-title); color: var(--text-primary); }
+
+.quest-list { display: flex; flex-direction: column; gap: var(--card-gap); }
+.quest-card, .quest-chest {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--card-pad);
+  border: 1px solid var(--border-default); border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+.quest-card.is-done:not(.is-claimed) { border-color: var(--accent-success); box-shadow: 0 0 0 1px var(--accent-success) inset; }
+.quest-card.is-claimed { opacity: .72; }
+.quest-card-head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.quest-icon { display: inline-flex; flex: none; color: var(--accent-primary); }
+.quest-card.is-done .quest-icon { color: var(--accent-success); }
+.quest-copy { flex: 1; min-width: 0; }
+.quest-title { margin: 0; font-size: var(--text-card); font-weight: var(--weight-title); color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.quest-desc { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--text-muted); line-height: var(--leading-normal); }
+.quest-tag {
+  font-size: var(--text-xs); font-weight: var(--weight-heading); letter-spacing: .06em; text-transform: uppercase;
+  padding: 2px var(--space-2); border-radius: var(--radius-pill);
+  color: var(--on-brand); background: var(--accent-violet);
+}
+.quest-reward { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-meta); font-weight: var(--weight-strong); color: var(--accent-warning); white-space: nowrap; }
+
+.quest-card-foot { display: flex; align-items: center; gap: var(--space-3); }
+.quest-bar { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--bg-hover); overflow: hidden; }
+.quest-bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent-primary); transition: width var(--dur-mid) var(--ease-out); }
+.is-done .quest-bar-fill { background: var(--accent-success); }
+.quest-count { font-size: var(--text-meta); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quest-status { font-size: var(--text-meta); font-weight: var(--weight-strong); color: var(--accent-success); white-space: nowrap; }
+.quest-status.muted { font-weight: var(--weight-body); color: var(--text-muted); }
+/* Dikkat çekme kısa sürer: 3 nabız, sonra durur (sonsuz hareket yok). */
+.quest-claim { animation: quest-pulse 1.6s ease-in-out 3; }
+
+.quest-chest { flex-direction: row; align-items: center; gap: var(--space-4); border-style: dashed; }
+.quest-chest .quest-icon { color: var(--text-muted); }
+.quest-chest.is-ready { border-style: solid; border-color: var(--accent-warning); }
+.quest-chest.is-ready .quest-icon { color: var(--accent-warning); animation: quest-wiggle 1.2s ease-in-out 3; }
+.quest-chest.is-claimed .quest-icon { color: var(--accent-success); }
+
+/* Genel Bakış kartı */
+.quest-dash-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.quest-dash-head .quest-countdown { margin: 0; font-size: var(--text-meta); }
+.quest-dash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.quest-dash-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) 72px auto; align-items: center; gap: var(--space-2); font-size: var(--text-body); color: var(--text-secondary); }
+.quest-dash-list li.is-done { color: var(--text-muted); }
+.quest-dash-list li.is-done .quest-icon { color: var(--accent-success); }
+.quest-dash-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quest-dash-list .quest-bar { height: 6px; }
+.quest-dash-go { align-self: flex-start; }
+
+/* Tamamlanma anı: onay işareti belirir, çubuk dolar, "Ödülü al" yukarı kayarak gelir. */
+.quest-card.just-done .quest-card-head .quest-icon { animation: quest-pop 0.45s var(--ease-spring) both; }
+.quest-card.just-done .quest-bar-fill { transform-origin: left center; animation: quest-fill 0.6s var(--ease-out) both; }
+.quest-card.just-done .quest-claim { animation: quest-appear 0.35s 0.45s var(--ease-out) both, quest-pulse 1.6s 0.9s ease-in-out 3; }
+.quest-card.just-claimed .quest-status { animation: quest-pop 0.4s var(--ease-spring) both; }
+
+/* Sandık açılış penceresi (PyQuestUI.modal) */
+.quest-chest-reveal { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.quest-chest-art {
+  display: grid; place-items: center; width: 88px; height: 88px; border-radius: var(--radius-pill);
+  color: var(--accent-warning); background: radial-gradient(circle, color-mix(in srgb, var(--accent-warning) 22%, transparent), transparent 70%);
+  animation: quest-chest-open 0.7s var(--ease-spring) both;
+}
+.quest-chest-art .quest-icon { color: inherit; }
+.quest-chest-amount { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-2xl); font-weight: 700; color: var(--accent-warning); animation: quest-appear 0.4s 0.35s var(--ease-out) both; }
+.quest-chest-amount .pq-coin { width: 22px; height: 22px; }
+.quest-chest-streak { margin: 0; font-size: var(--text-meta); font-weight: var(--weight-strong); color: var(--text-secondary); }
+
+@keyframes quest-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes quest-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes quest-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes quest-fill { from { transform: scaleX(0.15); } to { transform: scaleX(1); } }
+@keyframes quest-appear { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes quest-chest-open { 0% { transform: scale(0.6) rotate(-10deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .quest-claim, .quest-chest.is-ready .quest-icon,
+  .quest-card.just-done .quest-card-head .quest-icon, .quest-card.just-done .quest-bar-fill, .quest-card.just-done .quest-claim,
+  .quest-card.just-claimed .quest-status, .quest-chest-art, .quest-chest-amount { animation: none; }
+  .quest-bar-fill { transition: none; }
+}
+@media (max-width: 640px) {
+  #quests-root { padding: var(--space-4); }
+  .quest-card-head { flex-wrap: wrap; }
+  .quest-chest { flex-wrap: wrap; }
+}

@@ -4,7 +4,7 @@
 
 [![Tests](https://github.com/kodvera/pyquest/actions/workflows/test.yml/badge.svg)](https://github.com/kodvera/pyquest/actions/workflows/test.yml)
 
-PyQuest, Python'u sıfırdan profesyonel seviyeye öğreten bir Electron masaüstü kodlama akademisidir. 19 bölümde 122 Python dersi ve 2 bölümde 12 JavaScript dersi içerir; arayüz ve dersler Türkçe ve İngilizcedir. Python kodu uygulamaya gömülü Pyodide (Python 3.14) ile çalışır, ayrıca Python kurmak gerekmez.
+PyQuest, Python'u sıfırdan profesyonel seviyeye öğreten bir Electron masaüstü kodlama akademisidir. 19 bölümde 122 Python dersi ve 2 bölümde 12 JavaScript dersi içerir; arayüz ve dersler Türkçe ve İngilizcedir. Python kodu uygulamaya gömülü Pyodide (Python 3.14) ile çalışır, ayrıca Python kurmak gerekmez. Günlük görevler, PyCoin mağazası, mini oyunlar ve patron savaşları öğrenmeyi oyunlaştırır.
 
 ![PyQuest öğrenme yolu: Python Temelleri bölümünün ders kartları ve günlük hedef paneli](assets/screenshots/ogrenme-yolu.jpg)
 
@@ -22,9 +22,14 @@ Many beginners watch hours of video tutorials but get stuck the moment they writ
 - **Learn → Practise → Code** in every lesson: guide with runnable examples, concept questions and block quizzes, then a coding task
 - **Instant feedback**: output comparison, required constructs and hidden tests; error messages are explained in plain language
 - **Python built in**: code runs on bundled [Pyodide](https://pyodide.org/) (Python 3.14), so learners do not need to install Python, and it works offline
-- **Motivation and memory**: XP, streaks, badges, chapter exams and a spaced-repetition review queue
-- **Private by design**: no account, no telemetry; progress stays on the device and can be exported as a backup file
-- **Accessible**: keyboard navigation, 4.5:1 text contrast in all 9 themes, reduced-motion support
+- **Motivation and memory**: XP, levels, streaks, chapter exams and a spaced-repetition review queue
+- **Gamified practice**: daily quests, a PyCoin shop (Deal of the Day, Mystery Chest), profile customisation (avatar, frame, title, theme) with a level reward track, an achievements gallery, 5 mini games, boss battles and per-topic learning statistics
+- **Private by default**: no account and no telemetry. Progress stays on the device and can be exported as a backup file. The only network feature is the optional World Leaderboard (see below)
+- **Accessible**: keyboard navigation, reduced-motion support; 14 themes, including the new free Emerald theme and 4 themes sold in the shop
+
+### Privacy and the World Leaderboard
+
+By default PyQuest sends no data anywhere. The World Leaderboard is opt-in and is **off in this repository**: `leaderboard-config.js` ships empty, and while it is empty the leaderboard makes no network requests. If a server is configured ([setup guide, Turkish](server/KURULUM.md)) and you choose **Join**, the app sends your nickname, a random player ID and secret (so only you can update or delete your entry), your XP totals (overall, daily, weekly, monthly), your completed lesson counts and the IDs of your equipped avatar, frame and title. No email, real name, code or device information is sent. You can leave at any time and delete your entry from the server.
 
 ### Download (Windows)
 
@@ -37,8 +42,10 @@ Requires Node.js 22.15 or newer.
 ```bash
 npm ci
 npm start   # launch the app
-npm test    # 68 tests: lesson solutions, sandbox, storage, build
+npm test    # 169 tests: lesson solutions, sandbox, storage, build, gamification
 ```
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ### How it works
 
@@ -60,11 +67,19 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 - Her ders: **Öğren** (detaylı anlatım, çalıştırılabilir örnekler, ipucu/dikkat kutuları, özet) → **Alıştır** (kavram soruları ve 5 alıştırma türü) → **Kodla** (gerçek görev, gizli testler)
 - Her bölümün sonunda 10 soruluk **Bölüm Sınavı**; geçmek için %70 gerekir
 - **Tekrar** ekranı tamamlanan dersleri aralıklı olarak yeniden sorar
-- Animasyonlar, blok quizleri, XP ve rozet sistemi
+- Animasyonlar, blok quizleri, XP ve seviye sistemi
+- **Günlük Görevler**: her gün 4 görev + 1 bonus görev, XP ve PyCoin ödülü, hepsi bitince günlük sandık ve görev serisi ödülleri
+- **Mağaza**: kazanılan her XP 1 PyCoin verir; PyCoin ile avatar, çerçeve, unvan, rozet ve tema alınır. **Günün Fırsatı** her gün bir eşyada %30 indirim yapar; **Sürpriz Sandık** rastgele bir eşya verir ve olasılıklarını gösterir
+- **Profil**: avatar, çerçeve, unvan, rozet vitrini ve tema seçimi; **XP ödül yolu** hangi seviyede neyin açılacağını gösterir, seviye atlayınca "Seviye atladın!" ekranı açılır
+- **Başarımlar galerisi**: ders rozetleri ve seri, mağaza, görev, mini oyun ve patron başarımları; nadirlik, ilerleme ve kazanılma tarihi
+- **Mini Oyunlar** (5 oyun): Çıktı Ustası, Hata Avcısı, Kod Yapbozu, Kod Labirenti, Python Hafıza Oyunu; üç zorluk ve günlük XP tavanı
+- **Patron Savaşları**: Döngü Zindanı, Fonksiyon Kalesi, Veri Yapıları Labirenti, OOP Krallığı, Hata Ejderi; ilgili bölüm bitince açılır, soru turlarının ardından son darbe kodla indirilir
+- **Öğrenme İstatistikleri**: konu bazında doğru/yanlış, son 7 günün çalışma süresi, zayıf konular için tekrar kısayolu
+- İsteğe bağlı çevrimiçi **Dünya Sıralaması** (varsayılan olarak kapalı, aşağıya bak)
 - Ders yolu araması, Ctrl+K komut paleti ve kaldığın derse devam
 - Kod düzenleyici: satır numarası, Python renklendirmesi, otomatik girinti, Ctrl+Enter ile çalıştırma, Ctrl+S ile kaydetme
 - Playground: kod parçaları ve son 12 çalıştırma yerel geçmişte tutulur
-- 9 tema (6 koyu, 3 açık); canlı arka plan temayla birlikte değişir
+- 10 ücretsiz tema (yeni **Zümrüt** dahil; 7 koyu, 3 açık) ve mağazada 4 tema (Matrix, Synthwave, Altın Saray, Kiraz Çiçeği); canlı arka plan temayla birlikte değişir
 - Daraltılabilir kenar çubuğu ve cihazda saklanan profil adı
 - Kod yazarken klavye sesi (Mekanik, Yumuşak, Daktilo), ses seviyesi ayarı ve doğru cevap efektleri
 - Haftalık XP grafiği yalnızca bu sürümün kaydettiği veriyi gösterir; geçmiş günler uydurulmaz
@@ -73,7 +88,15 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 
 ### Yerel ilerleme
 
-Tüm ilerleme bu cihazda saklanır; hesap veya sunucu yoktur. Ders taslakları ve Playground kodu otomatik kaydedilir. Arayüz verileri `pyquest_*_v1` anahtarlarında tutulur; var olan ders, XP, seri ve hedef kayıtları güncellemelerde sıfırlanmaz. İlerlemeyi sıfırlama seçeneği uygulama içinde onay ister.
+Tüm ilerleme (PyCoin, eşyalar, görevler ve başarımlar dahil) bu cihazda saklanır; hesap açmak gerekmez. Ders taslakları ve Playground kodu otomatik kaydedilir. Arayüz verileri `pyquest_*_v1` anahtarlarında tutulur; var olan ders, XP, seri ve hedef kayıtları güncellemelerde sıfırlanmaz. İlerlemeyi sıfırlama seçeneği uygulama içinde onay ister.
+
+Sıralama kimliği ve gizli anahtarı yalnızca bu cihazda kalır: dışa aktarılan yedeğe yazılmaz ve yedek geri yüklenirken değişmez.
+
+### Gizlilik ve Dünya Sıralaması
+
+Uygulama varsayılan olarak hiçbir yere veri göndermez. Dünya Sıralaması isteğe bağlıdır ve **bu depoda kapalıdır**: `leaderboard-config.js` boş gelir; boşken sıralama hiçbir ağ isteği atmaz ve Sıralama ekranında "Sunucu henüz yapılandırılmadı" yazar.
+
+Bir sunucu kurulursa ([kurulum: server/KURULUM.md](server/KURULUM.md)) ve sen **Katıl** dersen şunlar gönderilir: takma ad, rastgele oyuncu kimliği ve gizli anahtar (kaydını yalnızca sen güncelleyip silebilesin diye), toplam/günlük/haftalık/aylık XP, tamamlanan ders ve Python dersi sayıları, kuşandığın avatar/çerçeve/unvan kimlikleri. E-posta, gerçek ad, kod veya cihaz bilgisi gönderilmez. İstediğin zaman sıralamadan ayrılıp sunucudaki kaydını silebilirsin. Uygulama yalnızca `https://<proje>.supabase.co` adreslerine bağlanabilir (İçerik Güvenlik Politikası) ve `service_role` anahtarını kabul etmez.
 
 ## Ekran görüntüleri
 
@@ -84,6 +107,8 @@ Tüm ilerleme bu cihazda saklanır; hesap veya sunucu yoktur. Ders taslakları v
 ![Ders ekranı, Kodla adımı: kod çalıştırıldı, terminalde "Görev Tamam" görünüyor](assets/screenshots/kodla-gorev-tamam.jpg)
 
 ![Açık tema (Gün Işığı) ile öğrenme yolu](assets/screenshots/acik-tema.jpg)
+
+Bu görüntüler 3.0.1 sürümündendir; yeni ekranların görüntüleri için bkz. [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 ## Müfredat
 
@@ -142,7 +167,9 @@ npm start     # uygulamayı başlatır
 npm test      # testleri çalıştırır (node --test)
 ```
 
-`npm test`, her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını ve Python/JavaScript çalıştırıcısını sınar.
+`npm test` (169 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
+
+Sürüm notları [CHANGELOG.md](CHANGELOG.md), yayın öncesi kontrol listesi [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) dosyasındadır.
 
 ### Windows paketi
 
@@ -180,7 +207,19 @@ guides.js, guides-2.js
 practice.js          Öğrenme mantığı: kod kontrolü, hata açıklama, alıştırma üretme, tekrar takvimi
 study.js             Ders adımları, alıştırma kartları, tekrar oturumu ve bölüm sınavı
 py-runner.js         Pyodide tabanlı Python çalıştırıcı
+ui.js                Ortak modal, onay penceresi ve boş durum bileşenleri
+economy.js           PyCoin cüzdanı, envanter ve kuşanılan eşyalar
+catalog.js           Kozmetik eşya kataloğu ve çizim yardımcıları
+quests.js, shop.js, profile.js, levelup.js, achievements.js
+                     Günlük görevler, mağaza, profil, seviye ekranı, başarımlar
+games.js, bosses.js, learnstats.js
+                     Mini oyunlar, patron savaşları, öğrenme istatistikleri
+leaderboard.js       İsteğe bağlı Dünya Sıralaması
+leaderboard-config.js
+                     Sıralama sunucusu ayarı (varsayılan boş = kapalı)
+server/              Supabase şeması ve kurulum rehberi (KURULUM.md)
 build-exe.js         Windows paketleme betiği (npm run pack)
+docs/                Yayın kontrol listesi ve ekran görüntüsü listesi
 design-system/       Tasarım belirteçleri (tokens)
 tests/               node --test testleri
 icon.ico, icon.png   Uygulama simgeleri

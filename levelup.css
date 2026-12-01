@@ -1,0 +1,38 @@
+/* "Seviye atladın!" ekranı (levelup.js). ui.css'teki .pq-modal üzerine kurulur; yalnızca tema tokenları.
+   Ödül sunumu mağazayla aynı dil: pq-reward-in + pq-reward-glow (keyframe'ler shop.css'te), parıltı yalnız açılışta. */
+.pql-modal { margin: auto; max-width: min(460px, calc(100vw - 32px)); } /* genel sıfırlama dialog'un ortalamasını bozuyor */
+.pql-modal::backdrop { background: var(--scrim); backdrop-filter: none; } /* konfeti arkada görünsün */
+.pql-modal .pq-modal-card { position: relative; overflow: hidden; text-align: center; padding: var(--space-7) var(--space-7) var(--space-5); }
+.pql-modal .pq-modal-title { margin: 0 0 var(--space-4); font-size: var(--text-xl); font-weight: var(--weight-heading); letter-spacing: -0.01em; }
+.pql-modal .pq-modal-actions { justify-content: center; }
+.pql-modal .pq-modal-actions .duo-btn { min-width: 120px; }
+
+.pql-body { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.pql-medal {
+  position: relative; width: 112px; height: 112px; display: grid; place-items: center; border-radius: 50%;
+  color: var(--on-brand); background: var(--grad-brand, linear-gradient(135deg, var(--accent-primary), var(--accent-blue)));
+  animation: pq-reward-in 320ms var(--ease-out) both, pq-reward-glow 1.2s ease-out both;
+}
+.pql-number { font-size: 52px; font-weight: var(--weight-heading); line-height: 1; font-variant-numeric: tabular-nums; }
+.pql-jump { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-heading); color: var(--accent-warning); }
+.pql-heading { margin: var(--space-2) 0 0; font-size: var(--text-section); font-weight: var(--weight-title); color: var(--text-secondary); }
+.pql-next { margin: var(--space-2) 0 0; font-size: var(--text-md); color: var(--text-secondary); }
+.pql-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.pql-rewards { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: var(--space-2); max-height: 40vh; overflow-y: auto; }
+.pql-reward {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left;
+  border-radius: var(--radius-item); background: var(--bg-deep); border: 1px solid var(--border-subtle);
+  animation: pq-reward-in 320ms var(--ease-out) 200ms both;
+}
+.pql-reward:nth-child(2) { animation-delay: 280ms; }
+.pql-reward:nth-child(n+3) { animation-delay: 360ms; }
+.pql-reward-preview { flex: none; width: 52px; }
+.pql-reward-copy { display: flex; flex-direction: column; min-width: 0; }
+.pql-reward-copy strong { color: var(--text-primary); font-size: var(--text-md); font-weight: var(--weight-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pql-reward-copy small { color: var(--text-muted); font-size: var(--text-sm); }
+
+.pql-still .pql-medal, .pql-still .pql-reward { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pql-medal, .pql-reward { animation: none; }
+}

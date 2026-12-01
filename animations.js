@@ -58,14 +58,16 @@ const BgEngine = (() => {
 
     ctx.globalCompositeOperation = 'source-over';
     if (pal.stars) {
+      ctx.fillStyle = 'rgb(220, 235, 255)'; // renk bir kez; saydamlık globalAlpha ile (her yıldızda metin üretmeden)
       stars.forEach((s) => {
         const a = 0.25 + Math.sin(t * s.sp * 2 + s.tw) * 0.25;
         if (a <= 0.02) return;
-        ctx.fillStyle = `rgba(220, 235, 255, ${a})`;
+        ctx.globalAlpha = a;
         ctx.beginPath();
         ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
         ctx.fill();
       });
+      ctx.globalAlpha = 1;
     }
     // Vignette keeps the edges calm so panels stay readable.
     const v = ctx.createRadialGradient(w / 2, h / 2, size * 0.25, w / 2, h / 2, size * 0.8);

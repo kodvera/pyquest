@@ -56,6 +56,37 @@ const THEMES = [
     swatch: ['#ecfeff', '#ffffff', '#0891b2', '#059669'],
     bg: { base: '#ecfeff', blend: 'source-over', alpha: 0.28, stars: false, blobs: ['103, 232, 249', '110, 231, 183', '165, 243, 252', '153, 246, 228', '186, 230, 253'] },
   },
+  {
+    id: 'emerald', mode: 'dark', name: 'Zümrüt', en: 'Emerald',
+    desc: 'Koyu yeşil, zümrüt ve limon', enDesc: 'Deep green, emerald and lime',
+    swatch: ['#071b14', '#102b20', '#25c98a', '#a3e635'],
+    bg: { base: '#071b14', blend: 'lighter', alpha: 0.18, stars: false, blobs: ['37, 201, 138', '16, 94, 66', '163, 230, 53', '20, 120, 90', '45, 212, 191'] },
+  },
+  // Mağazada PyCoin ile satılan temalar (price). Renkleri cosmetics.css'te.
+  {
+    id: 'matrix', mode: 'dark', name: 'Matrix', en: 'Matrix', price: 400,
+    desc: 'Siyah üstüne yeşil kod yağmuru', enDesc: 'Green code rain on black',
+    swatch: ['#020a04', '#07160b', '#22e55c', '#a3f7b5'],
+    bg: { base: '#010702', blend: 'lighter', alpha: 0.2, stars: true, blobs: ['34, 229, 92', '21, 128, 61', '74, 222, 128', '20, 83, 45', '134, 239, 172'] },
+  },
+  {
+    id: 'synthwave', mode: 'dark', name: 'Synthwave', en: 'Synthwave', price: 600,
+    desc: '80\'ler neonu: pembe ve elektrik mavisi', enDesc: '80s neon: pink and electric blue',
+    swatch: ['#0d0221', '#1c0b3a', '#ff4fd8', '#36e2ff'],
+    bg: { base: '#0a0118', blend: 'lighter', alpha: 0.32, stars: true, blobs: ['255, 79, 216', '54, 226, 255', '139, 92, 246', '255, 140, 66', '236, 72, 153'] },
+  },
+  {
+    id: 'gold-palace', mode: 'dark', name: 'Altın Saray', en: 'Golden Palace', price: 900,
+    desc: 'Lacivert kadife üstünde altın', enDesc: 'Gold on navy velvet',
+    swatch: ['#0c0a14', '#1a1626', '#f5c451', '#e8a33d'],
+    bg: { base: '#09070f', blend: 'lighter', alpha: 0.24, stars: true, blobs: ['245, 196, 81', '232, 163, 61', '120, 90, 200', '250, 222, 140', '80, 60, 140'] },
+  },
+  {
+    id: 'sakura', mode: 'light', name: 'Kiraz Çiçeği', en: 'Cherry Blossom', price: 350,
+    desc: 'Yumuşak pembe ve bahar yeşili', enDesc: 'Soft pink and spring green',
+    swatch: ['#fdf2f6', '#ffffff', '#be185d', '#4d7c0f'],
+    bg: { base: '#fdf2f6', blend: 'source-over', alpha: 0.26, stars: false, blobs: ['251, 207, 232', '249, 168, 212', '217, 249, 157', '254, 205, 211', '233, 213, 255'] },
+  },
 ];
 
 const themeById = (id) => THEMES.find((theme) => theme.id === id) || THEMES[0];

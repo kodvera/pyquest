@@ -237,8 +237,10 @@
 
   // ---------- 6. Yedek ----------
   const BACKUP_FORMAT = 'pyquest-backup-v1';
+  // Sıralama kimliği/gizli anahtarı cihaza özeldir; yedeğe asla yazılmaz.
+  const DEVICE_ONLY = ['pyquest_lb_v1', 'pyquest_lb_cache_v1'];
   function buildBackup(entries) {
-    const data = Object.fromEntries(entries.filter(([key]) => key.startsWith('pyquest_')));
+    const data = Object.fromEntries(entries.filter(([key]) => key.startsWith('pyquest_') && !DEVICE_ONLY.includes(key)));
     return JSON.stringify({ format: BACKUP_FORMAT, createdAt: new Date().toISOString(), data }, null, 2);
   }
   // Uygulamanın okurken belirli bir biçim beklediği anahtarlar. Diğerleri serbest metindir.
@@ -258,6 +260,10 @@
     pyquest_sandbox_history_v1: listOf(isSnippet),
     ...Object.fromEntries(['xp', 'streak', 'daily_xp', 'daily_goal', 'study_seconds_v1', 'last_lesson_id', 'terminal_height_v1', 'sandbox_editor_width_v1', 'sfx_volume_v1']
       .map((name) => [`pyquest_${name}`, isCount])),
+    pyquest_coins_v1: isCount,
+    pyquest_coins_earned_v1: isCount,
+    pyquest_inventory_v1: listOf((id) => typeof id === 'string'),
+    pyquest_equipped_v1: mapOf((id) => typeof id === 'string'),
     pyquest_last_date: isDay,
     pyquest_daily_date: isDay,
     pyquest_activity_start_v1: isDay,

@@ -1,0 +1,57 @@
+/* Ortak arayüz parçaları (ui.js): modal, boş durum, iskelet.
+   Yalnız styles.css token'larını kullanır; her temada doğru görünür. */
+
+/* ---------- Modal: başlık > gövde > eylemler ----------
+   Dolgu kartın üstünde durur (levelup.css gibi özel modaller kart dolgusunu değiştirebilir). */
+.pq-modal { margin: auto; padding: 0; border: none; background: transparent; color: var(--text-primary); width: min(480px, calc(100vw - 32px)); max-width: min(560px, calc(100vw - 32px)); overflow: visible; }
+.pq-modal::backdrop { background: var(--scrim); backdrop-filter: blur(4px); }
+.pq-modal-card {
+  display: flex; flex-direction: column; max-height: calc(100vh - 64px);
+  padding: var(--space-6);
+  border-radius: var(--radius-card); background: var(--bg-solid-card); border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-pop);
+}
+.pq-modal-title {
+  margin: 0 0 var(--space-3); font-size: var(--text-section); font-weight: var(--weight-heading);
+  line-height: var(--leading-tight); letter-spacing: -0.01em; color: var(--text-primary);
+}
+.pq-modal-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  color: var(--text-secondary); font-size: var(--text-md); font-weight: var(--weight-body); line-height: var(--leading-normal);
+}
+.pq-modal-actions {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2);
+  margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle);
+}
+.pq-modal-actions .duo-btn { min-width: 96px; }
+.pq-modal[open] .pq-modal-card { animation: pq-modal-in var(--dur-mid) var(--ease-out); }
+@keyframes pq-modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Boş durum ---------- */
+.pq-empty {
+  display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-5); text-align: center;
+  color: var(--text-secondary);
+}
+.pq-empty-icon {
+  display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--space-1);
+  border-radius: 50%; font-size: 26px; line-height: 1; color: var(--accent-primary); background: rgba(var(--accent-rgb), 0.1);
+}
+.pq-empty h3 { margin: 0; color: var(--text-primary); font-size: var(--text-section); font-weight: var(--weight-title); }
+.pq-empty p { margin: 0; max-width: 420px; font-size: var(--text-base); line-height: var(--leading-normal); color: var(--text-muted); }
+.pq-empty .duo-btn { margin-top: var(--space-2); }
+
+/* ---------- İskelet (yükleniyor) ---------- */
+.pq-skeleton { display: grid; gap: var(--space-3); }
+.pq-skeleton-row {
+  height: 56px; border-radius: var(--radius-item);
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  border: 1px solid var(--border-subtle); animation: pq-shimmer 1.4s ease-in-out infinite;
+}
+.pq-skeleton-row:nth-child(2n) { width: 86%; }
+/* Yalnız opaklık: boyama maliyeti yok, yükleme bitince öğe kalkar. */
+@keyframes pq-shimmer { 50% { opacity: 0.5; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-modal[open] .pq-modal-card, .pq-skeleton-row { animation: none; }
+}
+:root.reduce-motion .pq-modal[open] .pq-modal-card, :root.reduce-motion .pq-skeleton-row { animation: none; }

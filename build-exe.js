@@ -58,6 +58,31 @@ const appFiles = [
   'lessons-en.js',
   'lessons-js.js',
   'animations.js',
+  'ui.js',
+  'ui.css',
+  'levelup.js',
+  'levelup.css',
+  'achievements.js',
+  'achievements.css',
+  'learnstats.js',
+  'learnstats.css',
+  'games.js',
+  'games.css',
+  'bosses.js',
+  'bosses.css',
+  'economy.js',
+  'catalog.js',
+  'leaderboard-config.js',
+  'leaderboard.js',
+  'quests.js',
+  'shop.js',
+  'profile.js',
+  'cosmetics.css',
+  'shop.css',
+  'quests.css',
+  'profile.css',
+  'leaderboard.css',
+  'path.css',
   'app.js',
   'icon.png',
   'icon.ico',
@@ -77,6 +102,11 @@ if (fs.existsSync(outDir)) {
   fs.rmSync(outDir, { recursive: true, force: true });
 }
 copyDirSync(electronDist, outDir);
+// Electron'un 55 dil dosyasından yalnız uygulamanın dilleri kalır (~48 MB küçülür); eksik dilde en-US kullanılır.
+const localesDir = path.join(outDir, 'locales');
+if (fs.existsSync(localesDir)) {
+  fs.readdirSync(localesDir).filter((f) => !['tr.pak', 'en-US.pak'].includes(f)).forEach((f) => fs.rmSync(path.join(localesDir, f)));
+}
 
 // Rename electron.exe -> PyQuest.exe
 const oldExe = path.join(outDir, 'electron.exe');

@@ -3,10 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-j/n92wqjMpwn9vn3xoTZpUVK+aqkuJDuDefLtEtvG5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mo4rCljQ8jUsoRCj3LpaGa8sZLY3q1PFMJpMDVdHDtE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co" />
   <title>PyQuest — Python Öğrenme Alanı</title>
-  <script>try{var t=localStorage.getItem('pyquest_theme_v1')||'dark',l={light:1,paper:1,mint:1};document.documentElement.dataset.skin=t;document.documentElement.dataset.theme=l[t]?'light':'dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('pyquest_theme_v1')||'dark',l={light:1,paper:1,mint:1,sakura:1};document.documentElement.dataset.skin=t;document.documentElement.dataset.theme=l[t]?'light':'dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="cosmetics.css" />
+  <link rel="stylesheet" href="shop.css" />
+  <link rel="stylesheet" href="quests.css" />
+  <link rel="stylesheet" href="profile.css" />
+  <link rel="stylesheet" href="leaderboard.css" />
+  <link rel="stylesheet" href="games.css" />
+  <link rel="stylesheet" href="bosses.css" />
+  <link rel="stylesheet" href="achievements.css" />
+  <link rel="stylesheet" href="levelup.css" />
+  <link rel="stylesheet" href="learnstats.css" />
+  <link rel="stylesheet" href="path.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-viewport">Ana içeriğe geç</a>
@@ -58,7 +70,7 @@
       </div>
 
       <nav class="nav-links" aria-label="Ana Navigasyon">
-        <span class="nav-section-label">Genel</span>
+        <span class="nav-section-label">Öğren</span>
         <button class="nav-btn active" data-view="dashboard" aria-current="page">
           <span class="nav-icon" data-icon="grid" data-size="16"></span>
           <span>Genel Bakış</span>
@@ -71,9 +83,6 @@
           <span class="nav-icon" data-icon="bolt" data-size="16"></span>
           <span>Aktif Ders</span>
         </button>
-
-        <div class="nav-divider"></div>
-        <span class="nav-section-label">Araçlar</span>
         <button class="nav-btn" data-view="review">
           <span class="nav-icon" data-icon="replay" data-size="16"></span>
           <span>Tekrar</span>
@@ -83,6 +92,25 @@
           <span class="nav-icon" data-icon="terminal" data-size="16"></span>
           <span>Kod Laboratuvarı</span>
         </button>
+
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">Oyna</span>
+        <button class="nav-btn" data-view="quests">
+          <span class="nav-icon" data-icon="target" data-size="16"></span>
+          <span>Günlük Görevler</span>
+          <span class="nav-badge hidden" id="nav-quests-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="games">
+          <span class="nav-icon" data-icon="puzzle" data-size="16"></span>
+          <span>Mini Oyunlar</span>
+        </button>
+        <button class="nav-btn" data-view="bosses">
+          <span class="nav-icon" data-icon="shield" data-size="16"></span>
+          <span>Patron Savaşları</span>
+        </button>
+
+        <div class="nav-divider"></div>
+        <span class="nav-section-label">İlerleme</span>
         <button class="nav-btn" data-view="badges">
           <span class="nav-icon" data-icon="trophy" data-size="16"></span>
           <span>Başarımlar</span>
@@ -92,15 +120,13 @@
           <span class="nav-icon" data-icon="chart" data-size="16"></span>
           <span>İstatistikler</span>
         </button>
-
-        <div class="nav-divider"></div>
-        <button class="nav-btn" data-view="settings">
-          <span class="nav-icon" data-icon="cog" data-size="16"></span>
-          <span>Ayarlar</span>
+        <button class="nav-btn" data-view="leaderboard">
+          <span class="nav-icon" data-icon="award" data-size="16"></span>
+          <span>Sıralama</span>
         </button>
-        <button class="nav-btn" data-view="about">
-          <span class="nav-icon" data-icon="info" data-size="16"></span>
-          <span>Hakkında</span>
+        <button class="nav-btn" data-view="shop">
+          <span class="nav-icon" data-icon="tag" data-size="16"></span>
+          <span>Mağaza</span>
         </button>
       </nav>
 
@@ -118,6 +144,10 @@
             <span class="hud-label"><span class="hud-ico grad" data-icon="grad" data-size="14"></span> <span class="hud-name">Seviye</span></span>
             <strong id="hud-level">1</strong>
           </div>
+          <div class="hud-row">
+            <span class="hud-label"><span class="hud-ico pq-coin" aria-hidden="true"></span> <span class="hud-name">PyCoin</span></span>
+            <strong id="hud-coins">0</strong>
+          </div>
           <div class="xp-meta"><span id="hud-xp-next">Sonraki seviyeye 200 XP</span></div>
           <div class="xp-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" id="hud-xp-progressbar">
             <div class="xp-bar-fill" id="hud-xp-bar"></div>
@@ -125,6 +155,12 @@
         </div>
 
         <div class="footer-toggles">
+          <button class="nav-btn nav-mini" data-view="settings" type="button" title="Ayarlar" aria-label="Ayarlar">
+            <span class="nav-icon" data-icon="cog" data-size="15" aria-hidden="true"></span>
+          </button>
+          <button class="nav-btn nav-mini" data-view="about" type="button" title="Hakkında" aria-label="Hakkında">
+            <span class="nav-icon" data-icon="info" data-size="15" aria-hidden="true"></span>
+          </button>
           <button class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Sesler">
             <span class="btn-ico" id="sound-ico" data-icon="volumeOn" data-size="14"></span>
             <span id="sound-label">Sesler Açık</span>
@@ -138,10 +174,10 @@
           <span class="btn-ico" data-icon="map" data-size="14" aria-hidden="true"></span>
           <span>English</span>
         </button>
-        <button class="profile-card" id="profile-settings" type="button" aria-label="Yerel profili ve ayarları aç">
+        <button class="profile-card" id="profile-settings" type="button" aria-label="Profili aç">
           <span class="profile-avatar" aria-hidden="true">P</span>
           <span class="profile-copy"><strong id="profile-name">Öğrenci</strong><small>Bu cihazda saklanır</small></span>
-          <span class="btn-ico" data-icon="cog" data-size="15" aria-hidden="true"></span>
+          <span class="btn-ico" data-icon="chevRight" data-size="15" aria-hidden="true"></span>
         </button>
       </div>
     </aside>
@@ -551,12 +587,48 @@ for i in range(1, 6):
         </div>
       </section>
 
+      <!-- VIEW: QUESTS -->
+      <section class="view" id="view-quests" aria-label="Günlük Görevler">
+        <div id="quests-root"></div>
+      </section>
+
+      <!-- VIEW: SHOP -->
+      <section class="view" id="view-shop" aria-label="Mağaza">
+        <header class="path-topbar">
+          <div>
+            <h2>Mağaza</h2>
+            <p>PyCoin'lerinle avatar, çerçeve, unvan ve tema al</p>
+          </div>
+        </header>
+        <div id="shop-root"></div>
+      </section>
+
+      <!-- VIEW: LEADERBOARD -->
+      <section class="view" id="view-leaderboard" aria-label="Sıralama">
+        <div id="leaderboard-root"></div>
+      </section>
+
+      <!-- VIEW: PROFILE -->
+      <section class="view" id="view-profile" aria-label="Profil">
+        <div id="profile-root"></div>
+      </section>
+
+      <!-- VIEW: GAMES -->
+      <section class="view" id="view-games" aria-label="Mini Oyunlar">
+        <div id="games-root"></div>
+      </section>
+
+      <!-- VIEW: BOSSES -->
+      <section class="view" id="view-bosses" aria-label="Patron Savaşları">
+        <div id="bosses-root"></div>
+      </section>
+
       <!-- VIEW: BADGES -->
       <section class="view" id="view-badges" aria-label="Başarımlar">
         <header class="path-topbar">
           <div>
             <h2>Başarımlar</h2>
-            <p>Derslerini tamamladıkça rozetleri topla</p>
+            <p>Ders, görev, oyun ve patron başarımlarını topla</p>
           </div>
           <div class="path-stats">
             <span class="stat-pill blue" id="badges-progress-pill">0 / 4 Rozet</span>
@@ -610,6 +682,19 @@ for i in range(1, 6):
   <script src="animations.js"></script>
   <script src="practice.js"></script>
   <script src="study.js"></script>
+  <script src="ui.js"></script>
+  <script src="economy.js"></script>
+  <script src="catalog.js"></script>
+  <script src="leaderboard-config.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="quests.js"></script>
+  <script src="shop.js"></script>
+  <script src="profile.js"></script>
+  <script src="levelup.js"></script>
+  <script src="achievements.js"></script>
+  <script src="learnstats.js"></script>
+  <script src="games.js"></script>
+  <script src="bosses.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

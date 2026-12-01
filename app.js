@@ -73,6 +73,7 @@ function saveProfileName(name) {
   if (avatar) avatar.textContent = cleanName.slice(0, 1).toLocaleUpperCase(LOCALE);
   const greeting = document.getElementById('dashboard-greeting');
   if (greeting) greeting.textContent = t('{name}, çalışma alanına hoş geldin', { name: cleanName });
+  window.PyQuestProfile?.refreshSidebar?.();
 }
 
 function flushStudyTime() {
@@ -224,6 +225,11 @@ const views = document.querySelectorAll('.view');
 
 function switchView(viewName, silent = false) {
   if (viewName !== 'exam' && !canLeaveExam()) return;
+  // Patron savaşı sürerken başka ekrana geçmeden önce onay iste.
+  if (viewName !== 'bosses' && window.PyQuestBosses?.isBattleActive?.()) {
+    window.PyQuestBosses.leaveBattle().then((ok) => { if (ok) switchView(viewName, silent); });
+    return;
+  }
   if (!silent) SoundFX.click();
   const leaving = document.activeElement?.closest('.view');
   navBtns.forEach((b) => {
@@ -232,6 +238,11 @@ function switchView(viewName, silent = false) {
     if (isActive) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
+  // Profil menüde değil; açıkken alttaki profil kartı etkin görünür.
+  const profileCard = document.getElementById('profile-settings');
+  profileCard.classList.toggle('active', viewName === 'profile');
+  if (viewName === 'profile') profileCard.setAttribute('aria-current', 'page');
+  else profileCard.removeAttribute('aria-current');
   views.forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
   // Odaklı öğe gizlenen ekranda kaldıysa odak body'ye düşmesin.
   if (leaving && leaving.id !== `view-${viewName}`) document.getElementById('main-viewport').focus({ preventScroll: true });
@@ -240,12 +251,24 @@ function switchView(viewName, silent = false) {
     renderPath();
     updateSidebar();
   }
-  if (viewName === 'badges') renderBadges();
+  if (viewName === 'badges') {
+    if (window.PyQuestAchievements) window.PyQuestAchievements.render(document.getElementById('badges-grid'));
+    else renderBadges();
+  }
   if (viewName === 'dashboard') renderDashboard();
-  if (viewName === 'stats') renderStats();
+  if (viewName === 'stats') {
+    renderStats();
+    window.PyQuestLearnStats?.renderInto(document.getElementById('stats-grid'));
+  }
   if (viewName === 'settings') renderSettings();
   if (viewName === 'review') renderReview();
   if (viewName === 'about') renderAbout();
+  if (viewName === 'quests') window.PyQuestQuests?.render();
+  if (viewName === 'shop') window.PyQuestShop?.render();
+  if (viewName === 'profile') window.PyQuestProfile?.render();
+  if (viewName === 'leaderboard') window.PyQuestLeaderboard?.render();
+  if (viewName === 'games') window.PyQuestGames?.render();
+  if (viewName === 'bosses') window.PyQuestBosses?.render();
 }
 
 navBtns.forEach((btn) => {
@@ -261,17 +284,22 @@ function setSidebarCollapsed(collapsed, persist = true) {
   sidebarToggle.title = t(collapsed ? 'Kenar çubuğunu genişlet' : 'Kenar çubuğunu daralt');
   sidebarToggle.innerHTML = Icons.svg(collapsed ? 'chevRight' : 'chevLeft', 16);
   navBtns.forEach((button) => {
+    if (button.classList.contains('nav-mini')) return; // simge düğmesi: title her zaman var
     const label = button.querySelector('span:not(.nav-icon):not(.nav-badge)')?.textContent.trim();
     if (collapsed && label) button.title = label;
     else button.removeAttribute('title');
   });
   if (persist) localStorage.setItem('pyquest_sidebar_collapsed_v1', String(collapsed));
 }
-setSidebarCollapsed(localStorage.getItem('pyquest_sidebar_collapsed_v1') === 'true', false);
+// 900px altında kendiliğinden daralır; kullanıcının kayıtlı tercihi değişmez, geniş pencerede geri gelir.
+const narrowWindow = window.matchMedia('(max-width: 899px)');
+const applySidebarPreference = () => setSidebarCollapsed(narrowWindow.matches || localStorage.getItem('pyquest_sidebar_collapsed_v1') === 'true', false);
+applySidebarPreference();
+narrowWindow.addEventListener('change', applySidebarPreference);
 sidebarToggle.addEventListener('click', () => {
-  setSidebarCollapsed(!appShell.classList.contains('sidebar-collapsed'));
+  setSidebarCollapsed(!appShell.classList.contains('sidebar-collapsed'), !narrowWindow.matches);
 });
-document.getElementById('profile-settings').addEventListener('click', () => switchView('settings'));
+document.getElementById('profile-settings').addEventListener('click', () => switchView('profile'));
 
 // HUD & Sound
 const hudStreak = document.getElementById('hud-streak');
@@ -312,6 +340,12 @@ bgBtn.onclick = () => {
   updateBgBtn();
 };
 
+function updateCoinHUD() {
+  const coins = window.PyQuestEconomy?.coins() ?? 0;
+  document.getElementById('hud-coins').textContent = new Intl.NumberFormat(LOCALE).format(coins);
+}
+window.addEventListener('pyquest:economy', updateCoinHUD);
+
 function updateHUD() {
   const level = Math.floor(xp / 200) + 1;
   const remainder = xp % 200;
@@ -320,6 +354,7 @@ function updateHUD() {
 
   hudStreak.textContent = t('{n} Gün', { n: streak });
   hudXp.textContent = `${xp} XP`;
+  updateCoinHUD();
   hudLevel.textContent = level;
   hudXpBar.style.width = `${pct}%`;
   hudXpNext.textContent = t('Sonraki seviyeye {n} XP', { n: 200 - remainder });
@@ -327,13 +362,17 @@ function updateHUD() {
   const list = trackLessons();
   pathProgressPill.textContent = t('{done} / {total} Ders', { done: list.filter((l) => completedIds.has(l.id)).length, total: list.length });
 
-  const unlockedCount = BADGES.filter((b) => b.check(completedIds)).length;
+  const counts = window.PyQuestAchievements?.counts?.();
+  const unlockedCount = counts ? counts.unlocked : BADGES.filter((b) => b.check(completedIds)).length;
   navBadgeCount.textContent = unlockedCount;
   navBadgeCount.classList.toggle('hidden', unlockedCount === 0);
   if (badgesProgressPill) {
-    badgesProgressPill.textContent = t('{done} / {total} Rozet', { done: unlockedCount, total: BADGES.length });
+    badgesProgressPill.textContent = counts
+      ? t('{done} / {total} Başarım', { done: counts.unlocked, total: counts.total })
+      : t('{done} / {total} Rozet', { done: unlockedCount, total: BADGES.length });
   }
 }
+window.addEventListener('pyquest:achievement', () => updateHUD());
 
 // Right Companion Sidebar
 function updateSidebar() {
@@ -428,25 +467,115 @@ function createJourneyItem(lesson, localIdx, globalIdx, activeIdx, chapterTitle)
   return wrap;
 }
 
+// Bölüm sonu patronları: patron, bağlı bölümlerinden yolda en son gelenin ardından gösterilir.
+function bossesByEndChapter(chapters) {
+  const map = new Map();
+  (window.PyQuestBosses?.BOSSES || []).forEach((boss) => {
+    const last = chapters.filter((ch) => boss.chapters.includes(ch.id)).pop();
+    if (last) map.set(last.id, [...(map.get(last.id) || []), boss]);
+  });
+  return map;
+}
+
+function readBossRecords() {
+  try { return window.PyQuestBosses.normalizeStore(JSON.parse(localStorage.getItem(window.PyQuestBosses.KEY))); } catch (_) { return {}; }
+}
+
+function createBossEndCard(boss, chapter, records) {
+  const progress = window.PyQuestBosses.progressFor(boss, LESSONS, completedIds);
+  const state = records[boss.id] ? 'passed' : progress.unlocked ? 'ready' : 'locked';
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = `exam-card boss-end-card ${state}`;
+  card.style.setProperty('--chapter-accent', chapter.color);
+  const icon = document.createElement('span');
+  icon.className = 'exam-icon';
+  icon.innerHTML = Icons.svg(state === 'locked' ? 'lock' : state === 'passed' ? 'check' : 'shield', 22);
+  const body = document.createElement('span');
+  body.className = 'journey-body';
+  const kicker = document.createElement('span');
+  kicker.className = 'journey-kicker';
+  kicker.textContent = t('Patron Savaşı');
+  const title = document.createElement('strong');
+  title.textContent = t('Bölüm sonu: {name}', { name: t(boss.name) });
+  const status = document.createElement('span');
+  status.className = 'journey-task';
+  status.textContent = state === 'locked' ? t('{n} ders kaldı', { n: progress.remaining })
+    : state === 'passed' ? `${t('Yenildi')} ✓` : t(boss.desc);
+  body.append(kicker, title, status);
+  card.append(icon, body);
+  if (state === 'ready') card.insertAdjacentHTML('beforeend', `<span class="journey-cta">${t('Savaşa gir')} ${Icons.svg('arrowRight', 14)}</span>`);
+  card.disabled = state === 'locked';
+  card.addEventListener('click', () => {
+    switchView('bosses');
+    if (state === 'ready') {
+      const bosses = window.PyQuestBosses;
+      if (bosses.showIntro) bosses.showIntro(boss.id);
+      else bosses.startBattle?.(boss.id);
+    }
+  });
+  return card;
+}
+
+// Yeni tamamlanan bölümler (bir kez). Anahtar ilk kez oluşurken eski tamamlamalar sessizce kaydedilir.
+const PATH_SEEN_KEY = 'pyquest_path_seen_v1';
+function takeNewlyCompletedChapters(completeIds) {
+  const firstRun = localStorage.getItem(PATH_SEEN_KEY) === null;
+  const seen = new Set(readStoredJSON(PATH_SEEN_KEY, []));
+  const fresh = completeIds.filter((id) => !seen.has(id));
+  if (firstRun || fresh.length) localStorage.setItem(PATH_SEEN_KEY, JSON.stringify([...seen, ...fresh]));
+  return firstRun ? [] : fresh.slice(-1); // birden çok (ör. yedek yükleme) ise yalnız sonuncusu kutlanır
+}
+
+function scrollPathToCurrent(keepUserScroll = false) {
+  // Not scrollIntoView: it would also scroll the overflow-hidden app shell.
+  // Ölçüm rAF'te: görünüm değişiminin zaten gerektirdiği tek yerleşim hesabını paylaşır.
+  requestAnimationFrame(() => {
+    if (keepUserScroll && pathContainer.scrollTop > 0) return;
+    const current = pathContainer.querySelector('.journey-item.current');
+    if (!current) return;
+    const offset = current.getBoundingClientRect().top - pathContainer.getBoundingClientRect().top;
+    pathContainer.scrollTop += offset - pathContainer.clientHeight / 3;
+  });
+}
+
+// Yol yalnız verisi değişince yeniden çizilir (yaklaşık 2.700 düğüm).
+let pathRenderKey = '';
 function renderPath() {
+  const key = [track, completedIds.size, nextLessonIndex(), LANG,
+    localStorage.getItem(window.PyQuestBosses?.KEY), localStorage.getItem(EXAM_KEY)].join('|');
+  if (key === pathRenderKey && pathContainer.firstChild) {
+    scrollPathToCurrent(true);
+    return;
+  }
+  pathRenderKey = key;
   pathContainer.innerHTML = '';
   const activeIdx = nextLessonIndex();
   document.querySelectorAll('[data-track]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.track === track));
   });
 
-  CHAPTERS.filter((ch) => (ch.track || 'python') === track).forEach((ch, chIdx) => {
+  const chapters = CHAPTERS.filter((ch) => (ch.track || 'python') === track);
+  const endBosses = bossesByEndChapter(chapters);
+  const bossRecords = endBosses.size ? readBossRecords() : {};
+  const completeChapters = [];
+  const banners = new Map();
+  chapters.forEach((ch, chIdx) => {
     const chLessons = LESSONS.filter((l) => l.chapter === ch.id);
     const chDone = chLessons.filter((l) => completedIds.has(l.id)).length;
     const chPct = chLessons.length ? Math.round((chDone / chLessons.length) * 100) : 0;
     const chXp = chLessons.reduce((sum, l) => sum + l.xp, 0);
+    if (chPct === 100) completeChapters.push(ch.id);
 
     const banner = document.createElement('section');
     banner.className = `chapter-banner chapter-hero${chPct === 100 ? ' complete' : ''}`;
     banner.style.setProperty('--chapter-accent', ch.color);
     banner.innerHTML = `
       <div class="chapter-hero-copy">
-        <span class="chapter-kicker">${t('Bölüm {n} · {level}', { n: chIdx + 1, level: ch.badge })}</span>
+        <div class="chapter-kicker-row">
+          <span class="chapter-kicker">${t('Bölüm {n} · {level}', { n: chIdx + 1, level: ch.badge })}</span>
+          ${chPct === 100 ? `<span class="chapter-done-badge">${Icons.svg('check', 12)} ${t('Tamamlandı')}</span>` : ''}
+        </div>
         <h3>${ch.title.replace(/^[^:]+: /, '')}</h3>
         <p>${ch.subtitle}</p>
         <div class="chapter-meta">
@@ -463,25 +592,35 @@ function renderPath() {
         <strong>${chPct}%</strong>
       </div>`;
     pathContainer.appendChild(banner);
+    banners.set(ch.id, banner);
 
     const stage = document.createElement('div');
     stage.className = 'nodes-stage journey';
     stage.style.setProperty('--chapter-accent', ch.color);
+    stage.style.setProperty('--n', chLessons.length);
     chLessons.forEach((lesson, localIdx) => {
-      const globalIdx = LESSONS.findIndex((x) => x.id === lesson.id);
-      stage.appendChild(createJourneyItem(lesson, localIdx, globalIdx, activeIdx, ch.title));
+      stage.appendChild(createJourneyItem(lesson, localIdx, LESSONS.indexOf(lesson), activeIdx, ch.title));
     });
     pathContainer.appendChild(stage);
     pathContainer.appendChild(createExamCard(ch, chLessons));
+    (endBosses.get(ch.id) || []).forEach((boss) => pathContainer.appendChild(createBossEndCard(boss, ch, bossRecords)));
+  });
+
+  takeNewlyCompletedChapters(completeChapters).forEach((id) => {
+    const banner = banners.get(id);
+    banner.classList.add('just-completed');
+    const done = (event) => {
+      if (event.target !== banner) return; // halka/rozet animasyonları da kabarcıklanır
+      banner.classList.remove('just-completed');
+      banner.removeEventListener('animationend', done);
+    };
+    banner.addEventListener('animationend', done);
+    const chapter = CHAPTERS.find((ch) => ch.id === id);
+    Animator.showToast(t('Bölüm tamamlandı: {name}', { name: chapter.title.replace(/^[^:]+: /, '') }), 'success', 'trophy');
   });
 
   applyLessonFilter();
-  // Not scrollIntoView: it would also scroll the overflow-hidden app shell.
-  const current = pathContainer.querySelector('.journey-item.current');
-  if (current) {
-    const offset = current.getBoundingClientRect().top - pathContainer.getBoundingClientRect().top;
-    pathContainer.scrollTop += offset - pathContainer.clientHeight / 3;
-  }
+  scrollPathToCurrent();
 }
 
 function applyLessonFilter() {
@@ -787,6 +926,11 @@ document.getElementById('reset-code').onclick = () => {
   syncEditorVisuals(codeEditor, lineNumbers, codeHighlight);
 };
 
+// Oyunlaştırma modülleri (görevler, mağaza, profil, sıralama) bu olayları dinler.
+function emitGameEvent(name, detail) {
+  window.dispatchEvent(new CustomEvent(`pyquest:${name}`, { detail }));
+}
+
 function awardXp(amount) {
   const oldLevel = Math.floor(xp / 200) + 1;
   xp += amount;
@@ -796,7 +940,10 @@ function awardXp(amount) {
   Animator.floatText(document.getElementById('hud-xp'), `+${amount} XP`);
   updateSidebar();
   const newLevel = Math.floor(xp / 200) + 1;
-  if (newLevel > oldLevel) {
+  window.PyQuestEconomy?.addCoins(amount, 'xp');
+  emitGameEvent('xp', { amount, total: xp, level: newLevel });
+  if (newLevel > oldLevel) emitGameEvent('level-up', { level: newLevel, previous: oldLevel });
+  if (newLevel > oldLevel && !window.PyQuestLevelUp) {
     setTimeout(() => {
       SoundFX.levelUp();
       Animator.showToast(t('Seviye {n}’e ulaştın!', { n: newLevel }), 'info', 'grad');
@@ -814,7 +961,9 @@ function completeLesson(lesson, runBtn) {
   updateReviewBadge();
   Animator.flyCoinsToHUD(runBtn, document.getElementById('xp-target'), 7);
   setTimeout(() => showCelebration(lesson, earned), 500);
-  BADGES.forEach((b) => {
+  emitGameEvent('lesson-complete', { lesson, earned });
+  // Başarım modülü yüklüyse rozet bildirimini o gösterir (çift bildirim olmasın).
+  if (!window.PyQuestAchievements) BADGES.forEach((b) => {
     if (!prevBadges.has(b.id) && b.check(completedIds)) {
       setTimeout(() => {
         SoundFX.badge();
@@ -865,6 +1014,7 @@ async function runLessonCode() {
     const res = await runnerFor(lesson)(code);
     if (LESSONS[currentLessonIdx] !== lesson) return; // user moved to another lesson meanwhile
 
+    emitGameEvent('code-run', { ok: Boolean(res.ok), where: 'lesson', track: lesson.track });
     if (!res.ok) {
       consoleOut.textContent = [res.stdout, localizeRunnerText(res.stderr)].filter(Boolean).join('\n') || t('Hata oluştu.');
       showErrorHelp(errorHelp, res.stderr, lesson.track);
@@ -1104,6 +1254,7 @@ async function runSandboxCode() {
     });
     localStorage.setItem('pyquest_sandbox_history_v1', JSON.stringify(history.slice(0, 12)));
     if (document.getElementById('sandbox-library').open) renderSandboxLibrary('history');
+    emitGameEvent('code-run', { ok: Boolean(res.ok), where: 'sandbox', track: 'python' });
     if (res.ok) SoundFX.snap();
     else SoundFX.error();
   } finally {
@@ -1380,6 +1531,8 @@ function renderDashboard() {
     createSummaryCard(t('{lang} seviyesi', { lang: TRACKS[track].name }), t(skill.label), t('{n} ders tamamlandı', { n: doneCount }), 'blue'),
     dailyCard,
   );
+  const questCard = window.PyQuestQuests?.dashboardCard?.();
+  if (questCard) grid.appendChild(questCard);
   grid.append(createWeeklyActivityCard(), createChapterProgressCard());
 }
 
@@ -1584,14 +1737,19 @@ function renderSettings() {
   const resetTitle = document.createElement('h3');
   resetTitle.textContent = t('İlerleme verisi');
   const resetHelp = document.createElement('p');
-  resetHelp.textContent = t('Ders, XP ve seri kayıtlarını bu cihazdan siler.');
+  resetHelp.textContent = t('Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler.');
   const resetButton = document.createElement('button');
   resetButton.className = 'duo-btn duo-ghost small-btn danger-action';
   resetButton.textContent = t('İlerlemeyi sıfırla');
   resetButton.addEventListener('click', () => {
-    if (!window.confirm(t('Ders ilerlemesi, XP, seri ve etkin süre kayıtları silinsin mi? Bu işlem geri alınamaz.'))) return;
-    ['pyquest_done', 'pyquest_xp', 'pyquest_streak', 'pyquest_last_date', 'pyquest_daily_date', 'pyquest_daily_xp', 'pyquest_activity_v1', 'pyquest_activity_start_v1', 'pyquest_study_seconds_v1', 'pyquest_last_lesson_id', STUDY_KEY, REVIEW_KEY, EXAM_KEY]
+    if (!window.confirm(t('Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Bu işlem geri alınamaz.'))) return;
+    ['pyquest_done', 'pyquest_xp', 'pyquest_streak', 'pyquest_last_date', 'pyquest_daily_date', 'pyquest_daily_xp', 'pyquest_activity_v1', 'pyquest_activity_start_v1', 'pyquest_study_seconds_v1', 'pyquest_last_lesson_id', STUDY_KEY, REVIEW_KEY, EXAM_KEY,
+      ...Object.values(PyQuestEconomy.KEYS), 'pyquest_quests_v1', 'pyquest_quest_streak_v1', 'pyquest_profile_showcase_v1',
+      'pyquest_bosses_v1', 'pyquest_path_seen_v1', 'pyquest_learnstats_v1', 'pyquest_games_v1', 'pyquest_achievements_v1', 'pyquest_profile_recent_v1']
       .forEach((key) => localStorage.removeItem(key));
+    // Satın alınan tema silindiyse ücretsiz temaya dön.
+    if (THEMES.find((theme) => theme.id === localStorage.getItem('pyquest_theme_v1'))?.price) applyTheme('dark');
+    updateCoinHUD();
     completedIds = new Set();
     xp = 0;
     activityHistory = {};
@@ -1627,6 +1785,12 @@ function openCommandPalette() {
     { label: t('Öğrenme Yolu'), detail: t('Ders haritası'), run: () => switchView('path') },
     { label: t('Kod Laboratuvarı'), detail: 'Python Playground', run: () => switchView('sandbox') },
     { label: t('Tekrar'), detail: t('Bugünün soruları'), run: () => switchView('review') },
+    { label: t('Günlük Görevler'), detail: t('Bugünün görevleri ve ödüller'), run: () => switchView('quests') },
+    { label: t('Mağaza'), detail: 'PyCoin', run: () => switchView('shop') },
+    { label: t('Mini Oyunlar'), detail: t('Oynayarak pratik yap'), run: () => switchView('games') },
+    { label: t('Patron Savaşları'), detail: t('Bölüm sonu görevleri'), run: () => switchView('bosses') },
+    { label: t('Sıralama'), detail: t('Dünya sıralaması'), run: () => switchView('leaderboard') },
+    { label: t('Profil'), detail: t('Avatar, çerçeve ve unvan'), run: () => switchView('profile') },
     { label: t('Başarımlar'), detail: t('Rozetler'), run: () => switchView('badges') },
     { label: t('İstatistikler'), detail: t('Öğrenme ilerlemesi'), run: () => switchView('stats') },
     { label: t('Ayarlar'), detail: t('Hedef ve tercihler'), run: () => switchView('settings') },
@@ -1734,3 +1898,14 @@ saveProfileName(getProfileName());
 openLesson(currentLessonIdx);
 switchView('path', true);
 updateReviewBadge();
+
+window.PyQuestApp = {
+  awardXp,
+  xp: () => xp,
+  level: () => Math.floor(xp / 200) + 1,
+  switchView,
+};
+// Bir modülün hatası uygulamanın geri kalanını durdurmasın.
+[window.PyQuestQuests, window.PyQuestProfile, window.PyQuestLeaderboard, window.PyQuestAchievements, window.PyQuestLearnStats, window.PyQuestLevelUp].forEach((mod) => {
+  try { mod?.init?.(); } catch (error) { console.error(error); }
+});

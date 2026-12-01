@@ -1,0 +1,57 @@
+# Değişiklik günlüğü / Changelog
+
+Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini izler; sürümler [Semantic Versioning](https://semver.org/lang/tr/) kullanır.
+Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyquest/releases) sayfasındadır.
+
+## [1.0.0] — yayın adayı
+
+> Sürüm numaralandırması bu sürümle 1.0.0'dan yeniden başlıyor. GitHub'daki eski `v3.0.0` ve `v3.0.1` yayınları önceki numaralandırmaya aittir.
+
+Oyunlaştırma sürümü. Tüm yeni veriler yalnızca bu cihazdaki `localStorage`'da (`pyquest_*_v1` anahtarları) tutulur; tek istisna isteğe bağlı Dünya Sıralaması'dır (aşağıda **Security**).
+
+### Added
+
+- **PyCoin ekonomisi** (`economy.js`): kazanılan her XP 1 PyCoin verir; cüzdan, envanter ve kuşanılan eşyalar (`avatar`, `frame`, `title`, `theme`, `badge`, `effect` yuvaları). Kenar çubuğunda PyCoin göstergesi.
+- **Kozmetik kataloğu** (`catalog.js`): avatar, çerçeve, unvan, rozet ve satılık temalar; dört nadirlik (Yaygın, Nadir, Destansı, Efsanevi). Bazı eşyalar seviye atlayınca ücretsiz açılır, bazıları yalnızca görev/patron ödülüdür.
+- **Günlük Görevler** (`quests.js`): her gün 4 sabit görev + 1 bonus görev, XP ve PyCoin ödülü; hepsi bitince günlük sandık (100 PyCoin); 3/7/14/30 günlük görev serisi ödülleri. Genel bakış ekranına görev kartı.
+- **Mağaza** (`shop.js`): PyCoin ile satın alma ve kuşanma, onay penceresi, eşya ayrıntısı; **Günün Fırsatı** (günde bir eşyada %30 indirim, geri sayım); **Sürpriz Sandık** (250 PyCoin, nadirlik olasılıkları ekranda gösterilir).
+- **Profil** (`profile.js`): avatar, çerçeve, unvan, özel rozet vitrini ve tema seçimi; **XP ödül yolu** (hangi seviyede ne açıldığı). Kenar çubuğundaki profil düğmesi artık Profil ekranını açar.
+- **"Seviye atladın!" ekranı** (`levelup.js`): açılan seviye ödüllerini gösterir; art arda gelen seviye atlamalarını tek ekranda birleştirir.
+- **Başarımlar galerisi** (`achievements.js`): ders rozetlerine ek olarak seri, mağaza, sandık, XP, patron, mini oyun, doğru cevap ve görev serisi başarımları; nadirlik, ilerleme çubuğu, kazanılma tarihi, filtre ve sıralama. Her başarımın ödülü bir kez verilir.
+- **Mini Oyunlar** (`games.js`): Çıktı Ustası, Hata Avcısı, Kod Yapbozu, Kod Labirenti, Python Hafıza Oyunu; üç zorluk seviyesi ve tamamlanan Python derslerine göre önerilen seviye; en iyi skor kaydı.
+- **Patron Savaşları** (`bosses.js`): Döngü Zindanı, Fonksiyon Kalesi, Veri Yapıları Labirenti, OOP Krallığı, Hata Ejderi. İlgili bölüm bitince açılır; soru turları ve kodla final saldırısı; ilk zaferde XP, PyCoin ve eşya ödülü. Savaş sürerken ekran değiştirmek onay ister.
+- **Öğrenme İstatistikleri** (`learnstats.js`): konu (bölüm) bazında doğru/yanlış, son 7 günün çalışma süresi, bu hafta / geçen hafta karşılaştırması, zayıf konular için "Tekrar et" kısayolu ve günlük hedef önerisi.
+- **Zümrüt** teması (ücretsiz, koyu yeşil). Mağazada satılan temalar: Matrix, Synthwave, Altın Saray, Kiraz Çiçeği.
+- **Dünya Sıralaması** (`leaderboard.js`, isteğe bağlı): günlük / haftalık / aylık / tüm zamanlar listesi, kendi sıran, sıralamadan ayrılıp sunucudaki veriyi silme. Sunucu: Supabase; kurulum `server/KURULUM.md` ve `server/supabase-schema.sql`.
+- Ödül tavanları: mini oyunlarda günlük XP tavanı (60 XP) ve oyun başına günde 3 ödüllü bitiriş; patron ödülü yalnızca ilk zaferde; görev, sandık ve başarım ödülleri bir kez alınabilir.
+- Ortak arayüz bileşenleri (`ui.js`): modal, onay penceresi, boş durum ve yükleniyor iskeleti.
+- Yeni uygulama olayları: `pyquest:xp`, `pyquest:level-up`, `pyquest:lesson-complete`, `pyquest:exercise`, `pyquest:review`, `pyquest:code-run`, `pyquest:economy`, `pyquest:game-finished`, `pyquest:boss-defeated`, `pyquest:achievement`.
+- Yeni testler: `tests/achievements`, `bosses`, `catalog`, `economy`, `games`, `leaderboard`, `learnstats`, `levelup`, `profile`, `quests`, `shop`.
+
+### Changed
+
+- **Kenar çubuğu** üç gruba indi: *Öğren* (Genel Bakış, Öğrenme Yolu, Aktif Ders, Tekrar, Kod Laboratuvarı), *Oyna* (Günlük Görevler, Mini Oyunlar, Patron Savaşları), *İlerleme* (Başarımlar, İstatistikler, Sıralama, Mağaza). Profil alttaki profil kartından, Ayarlar ve Hakkında alt satırdaki simge düğmelerinden açılır. Etkin sayfa belirgin vurgu çubuğuyla gösterilir; 900 px altı genişlikte kenar çubuğu kendiliğinden daralır.
+- **Öğrenme Yolu**: her bölümün sonunda o bölüme bağlı patron kartı (kilitli / Savaşa gir / Yenildi), açılışta dolan ilerleme halkası, tamamlanan bölüm rozeti ve tek seferlik kutlama (`pyquest_path_seen_v1`). Yol yalnız veri değişince yeniden çizilir; açılış süresi ölçümde ~108 ms'den ~41 ms'ye (4x yavaş CPU'da ~790 ms'den ~280 ms'ye) indi.
+- **Mini oyunlar**: her oyuna başlangıç ekranı (nasıl oynanır, zorluk kuralları, en iyi skor, ödül hakkı), ortak üst şerit, 1–3 yıldızlı başarı / başarısızlık ekranları; zorluk seviyeleri artık soru sayısı, süre, hak ve kart sayısını gerçekten değiştirir. Patron savaşları aynı görsel dile geçti.
+- **Mağaza ve profil**: tüm eşya önizlemeleri ortak bir kare sahnede; tema önizlemesi temanın küçük arayüz maketi; uzun unvanlar taşmaz; tek tip ödül sunumu animasyonu. Profil sayfasında **"Profil kartını kaydet"** (1200x630 PNG).
+- **Tasarım sistemi**: kalıcı parıltılar ve kart gradyanları kaldırıldı (parıltı yalnız ödül anında); sayfa / bölüm / kart / meta tipografi ölçeği; ikonlar tek çizgi kalınlığında; tutarlı kart boşlukları, hover ve basma durumları.
+- Başarımlar ekranı ve başlıktaki sayaç, yalnız ders rozetleri yerine tüm başarımları sayar (`{done} / {total} Başarım`).
+- İstatistikler ekranı, mevcut kartların ardından öğrenme istatistiklerini gösterir.
+- Seviye atlama bildirimi yeni ekranla değişti; ders rozeti bildirimi başarım modülü tarafından gösterilir (çift bildirim yok).
+- Ayarlar'daki tema listesi: satın alınmamış mağaza temaları kilitli görünür ve tıklanınca Mağaza'yı açar.
+- **İlerlemeyi sıfırla** artık PyCoin, eşyalar, görevler, başarımlar, mini oyun, patron, profil vitrini ve öğrenme istatistiği kayıtlarını da siler; satın alınmış tema etkinse ücretsiz temaya döner. Sıralama kimliği (`pyquest_lb_v1`) bu işlemle silinmez; onun için Sıralama ekranındaki "ayrıl ve verilerimi sil" kullanılır.
+- Yedek içe aktarma, PyCoin, envanter ve kuşanılan eşya kayıtlarının biçimini doğrular.
+- `npm run pack` yeni dosyaları pakete ekler.
+
+### Fixed
+
+- 3.0.1'de yayımlanmış bir hata için bu adayda doğrulanmış bir düzeltme yok. Yayından önce düzeltme eklenirse buraya yazılır.
+
+### Security
+
+- İçerik Güvenlik Politikası (CSP) `connect-src 'self' https://*.supabase.co` ile genişletildi. Başka hiçbir dış adrese bağlantı izni yok.
+- Sıralama yalnızca kullanıcı **Katıl** dedikten sonra ve `leaderboard-config.js` doldurulmuşsa ağ isteği atar. Depodaki `leaderboard-config.js` boştur; bu hâliyle özellik kapalıdır ve hiçbir istek gönderilmez.
+- Katılınca gönderilenler: takma ad, rastgele oyuncu kimliği ve gizli anahtar (sunucudaki kaydı yalnızca sahibi güncelleyip silebilsin diye), toplam XP, günlük/haftalık/aylık XP, tamamlanan ders ve Python dersi sayıları, kuşanılan avatar/çerçeve/unvan kimlikleri. E-posta, gerçek ad, kod veya cihaz bilgisi gönderilmez.
+- Uygulama yalnızca `https://<proje>.supabase.co` adresini ve gizli olmayan (anon / publishable) anahtarı kabul eder; `service_role` ve `sb_secret_` anahtarlarını reddeder.
+- Takma ad 3–16 karakterle (harf, rakam, `_`, `-`) sınırlıdır; gönderilen XP ve ders sayıları üst sınırlarla kırpılır. Sunucudan gelen veriler `textContent` ile gösterilir.
+- Sıralama kimliği ve gizli anahtarı (`pyquest_lb_v1`, `pyquest_lb_cache_v1`) yedeğe yazılmaz ve geri yüklemede korunur.

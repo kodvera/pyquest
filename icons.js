@@ -1,4 +1,4 @@
-// PyQuest SVG Icon & Mascot System (Consistent 2px-stroke vector icons)
+// PyQuest SVG Icon & Mascot System: tek çizgi stili (viewBox 24, 1.75 kalınlık, yuvarlak uç/birleşim)
 const Icons = (() => {
   const MAP = {
     brand: '<path d="M9.5 3A3.5 3.5 0 0 0 6 6.5V9h6V7H9.5a.5.5 0 0 1 0-1H15a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H9a3 3 0 0 0-3 3v.5A3.5 3.5 0 0 0 9.5 21h5a3.5 3.5 0 0 0 3.5-3.5V15h-6v2h2.5a.5.5 0 0 1 0 1H9a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3V6.5A3.5 3.5 0 0 0 14.5 3h-5Z" fill="currentColor" stroke="none"/><circle cx="9.5" cy="6" r="1" fill="#071321" stroke="none"/><circle cx="14.5" cy="18" r="1" fill="#071321" stroke="none"/>',
@@ -12,7 +12,7 @@ const Icons = (() => {
     volumeOn: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
     volumeOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
     play: '<polygon points="6 3 20 12 6 21 6 3"/>',
-    pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
     arrowLeft: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
     arrowRight: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
     replay: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
@@ -97,9 +97,12 @@ const Icons = (() => {
     exam_champion: 'grad',
   };
 
+  // Ölçek token'ları (styles.css --icon-*): bu boyutlar CSS'ten yönetilir.
+  const SIZE_CLASS = { 12: 'icon-xs', 14: 'icon-sm', 16: 'icon-md', 20: 'icon-lg' };
   function svg(name, size = 18, cls = '') {
     const body = MAP[name] || '';
-    return `<svg class="icon ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+    const sizeCls = SIZE_CLASS[size] ? ` ${SIZE_CLASS[size]}` : '';
+    return `<svg class="icon${sizeCls} ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   }
 
   // Yeni bölümlerde her bölümün kendi simgesi var.

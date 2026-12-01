@@ -119,6 +119,8 @@ function renderExercise(host, exercise, lesson, { counter, retry = true, onAnswe
       right?.classList.add('right');
     }
     if (locked) card.querySelectorAll('.exercise-body button').forEach((button) => { button.disabled = true; });
+    const mode = { 'review-root': 'review', 'exam-root': 'exam' }[host.id] || 'practice';
+    emitGameEvent('exercise', { correct, lessonId: lesson.id, track: lesson.track, mode });
     onAnswer(correct);
     // Seçenekler kilitlenince odak "sıradaki" düğmesine geçsin.
     if (locked) focusOn(card.querySelector(':scope > .duo-btn') || card);
@@ -432,6 +434,7 @@ function runReview(ids, index, score) {
       if (answered) return;
       answered = true;
       scheduleLesson(lesson.id, correct);
+      emitGameEvent('review', { lessonId: lesson.id, correct });
       if (correct) awardXp(REVIEW_XP);
       updateReviewBadge();
       card.appendChild(actionButton(t(index === ids.length - 1 ? 'Bitir' : 'Sıradaki soru'), 'duo-cyan', () => {
@@ -445,14 +448,18 @@ function runReview(ids, index, score) {
 // ---------- Yedek ----------
 let studyTimeFrozen = false;
 
+// Sıralama kimliği (gizli anahtar) cihaza özeldir: yedeğe yazılmaz, geri yüklemede değişmez.
+const DEVICE_ONLY_KEYS = ['pyquest_lb_v1', 'pyquest_lb_cache_v1'];
+const isProgressKey = (key) => key.startsWith('pyquest_') && !DEVICE_ONLY_KEYS.includes(key);
+
 function replaceStoredProgress(entries) {
-  Object.keys(localStorage).filter((key) => key.startsWith('pyquest_')).forEach((key) => localStorage.removeItem(key));
-  entries.forEach(([key, value]) => localStorage.setItem(key, value));
+  Object.keys(localStorage).filter(isProgressKey).forEach((key) => localStorage.removeItem(key));
+  entries.filter(([key]) => isProgressKey(key)).forEach(([key, value]) => localStorage.setItem(key, value));
 }
 
 // Ya hepsi yazılır ya hiçbiri: yazma hatasında eski kayıtlar geri konur ve hata fırlatılır.
 function restoreProgress(entries) {
-  const previous = Object.keys(localStorage).filter((key) => key.startsWith('pyquest_')).map((key) => [key, localStorage.getItem(key)]);
+  const previous = Object.keys(localStorage).filter(isProgressKey).map((key) => [key, localStorage.getItem(key)]);
   studyTimeFrozen = true;
   try {
     replaceStoredProgress(entries);
@@ -492,7 +499,7 @@ function createBackupCard() {
   row.append(
     actionButton(t('Yedek indir'), 'duo-cyan', () => {
       flushStudyTime();
-      const entries = Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)]);
+      const entries = Object.keys(localStorage).filter((key) => !DEVICE_ONLY_KEYS.includes(key)).map((key) => [key, localStorage.getItem(key)]);
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([PyQuestPractice.buildBackup(entries)], { type: 'application/json' }));
       link.download = `pyquest-yedek-${todayKey()}.json`;
@@ -787,8 +794,22 @@ function createThemeCard() {
       + `<i style="left:30%;top:28px;width:34%;height:8px;background:${accent}"></i>`
       + `<i style="left:30%;top:42px;width:22%;height:8px;background:${accent2}"></i>`;
     button.append(preview, make('strong', '', LANG === 'en' ? theme.en : theme.name), make('small', '', LANG === 'en' ? theme.enDesc : theme.desc));
+    // Mağazadan satın alınan temalar: sahip değilsen mağazaya götürür.
+    if (theme.price && !PyQuestEconomy.owns(`theme-${theme.id}`)) {
+      button.classList.add('theme-locked');
+      button.setAttribute('aria-label', t('{name}: kilitli, mağazada {price} PyCoin', { name: LANG === 'en' ? theme.en : theme.name, price: theme.price }));
+      const lockTag = make('span', 'theme-lock-tag');
+      lockTag.innerHTML = Icons.svg('lock', 12);
+      lockTag.append(` ${theme.price} PyCoin`);
+      button.appendChild(lockTag);
+      button.addEventListener('click', () => switchView('shop'));
+      grid.appendChild(button);
+      return;
+    }
     button.addEventListener('click', () => {
       applyTheme(theme.id);
+      // Kuşanılan tema kaydı ekranla aynı kalsın (satılık tema = envanter eşyası, ücretsiz = boş).
+      PyQuestEconomy.equip('theme', theme.price ? `theme-${theme.id}` : null);
       grid.querySelectorAll('.theme-card').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
     });
     grid.appendChild(button);
