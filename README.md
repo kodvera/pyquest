@@ -100,7 +100,7 @@ Bir sunucu kurulursa ([kurulum: server/KURULUM.md](server/KURULUM.md)) ve sen **
 
 ## Ekran görüntüleri
 
-![Genel bakış ekranı: kaldığın ders, XP, günlük hedef ve öğrenme yolları](assets/screenshots/genel-bakis.jpg)
+![Genel bakış ekranı: kaldığın ders, XP, günlük hedef ve günün görevleri](assets/screenshots/genel-bakis.jpg)
 
 ![Ders ekranı, Öğren adımı: dersin hedefleri ve çalıştırılabilir örnekler](assets/screenshots/ders-ogren.jpg)
 
@@ -108,7 +108,17 @@ Bir sunucu kurulursa ([kurulum: server/KURULUM.md](server/KURULUM.md)) ve sen **
 
 ![Açık tema (Gün Işığı) ile öğrenme yolu](assets/screenshots/acik-tema.jpg)
 
-Bu görüntüler 3.0.1 sürümündendir; yeni ekranların görüntüleri için bkz. [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+![Günlük görevler: ilerleme çubukları, XP ve PyCoin ödülleri, görev serisi](assets/screenshots/gunluk-gorevler.jpg)
+
+![Mağaza: PyCoin bakiyesi, Günün Fırsatı, Sürpriz Sandık ve eşya kartları](assets/screenshots/magaza.jpg)
+
+![Profil: avatar, çerçeve, unvan, rozet vitrini ve öğrenme istatistikleri](assets/screenshots/profil.jpg)
+
+![Mini oyunlar: beş oyun kartı ve zorluk seçimi](assets/screenshots/mini-oyunlar.jpg)
+
+![Patron savaşları: açılmış ve kilitli patronlar ile ödülleri](assets/screenshots/patron-savaslari.jpg)
+
+Görüntüler 1.0.0 sürümünden, örnek verilerle alınmıştır.
 
 ## Müfredat
 
