@@ -5,6 +5,25 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
+Büyük arayüz güncellemesi: PyQuest baştan sona yeniden tasarlandı. Dersler, içerik ve ilerlemen aynı kalır.
+
+### Changed
+
+- **Yeni "Karne" tasarımı**: Türk okul karnesinden esinlenen mürekkep ve kâğıt dünyası. Mürekkep siyahı zemin, sıcak kâğıt beyazı yazılar, tükenmez kalem mavisi tek vurgu rengi; açık görünümde karne kâğıdı beyazı.
+- Kart yığınları yerine ince çizgili yapraklar ve gerçek tablolar: Genel Bakış'ta tek satırlık "not satırı", öğrenme yolları, görevler, mağaza, başarımlar ve sıralama tabloları; rakamlar not sütunu gibi sağa hizalı.
+- **Mühür**: biten ders, bölüm, başarım ve görevlere kırmızı mürekkep mühür basılır; ders bitince kutlama penceresinde kısa bir basılma hareketi.
+- Parlamalar, renk geçişleri, cam efektleri, büyük harfli etiketler ve sürekli dönen süs animasyonları kaldırıldı. Hareket yalnız bir şey değiştiğinde ve kısa.
+- Daha güçlü başlıklar, okunaklı ders metni (satır uzunluğu sınırlı), klavye odağı her yerde görünür, metin kontrastı en az 4.5:1.
+- **Yeni logo**: minimalist "P" simgesi (uygulama, pencere ve exe).
+- Görünüm artık iki seçenek: **Koyu** ve **Açık** (Ayarlar).
+
+### Removed
+
+- Hazır ve satılık temalar (Aurora, Zümrüt, Matrix, Synthwave, Altın Saray, Kiraz Çiçeği vb.) ve mağazadaki Temalar sekmesi. Satın aldığın temaların PyCoin'i bir kez iade edilir; seçili temana en yakın görünüm (Koyu ya da Açık) otomatik seçilir.
+- Hareketli "canlı arka plan" ve düğmesi.
+
 ## [1.0.1] - 2026-12-02
 
 ### Added

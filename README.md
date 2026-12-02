@@ -23,9 +23,10 @@ Many beginners watch hours of video tutorials but get stuck the moment they writ
 - **Instant feedback**: output comparison, required constructs and hidden tests; error messages are explained in plain language
 - **Python built in**: code runs on bundled [Pyodide](https://pyodide.org/) (Python 3.14), so learners do not need to install Python, and it works offline
 - **Motivation and memory**: XP, levels, streaks, chapter exams and a spaced-repetition review queue
-- **Gamified practice**: daily quests, a PyCoin shop (Deal of the Day, Mystery Chest), profile customisation (avatar, frame, title, theme) with a level reward track, an achievements gallery, 5 mini games, boss battles and per-topic learning statistics
+- **Gamified practice**: daily quests, a PyCoin shop (Deal of the Day, Mystery Chest), profile customisation (avatar, frame, title) with a level reward track, an achievements gallery, 5 mini games, boss battles, per-topic learning statistics and the Competitive Hub (weekly leagues, opt-in)
+- **"Report card" design (1.1)**: an ink-and-paper interface with ruled sheets and a grade-column layout; finished lessons, chapters, achievements and quests get a red ink stamp. No glow, no gradients, one dark and one light appearance
 - **Private by default**: no account and no telemetry. Progress stays on the device and can be exported as a backup file. The only network feature is the optional World Leaderboard (see below)
-- **Accessible**: keyboard navigation, reduced-motion support; 14 themes, including the new free Emerald theme and 4 themes sold in the shop
+- **Accessible**: keyboard navigation, visible focus, reduced-motion support, text contrast of at least 4.5:1 in both the dark and the light appearance
 
 ### Privacy and the World Leaderboard
 
@@ -42,7 +43,7 @@ Requires Node.js 22.15 or newer.
 ```bash
 npm ci
 npm start   # launch the app
-npm test    # 226 tests: lesson solutions, sandbox, storage, build, gamification
+npm test    # 229 tests: lesson solutions, sandbox, storage, build, gamification
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
@@ -69,8 +70,8 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 - **Tekrar** ekranı tamamlanan dersleri aralıklı olarak yeniden sorar
 - Animasyonlar, blok quizleri, XP ve seviye sistemi
 - **Günlük Görevler**: her gün 4 görev + 1 bonus görev, XP ve PyCoin ödülü, hepsi bitince günlük sandık ve görev serisi ödülleri
-- **Mağaza**: kazanılan her XP 1 PyCoin verir; PyCoin ile avatar, çerçeve, unvan, rozet ve tema alınır. **Günün Fırsatı** her gün bir eşyada %30 indirim yapar; **Sürpriz Sandık** rastgele bir eşya verir ve olasılıklarını gösterir
-- **Profil**: avatar, çerçeve, unvan, rozet vitrini ve tema seçimi; **XP ödül yolu** hangi seviyede neyin açılacağını gösterir, seviye atlayınca "Seviye atladın!" ekranı açılır
+- **Mağaza**: kazanılan her XP 1 PyCoin verir; PyCoin ile avatar, çerçeve, unvan ve rozet alınır. **Günün Fırsatı** her gün bir eşyada %30 indirim yapar; **Sürpriz Sandık** rastgele bir eşya verir ve olasılıklarını gösterir
+- **Profil**: avatar, çerçeve, unvan ve rozet vitrini; **XP ödül yolu** hangi seviyede neyin açılacağını gösterir, seviye atlayınca "Seviye atladın!" ekranı açılır
 - **Başarımlar galerisi**: ders rozetleri ve seri, mağaza, görev, mini oyun ve patron başarımları; nadirlik, ilerleme ve kazanılma tarihi
 - **Mini Oyunlar** (5 oyun): Çıktı Ustası, Hata Avcısı, Kod Yapbozu, Kod Labirenti, Python Hafıza Oyunu; üç zorluk ve günlük XP tavanı
 - **Patron Savaşları**: Döngü Zindanı, Fonksiyon Kalesi, Veri Yapıları Labirenti, OOP Krallığı, Hata Ejderi; ilgili bölüm bitince açılır, soru turlarının ardından son darbe kodla indirilir
@@ -79,7 +80,7 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 - Ders yolu araması, Ctrl+K komut paleti ve kaldığın derse devam
 - Kod düzenleyici: satır numarası, Python renklendirmesi, otomatik girinti, Ctrl+Enter ile çalıştırma, Ctrl+S ile kaydetme
 - Playground: kod parçaları ve son 12 çalıştırma yerel geçmişte tutulur
-- 10 ücretsiz tema (yeni **Zümrüt** dahil; 7 koyu, 3 açık) ve mağazada 4 tema (Matrix, Synthwave, Altın Saray, Kiraz Çiçeği); canlı arka plan temayla birlikte değişir
+- **Karne tasarımı** (1.1): mürekkep ve kâğıt; ince çizgili yapraklar, not sütunu gibi hizalı rakamlar, biten ders, bölüm, başarım ve görevlere kırmızı mürekkep mühür. Parlama ve renk geçişi yok; koyu ve açık görünüm Ayarlar'dan seçilir
 - Daraltılabilir kenar çubuğu ve cihazda saklanan profil adı
 - Kod yazarken klavye sesi (Mekanik, Yumuşak, Daktilo), ses seviyesi ayarı ve doğru cevap efektleri
 - Haftalık XP grafiği yalnızca bu sürümün kaydettiği veriyi gösterir; geçmiş günler uydurulmaz
@@ -106,7 +107,7 @@ Uygulama varsayılan olarak hiçbir yere veri göndermez. Dünya Sıralaması is
 
 ![Ders ekranı, Kodla adımı: kod çalıştırıldı, terminalde "Görev Tamam" görünüyor](assets/screenshots/kodla-gorev-tamam.jpg)
 
-![Açık tema (Gün Işığı) ile öğrenme yolu](assets/screenshots/acik-tema.jpg)
+![Açık görünüm ile öğrenme yolu](assets/screenshots/acik-tema.jpg)
 
 ![Günlük görevler: ilerleme çubukları, XP ve PyCoin ödülleri, görev serisi](assets/screenshots/gunluk-gorevler.jpg)
 
@@ -118,7 +119,7 @@ Uygulama varsayılan olarak hiçbir yere veri göndermez. Dünya Sıralaması is
 
 ![Patron savaşları: açılmış ve kilitli patronlar ile ödülleri](assets/screenshots/patron-savaslari.jpg)
 
-Görüntüler 1.0.0 sürümünden, örnek verilerle alınmıştır.
+Görüntüler 1.1.0 sürümünden, örnek verilerle alınmıştır.
 
 ## Müfredat
 

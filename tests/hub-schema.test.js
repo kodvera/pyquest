@@ -7,7 +7,8 @@ const path = require('node:path');
 const gen = require('../server/gen-hub-catalog');
 
 const root = path.join(__dirname, '..');
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+// Windows'ta git CRLF ile çıkarabilir; düzenli ifadeler LF bekler.
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 const sql = read('server/migrations/002_competitive_hub.sql');
 const sql001 = read('server/supabase-schema.sql');
 const contract = read('docs/hub-contract.md');
