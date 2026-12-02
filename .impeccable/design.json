@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "title": "Design System: PyQuest",
+  "extensions": {
+    "colorMeta": {
+      "ink-2-page": { "role": "neutral", "displayName": "Ink Page", "canonical": "#10141C", "tonalRamp": ["#07090D", "#0B0E14", "#10141C", "#161B25", "#1E2430", "#272E3B", "#343C4B", "#4A5262"] },
+      "paper-text": { "role": "neutral", "displayName": "Paper Text", "canonical": "#ECE8DF", "tonalRamp": ["#6E747F", "#928E85", "#A9A59C", "#C4C0B7", "#D8D4CB", "#ECE8DF", "#F4F1EA", "#FFFFFF"] },
+      "ballpoint-blue": { "role": "primary", "displayName": "Ballpoint Blue", "canonical": "#6F9BF2", "tonalRamp": ["#0B1530", "#1B3FA0", "#2350C4", "#4A78E0", "#6F9BF2", "#8DB1F6", "#B4CCF9", "#DCE8FC"] },
+      "stamp-crimson": { "role": "signature", "displayName": "Stamp Crimson", "canonical": "#C2453B", "tonalRamp": ["#4A1511", "#7A241D", "#A9352C", "#C2453B", "#D46A60", "#E39088", "#EFB7B1", "#F8DCD9"] },
+      "karne-paper-page": { "role": "neutral", "displayName": "Karne Paper", "canonical": "#F6F4EE", "tonalRamp": ["#191C23", "#4A4D55", "#65676E", "#E8E4DB", "#EEEBE3", "#F0EDE6", "#F6F4EE", "#FFFFFF"] },
+      "success": { "role": "status", "displayName": "Pass Green", "canonical": "#4FB286", "tonalRamp": ["#10281D", "#1F7A4F", "#2E9468", "#4FB286", "#76C8A3", "#9DDABD", "#C4EBD7", "#E4F6EE"] }
+    },
+    "typographyMeta": {
+      "hero-title": { "displayName": "Hero title", "purpose": "Dashboard next-lesson title." },
+      "page-title": { "displayName": "Page title", "purpose": "Page headings, goal figure, celebrate dialog." },
+      "title": { "displayName": "Title", "purpose": "Sheet and chapter titles, grade-row figures." },
+      "section": { "displayName": "Section", "purpose": "Section and card headings." },
+      "body": { "displayName": "Body", "purpose": "Default UI text." },
+      "lesson-prose": { "displayName": "Lesson prose", "purpose": "Lesson reading text, max 70ch." },
+      "meta": { "displayName": "Meta", "purpose": "Secondary lines, table cells, counts." },
+      "caption": { "displayName": "Caption", "purpose": "Smallest text: counts, chart labels." },
+      "code": { "displayName": "Code", "purpose": "Editor, terminal, codes." }
+    },
+    "shadows": [
+      { "name": "float-dark", "value": "0 12px 32px rgba(0, 0, 0, 0.45)", "purpose": "Toasts, popovers, dialogs only (dark)." },
+      { "name": "float-light", "value": "0 8px 24px rgba(25, 28, 35, 0.12)", "purpose": "Toasts, popovers, dialogs only (light)." },
+      { "name": "card-light", "value": "0 1px 2px rgba(25, 28, 35, 0.05)", "purpose": "Residual 1px lift on shared cards in light; none in dark." }
+    ],
+    "motion": [
+      { "name": "dur-fast", "value": "150ms", "purpose": "Hover and press state changes." },
+      { "name": "dur-mid", "value": "200ms", "purpose": "View fade, bar fills, the stamp press." },
+      { "name": "dur-slow", "value": "220ms", "purpose": "Dialog entry, path row entry, ring fill." },
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The only easing." },
+      { "name": "pq-stamp-in", "value": "200ms ease-out; rotate(-8deg) scale(1.35) opacity 0 to rotate(-8deg) scale(1) opacity .9", "purpose": "Stamp press, completion moments only; instant with reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "short-window", "value": "max-height: 760px" },
+      { "name": "very-short-window", "value": "max-height: 680px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Paper-white fill on ink (ink fill on paper in light). The one primary action per sheet.",
+      "html": "<button class=\"ds-btn-primary\">Derse devam et</button>",
+      "css": ".ds-btn-primary { height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: var(--btn-primary-bg, #ECE8DF); color: var(--btn-primary-text, #10141C); font: 500 13px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16,1,0.3,1), transform 150ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary:hover { background: var(--btn-primary-bg-hover, #FFFFFF); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus-ring, #8DB1F6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised tone with default hairline; strong hairline on hover.",
+      "html": "<button class=\"ds-btn-secondary\">Sonra</button>",
+      "css": ".ds-btn-secondary { height: 36px; padding: 0 16px; border: 1px solid var(--border-default, rgba(236,232,223,.10)); border-radius: 6px; background: var(--bg-elevated, #1E2430); color: var(--text-primary, #ECE8DF); font: 500 13px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16,1,0.3,1), border-color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-secondary:hover { background: var(--bg-hover, #272E3B); border-color: var(--border-strong, rgba(236,232,223,.16)); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus-ring, #8DB1F6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Navigation Item (active)",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Rail row. Active = raised tint + full strong hairline + accent icon; no side bar.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-item\"><svg class=\"ds-nav-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M2 7l6-5 6 5v7H2z\"/></svg>Genel bakış</button><button class=\"ds-nav-item is-active\"><svg class=\"ds-nav-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M3 3h10v10H3z\"/></svg>Öğrenme yolu</button></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 2px; width: 232px; padding: 12px; background: var(--bg-deep, #0B0E14); } .ds-nav-item { display: flex; align-items: center; gap: 12px; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-secondary, #A9A59C); font: 400 13px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; text-align: left; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16,1,0.3,1), color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-nav-icon { color: var(--text-muted, #928E85); } .ds-nav-item:hover { background: var(--bg-hover, #272E3B); color: var(--text-primary, #ECE8DF); } .ds-nav-item.is-active { background: var(--bg-elevated, #1E2430); color: var(--text-primary, #ECE8DF); border-color: var(--border-strong, rgba(236,232,223,.16)); font-weight: 500; } .ds-nav-item.is-active .ds-nav-icon { color: var(--accent-primary, #6F9BF2); } .ds-nav-item:focus-visible { outline: 2px solid var(--focus-ring, #8DB1F6); outline-offset: -2px; }"
+    },
+    {
+      "name": "Step Tabs",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Hairline-framed segmented tabs; active = raised tone + strong hairline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"false\">Öğren</button><button role=\"tab\" aria-selected=\"true\">Pratik</button><button role=\"tab\" aria-selected=\"false\">Kod</button></div>",
+      "css": ".ds-tabs { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-default, rgba(236,232,223,.10)); border-radius: 8px; background: var(--bg-surface, #161B25); } .ds-tabs button { min-height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-muted, #928E85); font: 500 13px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16,1,0.3,1), color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-tabs button:hover { color: var(--text-primary, #ECE8DF); background: var(--bg-hover, #272E3B); } .ds-tabs button[aria-selected=\"true\"] { background: var(--bg-elevated, #1E2430); color: var(--text-primary, #ECE8DF); border-color: var(--border-strong, rgba(236,232,223,.16)); } .ds-tabs button:focus-visible { outline: 2px solid var(--focus-ring, #8DB1F6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ruled Sheet with Note Lines",
+      "kind": "card",
+      "refersTo": "sheet-hero",
+      "description": "Next-lesson sheet: title, note line, description, hairline-separated meta, one primary action. No eyebrow.",
+      "html": "<section class=\"ds-sheet\"><div><h3>Döngüler: for ve range</h3><p class=\"ds-note\">Bölüm 6 · devam ediyor</p><p class=\"ds-desc\">Tekrarlayan işleri tek satırda yazmayı öğren.</p><div class=\"ds-meta\">8 dk · 40 XP</div></div><button class=\"ds-sheet-btn\">Devam et</button></section>",
+      "css": ".ds-sheet { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 32px; border: 1px solid var(--border-default, rgba(236,232,223,.10)); border-radius: 10px; background: var(--bg-surface, #161B25); color: var(--text-primary, #ECE8DF); font-family: 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; } .ds-sheet h3 { margin: 0 0 4px; font: 600 28px/1.25 'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; letter-spacing: -0.01em; } .ds-note { margin: 0 0 12px; color: var(--text-muted, #928E85); font-size: 13px; } .ds-desc { margin: 0; max-width: 60ch; color: var(--text-secondary, #A9A59C); font-size: 15px; line-height: 1.5; } .ds-meta { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-subtle, rgba(236,232,223,.07)); color: var(--text-muted, #928E85); font-size: 12px; font-variant-numeric: tabular-nums; } .ds-sheet-btn { height: 40px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--btn-primary-bg, #ECE8DF); color: var(--btn-primary-text, #10141C); font: 600 14px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-sheet-btn:hover { background: var(--btn-primary-bg-hover, #FFFFFF); } .ds-sheet-btn:focus-visible { outline: 2px solid var(--focus-ring, #8DB1F6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Grade Row",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Four figures as one ruled band: label left, tabular figure right, column rules between.",
+      "html": "<div class=\"ds-grade-row\"><div><span>XP</span><b>1.240</b></div><div><span>Seri</span><b>6</b></div><div><span>Ders</span><b>38</b></div><div><span>PyCoin</span><b>320</b></div></div>",
+      "css": ".ds-grade-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--border-strong, rgba(236,232,223,.16)); font-family: 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; } .ds-grade-row > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 20px; } .ds-grade-row > div + div { border-inline-start: 1px solid var(--border-subtle, rgba(236,232,223,.07)); } .ds-grade-row span { color: var(--text-secondary, #A9A59C); font-size: 13px; } .ds-grade-row b { color: var(--text-primary, #ECE8DF); font: 600 20px 'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Ruled Table Row (chapter progress)",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Name, 4px bar, right-aligned count; subtle hairline between rows.",
+      "html": "<div class=\"ds-table\"><div class=\"ds-table-head\">Bölüm ilerlemesi</div><div class=\"ds-row\"><span>Değişkenler</span><i><u style=\"width:100%\"></u></i><b>8/8</b></div><div class=\"ds-row\"><span>Döngüler</span><i><u style=\"width:50%\"></u></i><b>4/8</b></div></div>",
+      "css": ".ds-table { padding: 20px; border: 1px solid var(--border-default, rgba(236,232,223,.10)); border-radius: 8px; background: var(--bg-surface, #161B25); font-family: 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; } .ds-table-head { padding-bottom: 12px; border-bottom: 1px solid var(--border-default, rgba(236,232,223,.10)); color: var(--text-primary, #ECE8DF); font-size: 15px; font-weight: 600; } .ds-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 280px) 72px; align-items: center; gap: 20px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle, rgba(236,232,223,.07)); } .ds-row:last-child { border-bottom: 0; padding-bottom: 0; } .ds-row span { color: var(--text-primary, #ECE8DF); font-size: 14px; } .ds-row i { display: block; height: 4px; border-radius: 9999px; background: var(--bg-hover, #272E3B); overflow: hidden; } .ds-row u { display: block; height: 100%; background: var(--accent-primary, #6F9BF2); } .ds-row b { color: var(--text-primary, #ECE8DF); font-size: 13px; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Stamp (mühür)",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Signature. Double-ring ink stamp with a check, rotated -8deg; pressed once on completion.",
+      "html": "<div class=\"ds-stamp-demo\"><span class=\"ds-stamp\" role=\"img\" aria-label=\"Tamamlandı\"></span></div>",
+      "css": ".ds-stamp-demo { display: grid; place-items: center; padding: 24px; background: var(--bg-surface, #161B25); border: 1px solid var(--border-default, rgba(236,232,223,.10)); border-radius: 8px; } .ds-stamp { display: block; width: 88px; height: 88px; background: var(--stamp, #C2453B); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23000'%3E%3Ccircle cx='32' cy='32' r='29' stroke-width='3' stroke-dasharray='41 1.5 27 2 46 1.2 33 2 29'/%3E%3Ccircle cx='32' cy='32' r='23' stroke-width='1.5' stroke-dasharray='33 1.5 44 1 39 2 25'/%3E%3Cpath d='M21 33.5l7.5 7.5L43.5 24' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23000'%3E%3Ccircle cx='32' cy='32' r='29' stroke-width='3' stroke-dasharray='41 1.5 27 2 46 1.2 33 2 29'/%3E%3Ccircle cx='32' cy='32' r='23' stroke-width='1.5' stroke-dasharray='33 1.5 44 1 39 2 25'/%3E%3Cpath d='M21 33.5l7.5 7.5L43.5 24' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; transform: rotate(-8deg); opacity: 0.9; animation: ds-stamp-in 200ms cubic-bezier(0.16,1,0.3,1) 120ms both; } @keyframes ds-stamp-in { from { transform: rotate(-8deg) scale(1.35); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 0.9; } } @media (prefers-reduced-motion: reduce) { .ds-stamp { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Karne (the report card at night)",
+    "overview": "PyQuest is a Turkish school report card read late in the evening. The learner opens it to see where they stand: what is done, what is next, what each chapter scored. Surfaces are ink-black with a cold blue cast; text is warm paper white; structure comes from hairline rules, not from shadows or tinted boxes. Figures sit in right-aligned tabular columns like a grade column. Completion is stamped (the mühür), so it reads as official and earned. The rest of the time the interface is quiet, so the lesson and the code stay the hero.\n\nThere are two appearances and no more: dark (default, the ink cover) and light (karne paper). Both come from the same semantic tokens; screens never branch on appearance. There are no purchasable themes and no skins. Density is calm and desktop-first (Electron window, about 1280 to 1600 px); the dashboard content is capped near 1376px and centred.\n\nThe system refuses the category default of a grey dashboard of identical rounded cards with one accent and glowing gamification.",
+    "keyCharacteristics": [
+      "Eleven-step ink ramp as the tonal base; depth is a step in tone plus a hairline, never a shadow.",
+      "One accent, ballpoint blue, for selection, progress and focus. Crimson belongs to the stamp only.",
+      "Ruled sheets and tables (one container, hairline rows) instead of card grids.",
+      "Two weights (400, 600) in Segoe UI Variable; figures always tabular.",
+      "Everything snaps to a 4px base (spacing steps 4 to 64).",
+      "Completion is stamped once; there is no persistent animation anywhere."
+    ],
+    "rules": [
+      { "name": "The One Ink Rule", "body": "Ballpoint blue is the only accent. It marks what is selected, primary progress and focus. If two things on a screen are blue, one of them is wrong.", "section": "colors" },
+      { "name": "The Stamp-Only Crimson Rule", "body": "Crimson appears only inside the stamp mask. Never as a button, badge, border or error color (errors use danger).", "section": "colors" },
+      { "name": "The Hairline Rule", "body": "Lines are the text colour at 7 to 16% alpha. No coloured borders, no solid grey borders.", "section": "colors" },
+      { "name": "The Grade Column Rule", "body": "Any number that can be compared with another (XP, counts, scores, rank) is tabular and right-aligned.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Labels are sentence case at 0 letter-spacing. No uppercase, no tracked small caps, no eyebrow above a title. Meta lines come after the title, never before.", "section": "typography" },
+      { "name": "The Tone-Plus-Hairline Rule", "body": "Raise a thing by moving it one ramp step up and giving it a full hairline. No shadow, no glow, no blur, no glass.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do build lists and tables as one ruled sheet with subtle row hairlines and right-aligned tabular figures.",
+      "Do mark the active state as raised tone (ink-4) + full strong hairline + accent icon.",
+      "Do use the stamp only where something is completed, via --stamp-mark and --stamp.",
+      "Do use semantic tokens (--bg-*, --text-*, --border-*, --accent-*) so dark and light both work.",
+      "Do keep keyboard focus visible (2px --focus-ring, 2px offset) and text at 4.5:1 or better.",
+      "Do respect reduced motion and keep Turkish glyphs rendering in every face used."
+    ],
+    "donts": [
+      "Don't use glow, bloom, coloured shadows or pulsing highlights. Reward emphasis is a hairline or the stamp.",
+      "Don't use gradients or colour transitions as decoration.",
+      "Don't use glass, backdrop blur or translucent panels.",
+      "Don't put an eyebrow or kicker (small uppercase or tracked label) above a title; no uppercase labels.",
+      "Don't make a wall of identical rounded cards; group related rows into one sheet.",
+      "Don't mark active or selected with a coloured side bar or left border.",
+      "Don't add themes, skins, purchasable appearances or animated backgrounds. There are two appearances: dark and light.",
+      "Don't use crimson, or any second saturated accent, outside the stamp.",
+      "Don't put the stamp on anything that is not a completion, and don't animate it twice."
+    ]
+  }
+}

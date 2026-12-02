@@ -11,7 +11,7 @@
 .pql-medal {
   position: relative; width: 112px; height: 112px; display: grid; place-items: center; border-radius: 50%;
   color: var(--accent-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong);
-  animation: pq-reward-in 320ms var(--ease-out) both;
+  animation: pq-reward-in var(--dur-slow) var(--ease-out) both;
 }
 .pql-number { font-family: var(--font-display); font-size: 48px; font-weight: var(--weight-strong); line-height: 1; font-variant-numeric: tabular-nums; }
 .pql-jump { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
@@ -23,7 +23,7 @@
 .pql-reward {
   display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left;
   border-radius: var(--radius-md); background: var(--bg-deep); border: 1px solid var(--border-subtle);
-  animation: pq-reward-in 320ms var(--ease-out) 200ms both;
+  animation: pq-reward-in var(--dur-slow) var(--ease-out) 200ms both;
 }
 .pql-reward:nth-child(2) { animation-delay: 280ms; }
 .pql-reward:nth-child(n+3) { animation-delay: 360ms; }

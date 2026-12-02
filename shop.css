@@ -17,9 +17,10 @@
 
 /* Cüzdan şeridi */
 .shop-wallet {
+  /* Hesap satırı: kart değil, üstü/altı cetvelli tek satır */
   display: flex; align-items: center; gap: var(--space-6, 24px); flex-wrap: wrap;
-  padding: var(--card-pad); border-radius: var(--radius-card);
-  background: var(--bg-surface); border: 1px solid var(--border-default);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default);
 }
 .shop-balance { display: flex; align-items: center; gap: var(--space-2); }
 .shop-balance-amount { font-size: var(--text-2xl); font-weight: 600; letter-spacing: 0; color: var(--text-primary); font-variant-numeric: tabular-nums; }
@@ -32,14 +33,14 @@
 /* Günün Fırsatı + Sürpriz Sandık */
 .shop-features { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-4, 16px); }
 .shop-feature {
-  position: relative; display: flex; flex-direction: column; gap: var(--space-3);
-  padding: var(--card-pad); border-radius: var(--radius-card);
+  position: relative; display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--card-pad); border-radius: 8px;
   background: var(--bg-surface); border: 1px solid var(--border-default);
 }
-.shop-feature-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.shop-feature-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: var(--space-3); border-bottom: 1px solid var(--border-subtle); }
 .shop-feature-head h3 { font-size: var(--text-md); font-weight: 600; color: var(--text-primary); }
 .shop-deal-badge {
-  font-size: var(--text-xs); font-weight: 500; padding: 2px 8px; border-radius: var(--radius-sm);
+  font-size: var(--text-xs); font-weight: 500; padding: 2px 8px; border-radius: 4px; font-variant-numeric: tabular-nums;
   color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--border-default);
 }
 .shop-deal-body { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: var(--space-5); align-items: center; }
@@ -90,28 +91,34 @@
 }
 
 /* Filtreler */
-.shop-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.shop-filters { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-subtle); }
 .shop-filter {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
-  border-radius: var(--radius-md); border: 1px solid var(--border-default); background: transparent;
+  border-radius: 6px; border: 1px solid transparent; background: transparent;
   color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer;
   transition: background var(--dur-fast, 120ms) ease, border-color var(--dur-fast, 120ms) ease, color var(--dur-fast, 120ms) ease;
 }
 .shop-filter:hover { background: var(--bg-hover); color: var(--text-primary); }
 .shop-filter:active { transform: var(--press); }
-.shop-filter.active { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-elevated); box-shadow: var(--current-line); }
+.shop-filter.active { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-elevated); }
 .shop-filter-count { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 /* Eşya kartları: önizleme -> nadirlik -> ad -> fiyat -> eylem. Kart zemini düz; nadirlik yalnız sahne kenarı + etiket. */
-.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: var(--card-gap); }
-.shop-grid > .pq-empty { grid-column: 1 / -1; }
+.shop-grid {
+  /* Tek cetvelli yaprak: hücre çizgileri hücrelerin kendi gölgesinden (kart çorbası yok) */
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 0;
+  background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 8px; overflow: hidden;
+}
+.shop-grid > .pq-empty { grid-column: 1 / -1; background: var(--bg-surface); }
+/* Cetvel: her hücre kendi sağ ve alt çizgisini taşır; boş kalan son satır renk almaz */
+.shop-grid > :not(.pq-empty) { box-shadow: 1px 0 0 var(--border-subtle), 0 1px 0 var(--border-subtle); }
 .shop-card {
   position: relative; display: flex; flex-direction: column; gap: var(--space-3);
-  padding: var(--card-pad); border-radius: var(--radius-card); background: var(--bg-surface);
-  border: 1px solid var(--border-default); cursor: pointer;
+  padding: var(--card-pad); border-radius: 0; background: var(--bg-surface);
+  border: 0; cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
-.shop-card:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+.shop-card:hover { background: var(--bg-elevated); }
 .shop-card:active { transform: var(--press); }
 .shop-card.is-owned .shop-preview { opacity: 0.9; }
 
@@ -125,9 +132,9 @@
 .shop-card-open {
   padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
-.shop-card-open::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
+.shop-card-open::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .shop-card-open:focus-visible { outline: none; }
-.shop-card-open:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.shop-card-open:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
 .shop-desc { font-size: var(--text-sm); font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
 .shop-price { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 2px; font-size: 14px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .shop-price strong { font-weight: 600; }
@@ -141,7 +148,7 @@
 .shop-root .duo-btn.is-equipped { color: var(--accent-success); border-color: var(--border-default); opacity: 1; }
 .shop-root .duo-btn:focus-visible, .shop-filter:focus-visible, .shop-deal-preview:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-/* Satın alma: ortak ödül sunumu (önizleme yeniden girer, kart kısa süre --reward-glow alır) */
+/* Satın alma: ortak ödül sunumu (önizleme yeniden girer, kart kısa süre hairline halka alır) */
 .shop-card.is-sparkle, .shop-deal.is-sparkle { animation: pq-reward-glow 1.1s ease-out; }
 .shop-card.is-sparkle .shop-preview > *, .shop-deal.is-sparkle .shop-deal-preview > * { animation: pq-reward-in 320ms var(--ease-out) both; }
 
@@ -154,7 +161,7 @@
 .shop-detail-modal { width: min(560px, calc(100vw - 32px)); }
 .shop-detail { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 .shop-detail-stage {
-  display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: var(--space-3); border-radius: var(--radius-card);
+  display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: var(--space-3); border-radius: 8px;
   background: var(--bg-elevated); border: 1px solid var(--border-default);
 }
 .shop-detail-stage > .cos-scene { border: 0; background: none; }
@@ -170,7 +177,7 @@
 .shop-detail-fact { display: flex; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-subtle); font-size: var(--text-base); }
 .shop-detail-fact:last-child { border-bottom: 0; padding-bottom: 0; }
 .shop-detail-fact dt { color: var(--text-muted); }
-.shop-detail-fact dd { margin: 0; color: var(--text-primary); font-weight: 500; text-align: right; }
+.shop-detail-fact dd { margin: 0; color: var(--text-primary); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
 .shop-detail-fact .shop-price { margin: 0; padding: 0; }
 
 /* Sürpriz Sandık açılışı: sallanma (520ms) -> açılma -> eşya kartı ortak ödül sunumuyla (toplam ~1.2 sn) */
@@ -178,14 +185,12 @@
 .shop-reveal { display: grid; place-items: center; min-height: 250px; text-align: center; outline: none; }
 .shop-reveal-glow, .shop-reveal-chest, .shop-reveal-card { grid-area: 1 / 1; }
 .shop-reveal-msg { grid-area: 2 / 1; margin-top: var(--space-3); font-size: var(--text-md); font-weight: 500; color: var(--text-primary); }
-/* Nadirlik ışığı yalnız açılış anında yanar ve söner (kalıcı parıltı yok). */
+/* Açılış anı: nadirlik renginde ince halka belirir ve söner (ışık/gradyan yok). JS sınıf adı aynı kalır. */
 .shop-reveal-glow {
-  --glow: 30%;
-  width: 230px; height: 230px; border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, color-mix(in srgb, var(--rarity) var(--glow), transparent), transparent 68%);
+  width: 200px; height: 200px; border-radius: 50%; pointer-events: none; opacity: 0;
+  border: 1px solid var(--rarity);
 }
-.shop-reveal.rarity-epic .shop-reveal-glow { --glow: 40%; }
-.shop-reveal.rarity-legendary .shop-reveal-glow { --glow: 50%; }
+.shop-reveal.rarity-legendary .shop-reveal-glow { border-width: 2px; }
 .shop-reveal-chest { zoom: 1.6; transition: opacity var(--dur-mid) ease, transform var(--dur-mid) ease; }
 .shop-reveal-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 220px; visibility: hidden; }
 .shop-reveal-card .shop-preview { width: 140px; }
@@ -225,14 +230,14 @@
   container-type: inline-size; box-sizing: border-box;
   width: 100%; aspect-ratio: 1; min-height: 0; padding: 0;
   display: grid; place-items: center; overflow: hidden;
-  border-radius: var(--radius-item); background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
+  border-radius: 6px; background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
 }
 .cos-scene .cos-medal { width: 56cqi; height: 56cqi; font-size: 28cqi; border-width: max(1px, 1.5cqi); }
 /* Unvan: sahneden taşmaz; uzun ad iki satıra kayar, gerekirse kırpılır. */
 .cos-scene .cos-title {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  max-width: 86cqi; box-sizing: border-box; padding: .35em .8em; border-radius: 1em;
+  max-width: 86cqi; box-sizing: border-box; padding: .35em .8em; border-radius: 4px;
   font-size: clamp(10px, 10.5cqi, 16px); line-height: 1.25; white-space: normal; text-align: center; overflow-wrap: anywhere;
 }
 .cos-scene .cos-pv-icon { display: none; color: var(--cos-rarity); }
@@ -247,7 +252,8 @@
    profile.css ve levelup.css de bu iki keyframe'i kullanır.
    ========================================================================== */
 @keyframes pq-reward-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-@keyframes pq-reward-glow { 0% { box-shadow: none; } 30% { box-shadow: var(--reward-glow); } 100% { box-shadow: none; } }
+/* Ad tarihsel (levelup/profile de kullanır): artık ışık değil, kısa süren 1px accent halka. */
+@keyframes pq-reward-glow { 0% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 1px var(--accent-primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) {
   .shop-card.is-sparkle, .shop-deal.is-sparkle, .shop-card.is-sparkle .shop-preview > *, .shop-deal.is-sparkle .shop-deal-preview > *,
   .shop-reveal-card, .shop-reveal-card .cos-scene, .shop-reveal-glow, .shop-reveal-chest { animation: none !important; }

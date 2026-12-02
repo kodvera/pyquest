@@ -4,7 +4,7 @@
    Yalnız semantik token'lar (styles.css :root + v4 bloğu) kullanılır.
    ========================================================================== */
 
-/* Kenar çubuğu etkin öğesi styles.css'te (imza çizgisi) */
+/* Kenar çubuğu etkin öğesi styles.css'te (yükseltilmiş ton + tam çizgi, yan şerit yok) */
 .nav-btn:active { transform: scale(0.98); }
 
 /* Alçak pencerede grup başlıkları gizlenir; gruplar ince çizgiyle ayrık kalır. */
@@ -24,7 +24,7 @@
   border: 1px solid transparent; border-radius: var(--radius-md);
 }
 .nav-mini.active::before { display: none; }
-.nav-mini.active { border-color: transparent; background: var(--bg-elevated); }
+.nav-mini.active { border-color: var(--border-strong); background: var(--bg-elevated); }
 /* Daraltılmış: simge düğmeleri tek sütun (alçak penceredeki satır düzeni 44px'e sığmaz). */
 .app-shell.sidebar-collapsed .footer-toggles { flex-direction: column; gap: var(--space-1); }
 .app-shell.sidebar-collapsed .footer-toggles .sound-toggle { height: 28px; justify-content: center; padding: 0; }
@@ -42,36 +42,41 @@
   border: 1px solid var(--border-default);
 }
 .chapter-hero::after { display: none; }
-.chapter-kicker { text-transform: none; letter-spacing: 0; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted); display: inline-flex; align-items: center; gap: var(--space-2); }
+.chapter-kicker { text-transform: none; letter-spacing: 0; font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--text-muted); display: inline-flex; align-items: center; gap: var(--space-2); }
 .chapter-kicker::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--chapter-accent); }
 .chapter-meta svg { color: var(--text-muted); }
 /* Halka: tamamlanan = success, süren = accent. */
 .ring-fill { stroke: var(--accent-primary); }
 .chapter-ring strong { font-size: var(--text-md); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
-.chapter-kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .chapter-hero h3 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: 0; }
+.chapter-kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+/* Bölüm tamam: küçük mühür + yazı (mühürün kendi tiki var; ikon gizli). */
 .chapter-done-badge {
-  display: inline-flex; align-items: center; gap: var(--space-1);
-  padding: 2px var(--space-2); border-radius: var(--radius-xs);
-  font-size: var(--text-xs); font-weight: var(--weight-strong);
-  color: var(--accent-success);
-  background: transparent;
-  border: 1px solid var(--border-default);
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: 0; border: 0; background: transparent;
+  font-size: var(--text-xs); font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+.chapter-done-badge > svg { display: none; }
+.chapter-done-badge::before {
+  content: ''; flex: none; width: 22px; height: 22px;
+  background: var(--stamp); -webkit-mask: var(--stamp-mark) center / contain no-repeat; mask: var(--stamp-mark) center / contain no-repeat;
+  transform: rotate(-8deg); opacity: 0.9;
 }
 /* İlerleme halkası açılışta 0'dan dolar (hedef değer stroke-dasharray niteliğinden gelir). */
-.chapter-hero .ring-fill { animation: pathRingFill 900ms var(--ease-out) both; }
+.chapter-hero .ring-fill { animation: pathRingFill var(--dur-slow) var(--ease-out) both; }
 @keyframes pathRingFill { from { stroke-dasharray: 0 100; } }
 /* Bölüm yeni tamamlandı: tek seferlik çizgi vurgusu, parıltı yok. */
 .chapter-hero.just-completed { animation: pathChapterDone 1.2s var(--ease-out); }
-.chapter-hero.just-completed .chapter-done-badge { animation: pathBadgePop 420ms var(--ease-out) both; }
+.chapter-hero.just-completed .chapter-done-badge::before { animation: pq-stamp-in var(--dur-mid) var(--ease-out) both; }
+:root.reduce-motion .chapter-hero.just-completed .chapter-done-badge::before { animation: none; }
 @keyframes pathChapterDone { 30% { border-color: var(--accent-success); } }
-@keyframes pathBadgePop { from { transform: scale(0.6); opacity: 0; } }
 
 /* ---------- Ders kartları: tek boy, tek durum dili ---------- */
 .journey { gap: var(--space-4); }
 /* Ekran dışındaki bölümlerin yerleşimi/boyaması atlanır; tahmini boy ders başına ~120px. */
 .nodes-stage.journey { content-visibility: auto; contain-intrinsic-size: auto calc(var(--n, 8) * 120px); }
-.journey-item { animation: journeyIn 300ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+.journey-item { animation: journeyIn var(--dur-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
 /* Giriş animasyonu yalnız bölümün ilk 12 dersinde; gerisi hemen görünür. */
 .journey-item:nth-child(n + 13) { animation: none; }
 .journey-card {
@@ -85,18 +90,24 @@
 .journey-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .journey-icon { width: 40px; height: 40px; border-radius: var(--radius-md); color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--border-default); }
 .journey-card { grid-template-columns: 40px minmax(0, 1fr) auto; }
-.journey-kicker { font-size: var(--text-xs); font-weight: var(--weight-medium); letter-spacing: 0; text-transform: none; }
+.journey-kicker { font-size: var(--text-xs); font-weight: var(--weight-regular); letter-spacing: 0; text-transform: none; }
 .journey-body strong { font-size: var(--text-md); font-weight: var(--weight-strong); }
 .journey-task { font-size: var(--text-base); font-weight: var(--weight-regular); }
 .journey-meta { align-self: center; justify-content: center; gap: var(--space-2); }
 .journey-xp { border-radius: var(--radius-xs); color: var(--text-muted); background: transparent; font-variant-numeric: tabular-nums; font-weight: var(--weight-medium); }
 .journey-cta { border-radius: var(--radius-md); font-weight: var(--weight-medium); color: var(--btn-primary-text); background: var(--btn-primary-bg); box-shadow: none; }
 
-/* Durumlar: tamamlandı = success, sıradaki = accent + imza (current-line), kilitli/açık = muted. Parıltı ve nabız yok. */
-.journey-item.done .journey-card { border-color: var(--border-default); }
+/* Durumlar: tamamlandı = success + mühür, sıradaki = yükseltilmiş ton + güçlü çizgi + accent, açık = muted. Parıltı ve nabız yok. */
+.journey-item.done .journey-card { position: relative; border-color: var(--border-default); }
+/* Mühür: tamamlanan dersin kartının sağ üst köşesi; nokta sade kalır. */
+.journey-item.done .journey-card::after {
+  content: ''; position: absolute; top: var(--space-2); right: var(--space-3); width: 28px; height: 28px; pointer-events: none;
+  background: var(--stamp); -webkit-mask: var(--stamp-mark) center / contain no-repeat; mask: var(--stamp-mark) center / contain no-repeat;
+  transform: rotate(-8deg); opacity: 0.9;
+}
 .journey-item.done .journey-dot { color: var(--bg-deep); background: var(--accent-success); border-color: transparent; box-shadow: none; }
 .journey-item.done .journey-icon { color: var(--accent-success); background: var(--bg-elevated); border-color: var(--border-default); }
-.journey-item.current .journey-card { border: 1px solid var(--border-strong); background: var(--bg-surface); box-shadow: var(--current-line); }
+.journey-item.current .journey-card { border: 1px solid var(--border-strong); background: var(--bg-elevated); box-shadow: none; }
 .journey-item.current .journey-dot { color: var(--accent-ink); background: var(--accent-primary); border-color: transparent; box-shadow: none; animation: none; }
 .journey-item.current .journey-dot::after { display: none; }
 .journey-dot { font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
@@ -126,6 +137,6 @@
 .boss-end-card.passed .journey-task { color: var(--accent-success); font-weight: var(--weight-strong); }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-item, .chapter-hero .ring-fill, .chapter-hero.just-completed, .chapter-hero.just-completed .chapter-done-badge,
+  .journey-item, .chapter-hero .ring-fill, .chapter-hero.just-completed, .chapter-hero.just-completed .chapter-done-badge::before,
   .journey-item.current .journey-dot::after, .path-node-btn.current::after { animation: none; }
 }

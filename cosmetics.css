@@ -68,7 +68,7 @@
 .cos-title, .cos-badge-chip {
   --cos-rarity: var(--rarity-common);
   display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%;
-  padding: 2px 10px; border-radius: var(--radius-pill);
+  padding: 2px 10px; border-radius: 4px;
   font-size: var(--text-sm); font-weight: 500; line-height: 1.6; white-space: nowrap;
   color: color-mix(in srgb, var(--cos-rarity) 45%, var(--text-primary));
   background: var(--bg-elevated);
