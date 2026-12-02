@@ -8,10 +8,9 @@ const BgEngine = (() => {
   const mouse = { x: 0.5, y: 0.5 };
   const SCALE = 0.5;
   const readPref = () => { try { return localStorage.getItem('pyquest_bg'); } catch (_) { return null; } };
-  // '1' = user turned motion on, '0' = off, null = follow the system "reduce motion" setting.
+  // '1' = user turned the live background on, '0' or null = off. Off by default: the chrome stays quiet.
   let pref = readPref();
-  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isEnabled = () => pref === '1' || (pref === null && !reduced());
+  const isEnabled = () => pref === '1';
 
   const BLOBS = [
     { x: 0.18, y: 0.22, r: 0.55, sx: 0.21, sy: 0.17, p: 0.0 },
@@ -29,7 +28,7 @@ const BgEngine = (() => {
       x: Math.random(), y: Math.random(), r: Math.random() * 0.7 + 0.3,
       tw: Math.random() * Math.PI * 2, sp: Math.random() * 0.8 + 0.4,
     }));
-    drawFrame();
+    if (isEnabled()) drawFrame();
   }
 
   function drawFrame() {
@@ -90,7 +89,7 @@ const BgEngine = (() => {
     rafId = null;
     lastFrame = 0;
     if (isEnabled()) rafId = requestAnimationFrame(loop);
-    else drawFrame();
+    else if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
   function init() {
@@ -103,9 +102,6 @@ const BgEngine = (() => {
       mouse.x = e.clientX / Math.max(1, window.innerWidth);
       mouse.y = e.clientY / Math.max(1, window.innerHeight);
     }, { passive: true });
-    // Redraw the still frame when the theme changes while motion is off.
-    new MutationObserver(() => { if (!rafId) drawFrame(); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
     start();
   }
 

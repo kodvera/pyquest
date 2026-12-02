@@ -141,8 +141,12 @@ if (typeof EN === 'object') Object.assign(EN, {
     return node;
   };
   const rarityVar = (node, item) => node.style.setProperty('--cos-rarity', `var(--rarity-${item?.rarity || 'common'}, ${RARITY[item?.rarity || 'common'].color})`);
-  // Uygulamanın "Hareketli sahneyi kapat" ayarı (BgEngine) kapalıysa animasyonlu çerçeveler durur.
-  const motionOff = () => typeof BgEngine !== 'undefined' && typeof BgEngine.isEnabled === 'function' && !BgEngine.isEnabled();
+  // Animasyonlu çerçeveler yalnız kullanıcı hareketli sahneyi açıkça kapattıysa ('0') ya da sistem "hareketi azalt" istiyorsa durur.
+  // Canlı arka plan artık varsayılan olarak kapalı; bu yüzden varsayılan durum çerçeveleri dondurmaz.
+  const motionOff = () => {
+    try { if (localStorage.getItem('pyquest_bg') === '0') return true; } catch (_) {}
+    return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  };
 
   function avatarNode({ avatar, frame, size = 40, initial } = {}) {
     const face = PyQuestCatalog.get(avatar);

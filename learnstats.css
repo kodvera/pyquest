@@ -4,9 +4,9 @@
 .ls-topics { list-style: none; display: grid; gap: var(--space-3); margin: var(--space-1) 0 0; padding: 0; }
 .ls-topic { display: flex; align-items: center; gap: var(--space-3); }
 .ls-topic-info { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
-.ls-topic-name { font-weight: var(--weight-strong); font-size: var(--text-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ls-topic-meta { font-size: var(--text-meta); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.ls-meter { height: 6px; border-radius: var(--radius-pill); background: var(--bg-hover); overflow: hidden; }
+.ls-topic-name { font-weight: var(--weight-strong); font-size: var(--text-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-topic-meta { font-size: var(--text-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ls-meter { height: 6px; border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }
 .ls-meter > div { height: 100%; transform-origin: left; background: var(--accent-success); }
 .ls-weak .ls-meter > div { background: var(--accent-warning); }
 .ls-card .pq-empty { padding: var(--space-4) 0; }
