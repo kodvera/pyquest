@@ -6,7 +6,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   'PyCoin nasıl kazanılır?': 'How do I earn PyCoin?',
   'Kazandığın her XP = 1 PyCoin. Günlük görevler, başarımlar ve patron zaferleri ekstra PyCoin verir.': 'Every XP you earn = 1 PyCoin. Daily quests, achievements and boss wins give extra PyCoin.',
   'Toplam kazanılan: {n}': 'Total earned: {n}',
-  'Tümü': 'All', 'Avatarlar': 'Avatars', 'Çerçeveler': 'Frames', 'Unvanlar': 'Titles', 'Temalar': 'Themes', 'Rozetler': 'Badges',
+  'Tümü': 'All', 'Avatarlar': 'Avatars', 'Çerçeveler': 'Frames', 'Unvanlar': 'Titles', 'Rozetler': 'Badges',
   'Kategori': 'Category',
   'Sıradan': 'Common', 'Nadir': 'Rare', 'Destansı': 'Epic', 'Efsanevi': 'Legendary',
   'Satın al': 'Buy', 'Sahipsin': 'Owned', 'Kuşan': 'Equip', 'Kuşanıldı': 'Equipped',
@@ -41,8 +41,6 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Sandık açılıyor…': 'Opening the chest…',
   'Sandıktan {name} çıktı!': '{name} came out of the chest!',
   'Kapat': 'Close',
-  'Dene': 'Try',
-  'Tema 8 saniye önizleniyor.': 'Previewing the theme for 8 seconds.',
   'Kaynak': 'Source', 'Durum': 'Status', 'Fiyat': 'Price', 'Nadirlik': 'Rarity',
   'Mağaza': 'Shop', 'Seviye ödülü': 'Level reward', 'Başlangıç eşyası': 'Starter item', 'Sandık': 'Chest',
   'Satın alınabilir': 'Available to buy', 'Ücretsiz açık': 'Unlocked for free',
@@ -59,7 +57,6 @@ if (typeof EN === 'object') Object.assign(EN, {
 })(globalThis, (root) => {
   const DEAL_PERCENT = 30;
   const CHEST_PRICE = 250;
-  const TRIAL_MS = 8000;
   const RARITIES = ['common', 'rare', 'epic', 'legendary'];
   const CHEST_WEIGHTS = { common: 60, rare: 25, epic: 12, legendary: 3 };
   const RARITY_LABELS = { common: 'Sıradan', rare: 'Nadir', epic: 'Destansı', legendary: 'Efsanevi' };
@@ -163,14 +160,13 @@ if (typeof EN === 'object') Object.assign(EN, {
       case 'avatar': return { kind: 'avatar', avatar: item.id, frame: equipped.frame || null };
       case 'frame': return { kind: 'avatar', avatar, frame: item.id };
       case 'title': return { kind: 'title', avatar, frame: equipped.frame || null, title: item.id };
-      case 'theme': return { kind: 'theme', theme: item.themeId || item.id.replace(/^theme-/, '') };
       case 'badge': return { kind: 'badge', badge: item.id };
       default: return { kind: 'none' };
     }
   }
 
   const pure = {
-    DEAL_PERCENT, CHEST_PRICE, CHEST_WEIGHTS, TRIAL_MS, isForSale, dateKey, dailyDeal, msUntilNextDay, formatCountdown,
+    DEAL_PERCENT, CHEST_PRICE, CHEST_WEIGHTS, isForSale, dateKey, dailyDeal, msUntilNextDay, formatCountdown,
     discountedPrice, priceOf, purchaseQuote, createLock, chestPool, chestOdds, pickChest, buttonState, previewSpec,
   };
   if (typeof root.document === 'undefined') return { ...pure, render() {} };
@@ -178,13 +174,12 @@ if (typeof EN === 'object') Object.assign(EN, {
   // ---------- Arayüz ----------
   const FILTERS = [
     { id: 'all', label: 'Tümü' }, { id: 'avatar', label: 'Avatarlar' }, { id: 'frame', label: 'Çerçeveler' },
-    { id: 'title', label: 'Unvanlar' }, { id: 'theme', label: 'Temalar' }, { id: 'badge', label: 'Rozetler' },
+    { id: 'title', label: 'Unvanlar' }, { id: 'badge', label: 'Rozetler' },
   ];
   const lock = createLock();
   let filter = 'all';
   let counter = null; // bakiye sayacı: { from, to, start }
   let countdownTimer = null;
-  let trial = null; // tema denemesi: { prev, timer }
   let liveEl = null;
 
   const fmt = (n) => Number(n).toLocaleString(typeof LOCALE === 'string' ? LOCALE : 'tr-TR');
@@ -199,7 +194,6 @@ if (typeof EN === 'object') Object.assign(EN, {
   const level = () => Number(root.PyQuestApp?.level?.()) || 1;
   const nameOf = (item) => Cat()?.nameOf?.(item) || item.name || item.id;
   const descOf = (item) => Cat()?.descOf?.(item) || item.desc || '';
-  const themeId = (item) => item.themeId || item.id.replace(/^theme-/, '');
   const shopItems = () => (Cat()?.ITEMS || []).filter((item) => item && item.id && item.slot !== 'effect');
   const profileName = () => (typeof root.getProfileName === 'function' ? root.getProfileName() : t('Öğrenci'));
 
@@ -220,7 +214,6 @@ if (typeof EN === 'object') Object.assign(EN, {
   function announce(text) { if (liveEl) { liveEl.textContent = ''; liveEl.textContent = text; } }
 
   function isEquipped(item) {
-    if (item.slot === 'theme') return (trial ? trial.prev : document.documentElement.dataset.skin) === themeId(item);
     return Eco()?.equipped(item.slot) === item.id;
   }
 
@@ -295,7 +288,6 @@ if (typeof EN === 'object') Object.assign(EN, {
   }
 
   function equipItem(item, free) {
-    if (item.slot === 'theme') { endTrial(); root.applyTheme?.(themeId(item)); } // önce tema: equip olayının yeniden çizimi doğru temayı görür
     if (!Eco().equip(item.slot, item.id, free)) return;
     sfx('click');
     announce(t('{name} kuşanıldı.', { name: nameOf(item) }));
@@ -395,22 +387,6 @@ if (typeof EN === 'object') Object.assign(EN, {
     });
   }
 
-  // Tema denemesi: kaydetmeden uygular; 8 sn sonra ya da pencere kapanınca eski tema döner.
-  function startTrial(item) {
-    if (!root.applyTheme) return;
-    if (!trial) trial = { prev: document.documentElement.dataset.skin };
-    clearTimeout(trial.timer);
-    root.applyTheme(themeId(item), false);
-    trial.timer = setTimeout(endTrial, TRIAL_MS);
-    announce(t('Tema 8 saniye önizleniyor.'));
-  }
-  function endTrial() {
-    if (!trial) return;
-    clearTimeout(trial.timer);
-    root.applyTheme?.(trial.prev, false);
-    trial = null;
-  }
-
   function statusText(state, ctx) {
     switch (state.kind) {
       case 'equipped': return t('Kuşanıldı');
@@ -449,13 +425,9 @@ if (typeof EN === 'object') Object.assign(EN, {
     body.append(bigPreview(item), info);
 
     const actions = [{ label: t('Kapat'), kind: 'ghost', value: null }];
-    if (item.slot === 'theme' && state.kind !== 'equipped' && root.applyTheme) {
-      actions.push({ label: t('Dene'), kind: 'ghost', onClick: () => { startTrial(item); return false; } });
-    }
     if (state.kind === 'buy') actions.push({ label: t('Satın al'), kind: 'primary', value: 'buy' });
     if (state.kind === 'equip') actions.push({ label: t('Kuşan'), kind: 'primary', value: 'equip' });
     UI().modal({ title: nameOf(item), body, actions, className: 'shop-modal shop-detail-modal' }).then((value) => {
-      endTrial();
       if (value === 'buy') purchase(item.id);
       else if (value === 'equip') equipItem(item, state.free);
     });

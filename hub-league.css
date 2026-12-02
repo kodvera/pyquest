@@ -88,7 +88,7 @@
 .hl-row.zone-promote { box-shadow: inset 2px 0 0 var(--accent-success); }
 .hl-row.zone-demote { box-shadow: inset 2px 0 0 var(--accent-danger); }
 .hl-row.is-me { background: var(--bg-elevated); border-color: var(--border-strong); }
-.hl-place { width: 28px; flex: none; text-align: center; font-family: var(--font-mono); font-weight: var(--weight-medium); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.hl-place { width: 28px; flex: none; text-align: center; font-weight: var(--weight-medium); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .hl-avatar { width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .hl-who { flex: 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .hl-name { max-width: 100%; font-weight: var(--weight-strong); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -97,7 +97,7 @@
 .hl-zone { width: 16px; flex: none; text-align: center; font-size: var(--text-xs); }
 .zone-promote .hl-zone { color: var(--accent-success); }
 .zone-demote .hl-zone { color: var(--danger-text); }
-.hl-score { min-width: 96px; display: flex; flex-direction: column; align-items: flex-end; font-family: var(--font-mono); font-weight: var(--weight-medium); color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hl-score { min-width: 96px; display: flex; flex-direction: column; align-items: flex-end; font-weight: var(--weight-medium); color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hl-pass { font-weight: var(--weight-regular); font-size: var(--text-xs); color: var(--text-muted); }
 .hl-gap { text-align: center; color: var(--text-muted); }
 
@@ -107,7 +107,7 @@
 .hl-code { flex: 1; font-family: var(--font-mono); font-size: var(--text-xl); letter-spacing: 0; color: var(--text-primary); user-select: all; }
 .hl-input {
   flex: 1 1 140px; min-width: 0; height: var(--btn-height-sm); padding: 0 var(--space-3);
-  background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
   font-family: var(--font-mono); font-size: var(--text-base); text-transform: uppercase;
 }
 .hl-input[aria-invalid="true"] { border-color: var(--accent-danger); }

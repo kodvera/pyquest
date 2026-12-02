@@ -1,6 +1,5 @@
-// Kozmetik kataloğu (avatar, çerçeve, unvan, rozet, satılık tema) ve bunları çizen yardımcılar.
+// Kozmetik kataloğu (avatar, çerçeve, unvan, rozet) ve bunları çizen yardımcılar.
 // PyQuestCatalog veri + kurallar (node'da require edilebilir); PyQuestCosmetics yalnızca tarayıcıda DOM üretir.
-// Satılık temalar themes.js'teki THEMES'ten (price alanı olanlar) türetilir; CSS'leri cosmetics.css'te.
 if (typeof EN === 'object') Object.assign(EN, {
   'Yaygın': 'Common', 'Nadir': 'Rare', 'Destansı': 'Epic', 'Efsanevi': 'Legendary',
   'Avatar: {name}': 'Avatar: {name}', '{avatar}, {frame} çerçeve': '{avatar}, {frame} frame',
@@ -95,21 +94,11 @@ if (typeof EN === 'object') Object.assign(EN, {
     if (unlockLevel) item.unlockLevel = unlockLevel;
     return item;
   };
-  // Satılık tema = THEMES içinde price alanı olan tema; nadirlik fiyattan gelir.
-  const themeItems = (typeof THEMES !== 'undefined' ? THEMES : root.THEMES || [])
-    .filter((theme) => theme.price > 0)
-    .map((theme) => ({
-      id: `theme-${theme.id}`, slot: 'theme', themeId: theme.id, swatch: theme.swatch, mode: theme.mode,
-      name: theme.name, en: theme.en, desc: theme.desc, enDesc: theme.enDesc, price: theme.price,
-      rarity: theme.price >= 800 ? 'legendary' : theme.price >= 500 ? 'epic' : 'rare', source: 'shop',
-    }));
-
   const ITEMS = [
     ...AVATARS.map(make('avatar', true)),
     ...FRAMES.map(make('frame', false)),
     ...TITLES.map(make('title', false)),
     ...BADGES.map(make('badge', true)),
-    ...themeItems,
   ];
   const byId = new Map(ITEMS.map((item) => [item.id, item]));
 
@@ -141,12 +130,8 @@ if (typeof EN === 'object') Object.assign(EN, {
     return node;
   };
   const rarityVar = (node, item) => node.style.setProperty('--cos-rarity', `var(--rarity-${item?.rarity || 'common'}, ${RARITY[item?.rarity || 'common'].color})`);
-  // Animasyonlu çerçeveler yalnız kullanıcı hareketli sahneyi açıkça kapattıysa ('0') ya da sistem "hareketi azalt" istiyorsa durur.
-  // Canlı arka plan artık varsayılan olarak kapalı; bu yüzden varsayılan durum çerçeveleri dondurmaz.
-  const motionOff = () => {
-    try { if (localStorage.getItem('pyquest_bg') === '0') return true; } catch (_) {}
-    return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  };
+  // Animasyonlu çerçeveler sistem "hareketi azalt" istiyorsa durur.
+  const motionOff = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
   function avatarNode({ avatar, frame, size = 40, initial } = {}) {
     const face = PyQuestCatalog.get(avatar);
@@ -195,7 +180,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     },
     // Kart önizlemesi: dekoratiftir (aria-hidden); kart adı ayrıca yazmalı.
     // Tüm türler aynı kare sahnede (cos-scene; boyutu kabın genişliği belirler, stili shop.css'te).
-    // Avatar kuşanılmış çerçeveyle, çerçeve kuşanılmış avatarla çizilir. Tema: swatch'tan küçük arayüz maketi.
+    // Avatar kuşanılmış çerçeveyle, çerçeve kuşanılmış avatarla çizilir.
     preview(item) {
       const box = el('div', `cos-preview cos-scene cos-preview-${item?.slot || 'empty'} cos-r-${item?.rarity || 'common'}`);
       box.setAttribute('aria-hidden', 'true');
@@ -218,29 +203,10 @@ if (typeof EN === 'object') Object.assign(EN, {
         if (icons?.svg) tag.innerHTML = icons.svg('tag', 20);
         box.appendChild(tag);
       } else if (item.slot === 'badge') box.appendChild(el('span', 'cos-medal', item.glyph || '🏅'));
-      else if (item.slot === 'theme' && Array.isArray(item.swatch)) box.appendChild(themeMock(item));
       box.querySelectorAll('[aria-label]').forEach((node) => { node.removeAttribute('aria-label'); node.removeAttribute('role'); });
       return box;
     },
   };
-
-  // Tema maketi: kenar çubuğu, başlık, kart ve vurgu düğmesi; renkler THEMES swatch'ından [zemin, yüzey, vurgu, vurgu2].
-  function themeMock(item) {
-    const [bg, surface, accent, accent2] = item.swatch;
-    const mock = el('span', 'cos-theme-mock');
-    const vars = { '--m-bg': bg, '--m-surface': surface, '--m-acc': accent, '--m-acc2': accent2 || accent, '--m-ink': item.mode === 'light' ? '#0f172a' : '#ffffff' };
-    Object.entries(vars).forEach(([key, value]) => mock.style.setProperty(key, value));
-    const side = el('span', 'cos-tm-side');
-    side.append(el('i'), el('i'), el('i'), el('i'));
-    const main = el('span', 'cos-tm-main');
-    const head = el('span', 'cos-tm-head');
-    head.append(el('i'), el('b'));
-    const card = el('span', 'cos-tm-card');
-    card.append(el('i'), el('i'), el('b'));
-    main.append(head, card);
-    mock.append(side, main);
-    return mock;
-  }
 
   return { PyQuestCatalog, PyQuestCosmetics };
 });

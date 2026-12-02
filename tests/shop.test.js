@@ -6,7 +6,7 @@ const ITEMS = [
   { id: 'avatar-robot', slot: 'avatar', price: 120, rarity: 'common', source: 'shop' },
   { id: 'frame-gold', slot: 'frame', price: 400, rarity: 'rare', source: 'shop' },
   { id: 'title-guru', slot: 'title', price: 900, rarity: 'epic', source: 'shop' },
-  { id: 'theme-neon', slot: 'theme', price: 1200, rarity: 'legendary', source: 'shop' },
+  { id: 'frame-neon', slot: 'frame', price: 1200, rarity: 'legendary', source: 'shop' },
   { id: 'badge-star', slot: 'badge', price: 0, rarity: 'rare', source: 'quest' },
   { id: 'avatar-cat', slot: 'avatar', price: 0, rarity: 'common', source: 'level', unlockLevel: 5 },
   { id: 'avatar-default', slot: 'avatar', price: 0, rarity: 'common', source: 'default' },
@@ -36,7 +36,7 @@ test('discount rounds to whole PyCoin and never reaches zero for a paid item', (
 
 test('chest pool skips owned and non-shop items; empty pool gives null', () => {
   const pool = shop.chestPool(ITEMS, ownsOf(['avatar-robot']));
-  assert.deepEqual(pool.map((i) => i.id).sort(), ['frame-gold', 'theme-neon', 'title-guru']);
+  assert.deepEqual(pool.map((i) => i.id).sort(), ['frame-gold', 'frame-neon', 'title-guru']);
   assert.equal(shop.pickChest(shop.chestPool(ITEMS, ownsOf(ITEMS.map((i) => i.id)))), null);
   assert.equal(shop.pickChest([]), null);
 });
@@ -134,8 +134,8 @@ test('preview spec shows items with the user\'s current look', () => {
   assert.deepEqual(shop.previewSpec(ITEMS[1], { avatar: 'avatar-cat' }), { kind: 'avatar', avatar: 'avatar-cat', frame: 'frame-gold' });
   assert.deepEqual(shop.previewSpec(ITEMS[1], {}), { kind: 'avatar', avatar: 'avatar-python', frame: 'frame-gold' });
   assert.deepEqual(shop.previewSpec(ITEMS[2], eq), { kind: 'title', avatar: 'avatar-robot', frame: 'frame-gold', title: 'title-guru' });
-  assert.deepEqual(shop.previewSpec(ITEMS[3]), { kind: 'theme', theme: 'neon' });
-  assert.deepEqual(shop.previewSpec({ id: 'theme-x', slot: 'theme', themeId: 'sakura' }), { kind: 'theme', theme: 'sakura' });
+  // Temalar mağazadan kaldırıldı: eski bir tema kaydı önizleme üretmez.
+  assert.deepEqual(shop.previewSpec({ id: 'theme-x', slot: 'theme' }), { kind: 'none' });
   assert.deepEqual(shop.previewSpec(ITEMS[4]), { kind: 'badge', badge: 'badge-star' });
   assert.deepEqual(shop.previewSpec(null), { kind: 'none' });
 });

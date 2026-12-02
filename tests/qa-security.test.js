@@ -58,10 +58,11 @@ test('CSP: inline betik özeti index.html ile eşleşir, connect-src yalnız sel
   assert.doesNotMatch(csp, /unsafe-eval/);
 });
 
-test('açılış betiği: açık temalar (mode light) ilk boyamada light işaretlenmeli', () => {
+test('açılış betiği: açık temalar (LIGHT_THEME_IDS) ilk boyamada light işaretlenmeli', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const src = fs.readFileSync(path.join(__dirname, '..', 'themes.js'), 'utf8');
-  const lightIds = [...src.matchAll(/id: '([\w-]+)', mode: 'light'/g)].map((m) => m[1]);
+  const lightIds = src.match(/const LIGHT_THEME_IDS = \[([^\]]*)\]/)[1].match(/[\w-]+/g);
   const map = html.match(/l=\{([^}]*)\}/)[1];
-  for (const id of lightIds) assert.ok(map.includes(`${id}:1`) || map.includes(`'${id}':1`), id);
+  assert.deepEqual(map.split(',').map((pair) => pair.split(':')[0]).sort(), [...lightIds].sort());
+  assert.doesNotMatch(html, /dataset\.skin/);
 });

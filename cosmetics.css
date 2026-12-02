@@ -1,4 +1,4 @@
-/* Kozmetikler: avatar + çerçeve, unvan, rozet, önizleme ve satılık temalar.
+/* Kozmetikler: avatar + çerçeve, unvan, rozet ve önizleme.
    Sınıflar catalog.js (PyQuestCosmetics) tarafından üretilir. Renk için --cos-rarity
    (catalog.js satır içi verir) ve styles.css'in semantik değişkenleri kullanılır. */
 
@@ -96,48 +96,4 @@
   font-size: 26px; line-height: 1;
   background: var(--bg-solid-card, var(--bg-elevated));
   border: 2px solid var(--border-strong);
-}
-.cos-theme-mini { width: 100%; }
-
-/* ---------- Satılık temalar (themes.js: matrix, synthwave, gold-palace, sakura) ---------- */
-:root[data-skin="matrix"] {
-  --bg-app: #010702; --bg-deep: rgba(2, 10, 4, 0.72); --bg-surface: rgba(7, 22, 11, 0.7);
-  --bg-elevated: rgba(10, 32, 16, 0.94); --bg-hover: rgba(74, 222, 128, 0.09); --bg-terminal: rgba(1, 8, 3, 0.92); --bg-solid-card: #07160b;
-  --border-subtle: rgba(74, 222, 128, 0.08); --border-default: rgba(74, 222, 128, 0.16); --border-strong: rgba(74, 222, 128, 0.3);
-  --text-primary: #e7fbe9; --text-secondary: #b6e8bf; --text-muted: #86b892;
-  --accent-primary: #22e55c; --accent-primary-hover: #6af08f; --accent-blue: #a3f7b5; --focus-ring: #a3f7b5;
-  --accent-rgb: 34, 229, 92; --accent2-rgb: 163, 247, 181; --accent3-rgb: 21, 128, 61;
-  --grad-brand: linear-gradient(135deg, #22e55c 0%, #16a34a 55%, #a3f7b5 100%); --on-brand: #021a08;
-  --syn-kw: #6af08f; --syn-fn: #d9f99d; --syn-str: #a3f7b5; --syn-num: #fde68a; --syn-cmt: #5f8f6a;
-}
-:root[data-skin="synthwave"] {
-  --bg-app: #0a0118; --bg-deep: rgba(13, 2, 33, 0.68); --bg-surface: rgba(28, 11, 58, 0.62);
-  --bg-elevated: rgba(40, 16, 78, 0.94); --bg-hover: rgba(255, 79, 216, 0.1); --bg-terminal: rgba(10, 1, 24, 0.9); --bg-solid-card: #1c0b3a;
-  --border-subtle: rgba(255, 79, 216, 0.09); --border-default: rgba(255, 79, 216, 0.18); --border-strong: rgba(54, 226, 255, 0.32);
-  --text-primary: #fdf0ff; --text-secondary: #e6c9f5; --text-muted: #b596cc;
-  --accent-primary: #ff4fd8; --accent-primary-hover: #ff8ae6; --accent-blue: #36e2ff; --focus-ring: #36e2ff;
-  --accent-rgb: 255, 79, 216; --accent2-rgb: 54, 226, 255; --accent3-rgb: 255, 140, 66;
-  --grad-brand: linear-gradient(135deg, #ff8c42 0%, #ff4fd8 50%, #36e2ff 100%); --on-brand: #16021f;
-  --syn-kw: #ff4fd8; --syn-fn: #36e2ff; --syn-str: #fde047; --syn-num: #ff8c42; --syn-cmt: #9a7bb4;
-}
-:root[data-skin="gold-palace"] {
-  --bg-app: #09070f; --bg-deep: rgba(12, 10, 20, 0.7); --bg-surface: rgba(26, 22, 38, 0.66);
-  --bg-elevated: rgba(36, 30, 52, 0.95); --bg-hover: rgba(245, 196, 81, 0.09); --bg-terminal: rgba(8, 6, 14, 0.92); --bg-solid-card: #1a1626;
-  --border-subtle: rgba(245, 196, 81, 0.08); --border-default: rgba(245, 196, 81, 0.16); --border-strong: rgba(245, 196, 81, 0.32);
-  --text-primary: #fbf6e9; --text-secondary: #e6dcc2; --text-muted: #b5a988;
-  --accent-primary: #f5c451; --accent-primary-hover: #fad97f; --accent-blue: #c4b5fd; --focus-ring: #fad97f;
-  --accent-rgb: 245, 196, 81; --accent2-rgb: 232, 163, 61; --accent3-rgb: 196, 181, 253;
-  --grad-brand: linear-gradient(135deg, #fff1b8 0%, #f5c451 45%, #c98a1e 100%); --on-brand: #1b1203;
-  --syn-kw: #f5c451; --syn-fn: #c4b5fd; --syn-str: #fcd9a0; --syn-num: #fb923c; --syn-cmt: #8a7f69;
-}
-:root[data-skin="sakura"] {
-  --bg-app: #fdf2f6; --bg-deep: rgba(253, 242, 246, 0.74); --bg-surface: rgba(255, 255, 255, 0.82);
-  --bg-elevated: rgba(255, 255, 255, 0.97); --bg-hover: rgba(190, 24, 93, 0.07); --bg-terminal: rgba(255, 250, 252, 0.95); --bg-solid-card: #ffffff;
-  --border-subtle: rgba(131, 24, 67, 0.08); --border-default: rgba(131, 24, 67, 0.15); --border-strong: rgba(131, 24, 67, 0.26);
-  --text-primary: #3b1a2a; --text-secondary: #5a2d42; --text-muted: #7a5165;
-  --accent-primary: #be185d; --accent-primary-hover: #9d174d; --accent-blue: #4d7c0f; --focus-ring: #4d7c0f;
-  --accent-success: #3f6212; --accent-success-light: #3a5a10; --accent-warning: #92400e; --accent-danger: #b91c1c; --danger-text: #a61919;
-  --accent-rgb: 190, 24, 93; --accent2-rgb: 77, 124, 15; --accent3-rgb: 147, 51, 234;
-  --grad-brand: linear-gradient(135deg, #be185d 0%, #db2777 50%, #a21caf 100%); --on-brand: #ffffff;
-  --syn-kw: #a21caf; --syn-fn: #be185d; --syn-str: #3f6212; --syn-num: #92400e; --syn-cmt: #7d6070;
 }

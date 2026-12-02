@@ -1,6 +1,6 @@
 /* Patron Savaşları — yalnız semantik değişkenler (styles.css :root) kullanır. */
 .boss-root { display: grid; gap: 20px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px; overflow-y: auto; }
-.boss-head h2 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: 0; }
+.boss-head h2 { font-family: var(--font-display); font-size: var(--text-page); font-weight: var(--weight-strong); letter-spacing: var(--tracking-display); }
 .boss-sub { color: var(--text-secondary); margin-top: 4px; }
 .boss-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

@@ -778,39 +778,25 @@ document.getElementById('about-mail').addEventListener('click', () => window.pyq
 // ---------- Tema ve ses ayarları ----------
 function createThemeCard() {
   const card = make('section', 'settings-card');
-  card.append(make('h3', '', t('Tema')), make('p', '', t('Görünümü zevkine göre seç. Canlı arka plan da temayla değişir.')));
+  card.append(make('h3', '', t('Tema')), make('p', '', t('Koyu ya da açık görünümü seç.')));
   const grid = make('div', 'theme-grid');
   grid.setAttribute('role', 'group');
-  grid.setAttribute('aria-label', t('Temalar'));
-  const current = localStorage.getItem('pyquest_theme_v1') || 'dark';
+  grid.setAttribute('aria-label', t('Tema'));
+  const current = document.documentElement.dataset.theme;
   THEMES.forEach((theme) => {
     const button = make('button', 'theme-card');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(theme.id === current));
-    const [bg, surface, accent, accent2] = theme.swatch;
+    const [bg, surface, accent, line] = theme.swatch;
     const preview = make('span', 'theme-preview');
-    preview.style.background = `radial-gradient(circle at 20% 20%, ${accent}55, transparent 60%), radial-gradient(circle at 85% 90%, ${accent2}55, transparent 55%), ${bg}`;
+    preview.style.background = bg;
     preview.innerHTML = `<i style="left:8px;top:8px;bottom:8px;width:22%;background:${surface}"></i>`
       + `<i style="left:30%;right:8px;top:8px;height:14px;background:${surface}"></i>`
       + `<i style="left:30%;top:28px;width:34%;height:8px;background:${accent}"></i>`
-      + `<i style="left:30%;top:42px;width:22%;height:8px;background:${accent2}"></i>`;
+      + `<i style="left:30%;top:42px;width:22%;height:8px;background:${line}"></i>`;
     button.append(preview, make('strong', '', LANG === 'en' ? theme.en : theme.name), make('small', '', LANG === 'en' ? theme.enDesc : theme.desc));
-    // Mağazadan satın alınan temalar: sahip değilsen mağazaya götürür.
-    if (theme.price && !PyQuestEconomy.owns(`theme-${theme.id}`)) {
-      button.classList.add('theme-locked');
-      button.setAttribute('aria-label', t('{name}: kilitli, mağazada {price} PyCoin', { name: LANG === 'en' ? theme.en : theme.name, price: theme.price }));
-      const lockTag = make('span', 'theme-lock-tag');
-      lockTag.innerHTML = Icons.svg('lock', 12);
-      lockTag.append(` ${theme.price} PyCoin`);
-      button.appendChild(lockTag);
-      button.addEventListener('click', () => switchView('shop'));
-      grid.appendChild(button);
-      return;
-    }
     button.addEventListener('click', () => {
       applyTheme(theme.id);
-      // Kuşanılan tema kaydı ekranla aynı kalsın (satılık tema = envanter eşyası, ücretsiz = boş).
-      PyQuestEconomy.equip('theme', theme.price ? `theme-${theme.id}` : null);
       grid.querySelectorAll('.theme-card').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
     });
     grid.appendChild(button);

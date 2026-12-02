@@ -1,4 +1,4 @@
-/* Mağaza (shop.js). styles.css semantik token'larını kullanır; nadirlik renkleri --rarity-* (yoksa yedek değer). */
+/* Mağaza (shop.js). styles.css semantik token'larını kullanır; nadirlik renkleri --rarity-*. */
 .shop-root {
   --rarity: var(--text-muted);
   flex: 1; min-height: 0; overflow-y: auto;
@@ -7,14 +7,10 @@
 }
 /* Geniş ekranda içerik 1440px'te durur, ortalanır. */
 .shop-root > * { width: 100%; max-width: 1440px; margin-inline: auto; }
-.shop-root .rarity-common, .shop-modal .rarity-common { --rarity: var(--rarity-common, #8fa3bd); }
-.shop-root .rarity-rare, .shop-modal .rarity-rare { --rarity: var(--rarity-rare, #4d9bff); }
-.shop-root .rarity-epic, .shop-modal .rarity-epic { --rarity: var(--rarity-epic, #a78bfa); }
-.shop-root .rarity-legendary, .shop-modal .rarity-legendary { --rarity: var(--rarity-legendary, #e5b968); }
-:root[data-theme="light"] .shop-root .rarity-common, :root[data-theme="light"] .shop-modal .rarity-common { --rarity: var(--rarity-common, #526780); }
-:root[data-theme="light"] .shop-root .rarity-rare, :root[data-theme="light"] .shop-modal .rarity-rare { --rarity: var(--rarity-rare, #2457c5); }
-:root[data-theme="light"] .shop-root .rarity-epic, :root[data-theme="light"] .shop-modal .rarity-epic { --rarity: var(--rarity-epic, #6d3fd6); }
-:root[data-theme="light"] .shop-root .rarity-legendary, :root[data-theme="light"] .shop-modal .rarity-legendary { --rarity: var(--rarity-legendary, #9a6a06); }
+.shop-root .rarity-common, .shop-modal .rarity-common { --rarity: var(--rarity-common); }
+.shop-root .rarity-rare, .shop-modal .rarity-rare { --rarity: var(--rarity-rare); }
+.shop-root .rarity-epic, .shop-modal .rarity-epic { --rarity: var(--rarity-epic); }
+.shop-root .rarity-legendary, .shop-modal .rarity-legendary { --rarity: var(--rarity-legendary); }
 
 .shop-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .shop-coin-lg { width: 24px; height: 24px; }
@@ -68,7 +64,7 @@
 .shop-odds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .shop-odd {
   display: flex; gap: 6px; align-items: center; padding: 0 8px 0 0;
-  font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted);
+  font-variant-numeric: tabular-nums; font-size: var(--text-xs); color: var(--text-muted);
 }
 .shop-odd dt { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-weight: 400; }
 .shop-odd dt::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--rarity); flex: none; }
@@ -79,18 +75,18 @@
 .shop-chest-lid, .shop-chest-base, .shop-chest-lock { position: absolute; display: block; }
 .shop-chest-base {
   left: 0; right: 0; bottom: 0; height: 32px; border-radius: 3px 3px 8px 8px;
-  background: color-mix(in srgb, var(--rarity-legendary, #e5b968) 42%, var(--bg-app));
-  border: 2px solid color-mix(in srgb, var(--rarity-legendary, #e5b968) 75%, var(--bg-app));
+  background: color-mix(in srgb, var(--rarity-legendary) 42%, var(--bg-app));
+  border: 2px solid color-mix(in srgb, var(--rarity-legendary) 75%, var(--bg-app));
 }
 .shop-chest-lid {
   left: 0; right: 0; top: 0; height: 24px; border-radius: 12px 12px 3px 3px;
-  background: color-mix(in srgb, var(--rarity-legendary, #e5b968) 55%, var(--bg-app));
-  border: 2px solid color-mix(in srgb, var(--rarity-legendary, #e5b968) 75%, var(--bg-app));
+  background: color-mix(in srgb, var(--rarity-legendary) 55%, var(--bg-app));
+  border: 2px solid color-mix(in srgb, var(--rarity-legendary) 75%, var(--bg-app));
   transform-origin: 6% 100%; transition: transform 380ms var(--ease-out, ease-out);
 }
 .shop-chest-lock {
   left: calc(50% - 6px); top: 17px; width: 12px; height: 14px; border-radius: 3px;
-  background: var(--rarity-legendary, #e5b968); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  background: var(--rarity-legendary); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--rarity-legendary) 60%, black);
 }
 
 /* Filtreler */
@@ -104,7 +100,7 @@
 .shop-filter:hover { background: var(--bg-hover); color: var(--text-primary); }
 .shop-filter:active { transform: var(--press); }
 .shop-filter.active { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-elevated); box-shadow: var(--current-line); }
-.shop-filter-count { font-size: var(--text-xs); font-family: var(--font-mono); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.shop-filter-count { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 /* Eşya kartları: önizleme -> nadirlik -> ad -> fiyat -> eylem. Kart zemini düz; nadirlik yalnız sahne kenarı + etiket. */
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: var(--card-gap); }
@@ -245,23 +241,6 @@
   .cos-scene .cos-pv-icon { display: grid; place-items: center; }
   .cos-scene .cos-pv-icon svg { width: 46cqi; height: 46cqi; }
 }
-/* Tema maketi: kenar çubuğu + başlık + kart + vurgu düğmesi (renkler satır içi --m-*) */
-.cos-theme-mock {
-  display: grid; grid-template-columns: 26% minmax(0, 1fr); gap: 4cqi; box-sizing: border-box;
-  width: 84cqi; height: 66cqi; padding: 4cqi; border-radius: 5cqi;
-  background: var(--m-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 12%, transparent);
-}
-.cos-tm-side { display: flex; flex-direction: column; gap: 3.5cqi; padding: 4cqi 3cqi; border-radius: 3cqi; background: var(--m-surface); }
-.cos-tm-side i, .cos-tm-head i, .cos-tm-card i { display: block; height: 3.5cqi; border-radius: 2cqi; background: color-mix(in srgb, var(--m-ink) 22%, transparent); }
-.cos-tm-side i:first-child { background: var(--m-acc); }
-.cos-tm-main { display: flex; flex-direction: column; gap: 4cqi; min-width: 0; }
-.cos-tm-head { display: flex; align-items: center; justify-content: space-between; gap: 3cqi; }
-.cos-tm-head i { width: 45%; height: 4.5cqi; background: color-mix(in srgb, var(--m-ink) 40%, transparent); }
-.cos-tm-head b { width: 14cqi; height: 6cqi; border-radius: 3cqi; background: var(--m-acc2); }
-.cos-tm-card { flex: 1; display: flex; flex-direction: column; gap: 3cqi; padding: 4cqi; border-radius: 3cqi; background: var(--m-surface); }
-.cos-tm-card i:nth-child(2) { width: 68%; }
-.cos-tm-card b { margin-top: auto; width: 55%; height: 8cqi; border-radius: 2.5cqi; background: linear-gradient(90deg, var(--m-acc), var(--m-acc2)); } /* tema maketinin kendi renkleri: ödül görseli, korunur */
-
 /* ==========================================================================
    Ortak ödül sunumu (mağaza satın alma/sandık, seviye atlama, profil ödül yolu)
    Kısa ölçek+opaklık girişi; --reward-glow yalnız bu anda yanar ve söner (≤1.2 sn).

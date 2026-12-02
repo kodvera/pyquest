@@ -12,7 +12,7 @@
     inventory: 'pyquest_inventory_v1',  // sahip olunan eşya kimlikleri (JSON dizi)
     equipped: 'pyquest_equipped_v1',    // yuva -> eşya kimliği (JSON nesne)
   };
-  const SLOTS = ['avatar', 'frame', 'title', 'theme', 'badge', 'effect'];
+  const SLOTS = ['avatar', 'frame', 'title', 'badge', 'effect'];
   const listeners = new Set();
   const store = () => root.localStorage;
 
@@ -91,10 +91,36 @@
     return true;
   }
 
+  // Satılık temalar kaldırıldı: envanterdeki theme-* eşyaları silinir, mağaza fiyatları bir kez iade edilir.
+  // Eşyalar envanterden kalktığı için ikinci çağrı 0 döner. İade kazanç sayılmaz (earned değişmez).
+  const REMOVED_THEME_PRICES = { 'theme-matrix': 400, 'theme-synthwave': 600, 'theme-gold-palace': 900, 'theme-sakura': 350 };
+  function removeThemeItems() {
+    const isTheme = (id) => id.startsWith('theme-');
+    const owned = inventory();
+    const map = equippedMap();
+    const themes = owned.filter(isTheme);
+    if (!themes.length && !('theme' in map)) return 0;
+    const refund = themes.reduce((sum, id) => sum + (REMOVED_THEME_PRICES[id] || 0), 0);
+    delete map.theme;
+    const keys = [KEYS.inventory, KEYS.coins, KEYS.equipped];
+    const before = keys.map((key) => store().getItem(key));
+    try {
+      store().setItem(KEYS.inventory, JSON.stringify(owned.filter((id) => !isTheme(id))));
+      store().setItem(KEYS.coins, String(coins() + refund));
+      store().setItem(KEYS.equipped, JSON.stringify(map));
+    } catch (_) {
+      // Yarım kalan göç geri alınır (iade ya kaybolmasın ya iki kez yapılmasın); sonraki açılışta yeniden denenir.
+      keys.forEach((key, i) => { try { if (before[i] === null) store().removeItem(key); else store().setItem(key, before[i]); } catch (_) { /* yapılacak başka şey yok */ } });
+      return 0;
+    }
+    emit('refund');
+    return refund;
+  }
+
   function onChange(listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);
   }
 
-  return { KEYS, SLOTS, coins, totalEarned, inventory, snapshot, addCoins, spend, owns, grant, buy, equipped, equip, onChange };
+  return { KEYS, SLOTS, coins, totalEarned, inventory, snapshot, addCoins, spend, owns, grant, buy, equipped, equip, removeThemeItems, onChange };
 });

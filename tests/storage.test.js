@@ -197,6 +197,28 @@ test('a valid backup in the old format is restored', async () => {
   visitEverything(boot(Object.fromEntries(app.data)));
 });
 
+test('removed themes: old records are migrated on start, also from a restored backup', async () => {
+  const old = {
+    pyquest_theme_v1: 'sakura', pyquest_bg: '1', pyquest_coins_v1: '10', pyquest_coins_earned_v1: '2000',
+    pyquest_inventory_v1: '["theme-sakura","theme-synthwave","avatar-robot"]',
+    pyquest_equipped_v1: '{"theme":"theme-sakura","avatar":"avatar-robot"}',
+  };
+  const app = boot(CURRENT);
+  await restore(app, backup(old));
+  assert.equal(app.reloads, 1, 'a backup with old theme records is accepted');
+  const next = boot(Object.fromEntries(app.data));
+  assert.equal(next.data.get('pyquest_theme_v1'), 'light');
+  assert.equal(next.run('document.documentElement.dataset.theme'), 'light');
+  assert.equal(next.data.has('pyquest_bg'), false);
+  assert.equal(next.data.get('pyquest_coins_v1'), '960'); // 10 + 350 + 600
+  assert.equal(next.data.get('pyquest_coins_earned_v1'), '2000');
+  assert.equal(next.data.get('pyquest_inventory_v1'), '["avatar-robot"]');
+  assert.equal(next.data.get('pyquest_equipped_v1'), '{"avatar":"avatar-robot"}');
+  const again = boot(Object.fromEntries(next.data));
+  assert.equal(again.data.get('pyquest_coins_v1'), '960', 'the refund happens once');
+  assert.equal(boot({ pyquest_theme_v1: 'matrix' }).data.get('pyquest_theme_v1'), 'dark');
+});
+
 test('a foreign file leaves the data untouched', async () => {
   const app = boot(CURRENT);
   const before = Object.fromEntries(app.data);

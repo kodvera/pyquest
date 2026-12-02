@@ -56,3 +56,32 @@ test('dinleyici değişikliği alır', () => {
   E.addCoins(5);
   assert.deepEqual(reasons, [[5, 'quest']]);
 });
+
+test('kaldırılan temalar: bedeli bir kez iade edilir, envanter ve kuşanılanlar temizlenir', () => {
+  E.addCoins(100);
+  data.set(E.KEYS.inventory, JSON.stringify(['avatar-robot', 'theme-matrix', 'theme-gold-palace', 'theme-unknown']));
+  data.set(E.KEYS.equipped, JSON.stringify({ avatar: 'avatar-robot', theme: 'theme-matrix' }));
+  assert.equal(E.removeThemeItems(), 1300); // 400 + 900; fiyatı bilinmeyen tema 0
+  assert.equal(E.coins(), 1400);
+  assert.equal(E.totalEarned(), 100, 'iade kazanç sayılmaz');
+  assert.deepEqual(E.inventory(), ['avatar-robot']);
+  assert.deepEqual(E.snapshot().equipped, { avatar: 'avatar-robot' });
+  assert.equal(E.removeThemeItems(), 0, 'ikinci çağrı iade etmez');
+  assert.equal(E.coins(), 1400);
+});
+
+test('kaldırılan temalar: yazma hatasında hiçbir şey değişmez', () => {
+  data.set(E.KEYS.coins, '50');
+  data.set(E.KEYS.inventory, JSON.stringify(['theme-sakura']));
+  const setItem = globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem = (key, value) => { if (key === E.KEYS.coins && value !== '50') throw new Error('quota'); setItem(key, value); };
+  try {
+    assert.equal(E.removeThemeItems(), 0);
+  } finally {
+    globalThis.localStorage.setItem = setItem;
+  }
+  assert.equal(E.coins(), 50);
+  assert.deepEqual(E.inventory(), ['theme-sakura']);
+  assert.equal(E.removeThemeItems(), 350);
+  assert.equal(E.coins(), 400);
+});

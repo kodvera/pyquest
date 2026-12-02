@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mo4rCljQ8jUsoRCj3LpaGa8sZLY3q1PFMJpMDVdHDtE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4taaZ9XwEb3idK+O+pm11o7Ht1523Vi2FeI0N6D1yQU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co" />
   <title>PyQuest — Python Öğrenme Alanı</title>
-  <script>try{var t=localStorage.getItem('pyquest_theme_v1')||'dark',l={light:1,paper:1,mint:1,sakura:1};document.documentElement.dataset.skin=t;document.documentElement.dataset.theme=l[t]?'light':'dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('pyquest_theme_v1'),l={light:1,paper:1,mint:1,sakura:1};document.documentElement.dataset.theme=l[t]?'light':'dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="ui.css" />
   <link rel="stylesheet" href="cosmetics.css" />
@@ -23,7 +23,6 @@
 </head>
 <body>
   <a class="skip-link" href="#main-viewport">Ana içeriğe geç</a>
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="fx-layer" aria-hidden="true"></div>
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
@@ -166,10 +165,6 @@
             <span class="btn-ico" id="sound-ico" data-icon="volumeOn" data-size="14"></span>
             <span id="sound-label">Sesler Açık</span>
           </button>
-          <button class="sound-toggle" id="bg-toggle" aria-pressed="true" title="Arka Plan">
-            <span class="btn-ico" data-icon="sparkles" data-size="14"></span>
-            <span id="bg-label">Canlı Sahne</span>
-          </button>
         </div>
         <button class="sound-toggle" id="lang-toggle" type="button" title="Language / Dil">
           <span class="btn-ico" data-icon="map" data-size="14" aria-hidden="true"></span>
@@ -233,7 +228,7 @@
             <div class="side-card guide-card">
               <div class="guide-icon"><span class="btn-ico" data-icon="book" data-size="20" aria-hidden="true"></span></div>
               <div class="guide-copy">
-                <span class="side-kicker">ÖĞRENME NOTU</span>
+                <span class="side-kicker">Öğrenme notu</span>
                 <p id="mascot-tip">İlk dersini tamamlayınca ilerlemen burada görünür.</p>
               </div>
             </div>
@@ -494,7 +489,7 @@ for i in range(1, 6):
             <div class="terminal-head">
               <span class="head-title">
                 <span class="btn-ico" data-icon="terminal" data-size="12"></span>
-                <span>ÇIKTI</span>
+                <span>Çıktı</span>
               </span>
               <span class="term-status" id="sandbox-status" aria-live="polite">Hazır</span>
             </div>
@@ -598,7 +593,7 @@ for i in range(1, 6):
         <header class="path-topbar">
           <div>
             <h2>Mağaza</h2>
-            <p>PyCoin'lerinle avatar, çerçeve, unvan ve tema al</p>
+            <p>PyCoin'lerinle avatar, çerçeve, unvan ve rozet al</p>
           </div>
         </header>
         <div id="shop-root"></div>

@@ -47,15 +47,17 @@ let lastStudyTick = Date.now();
 let lastUserActivity = Date.now();
 let wasVisible = document.visibilityState === 'visible';
 
-// Tema kimliği: THEMES içinden biri (themes.js). 'dark' ve 'light' eski kayıtlardır.
+// Tema: 'dark' ya da 'light' (themes.js); eski tema kimlikleri themeById ile bunlardan birine döner.
 function applyTheme(id, persist = true) {
   const theme = themeById(id);
-  document.documentElement.dataset.theme = theme.mode;
-  document.documentElement.dataset.skin = theme.id;
-  document.documentElement.style.colorScheme = theme.mode;
+  document.documentElement.dataset.theme = theme.id;
+  document.documentElement.style.colorScheme = theme.id;
   if (persist) localStorage.setItem('pyquest_theme_v1', theme.id);
 }
-applyTheme(localStorage.getItem('pyquest_theme_v1') || 'dark', false);
+// Kayıtlı eski tema (ör. 'sakura') dark/light olarak yeniden yazılır; kaldırılan canlı arka plan ayarı silinir.
+const savedTheme = localStorage.getItem('pyquest_theme_v1');
+applyTheme(savedTheme, savedTheme !== null);
+localStorage.removeItem('pyquest_bg');
 
 function getProfileName() {
   const name = localStorage.getItem('pyquest_profile_name_v1');
@@ -314,8 +316,6 @@ const badgesProgressPill = document.getElementById('badges-progress-pill');
 const soundBtn = document.getElementById('sound-toggle');
 const soundIco = document.getElementById('sound-ico');
 const soundLabel = document.getElementById('sound-label');
-const bgBtn = document.getElementById('bg-toggle');
-const bgLabel = document.getElementById('bg-label');
 
 function updateSoundBtn() {
   const muted = SoundFX.isMuted();
@@ -326,18 +326,6 @@ function updateSoundBtn() {
 soundBtn.onclick = () => {
   SoundFX.toggleMute();
   updateSoundBtn();
-};
-
-function updateBgBtn() {
-  const on = BgEngine.isEnabled();
-  bgLabel.textContent = t(on ? 'Canlı Sahne' : 'Sahne Sabit');
-  bgBtn.setAttribute('aria-pressed', String(on));
-  bgBtn.classList.toggle('active-toggle', on);
-}
-bgBtn.onclick = () => {
-  SoundFX.click();
-  BgEngine.toggle();
-  updateBgBtn();
 };
 
 function updateCoinHUD() {
@@ -1669,15 +1657,6 @@ function renderSettings() {
     soundPreference.textContent = t(SoundFX.isMuted() ? 'Sesleri aç' : 'Sesleri kapat');
     soundPreference.setAttribute('aria-pressed', String(SoundFX.isMuted()));
   });
-  const backgroundPreference = document.createElement('button');
-  backgroundPreference.className = 'duo-btn duo-ghost small-btn';
-  backgroundPreference.textContent = t(BgEngine.isEnabled() ? 'Hareketli sahneyi kapat' : 'Hareketli sahneyi aç');
-  backgroundPreference.setAttribute('aria-pressed', String(BgEngine.isEnabled()));
-  backgroundPreference.addEventListener('click', () => {
-    bgBtn.click();
-    backgroundPreference.textContent = t(BgEngine.isEnabled() ? 'Hareketli sahneyi kapat' : 'Hareketli sahneyi aç');
-    backgroundPreference.setAttribute('aria-pressed', String(BgEngine.isEnabled()));
-  });
   const langLabel = document.createElement('label');
   langLabel.htmlFor = 'lang-select';
   langLabel.textContent = t('Dil');
@@ -1687,7 +1666,7 @@ function renderSettings() {
   langSelect.innerHTML = '<option value="tr">Türkçe</option><option value="en">English</option>';
   langSelect.value = LANG;
   langSelect.addEventListener('change', () => setLanguage(langSelect.value));
-  preferenceRow.append(soundPreference, backgroundPreference, langLabel, langSelect);
+  preferenceRow.append(soundPreference, langLabel, langSelect);
   preferenceCard.append(preferenceTitle, preferenceRow);
   root.appendChild(preferenceCard);
   root.appendChild(createThemeCard());
@@ -1747,8 +1726,6 @@ function renderSettings() {
       ...Object.values(PyQuestEconomy.KEYS), 'pyquest_quests_v1', 'pyquest_quest_streak_v1', 'pyquest_profile_showcase_v1',
       'pyquest_bosses_v1', 'pyquest_hub_queue_v1', 'pyquest_path_seen_v1', 'pyquest_learnstats_v1', 'pyquest_games_v1', 'pyquest_achievements_v1', 'pyquest_profile_recent_v1']
       .forEach((key) => localStorage.removeItem(key));
-    // Satın alınan tema silindiyse ücretsiz temaya dön.
-    if (THEMES.find((theme) => theme.id === localStorage.getItem('pyquest_theme_v1'))?.price) applyTheme('dark');
     updateCoinHUD();
     completedIds = new Set();
     xp = 0;
@@ -1890,9 +1867,9 @@ document.getElementById('lang-toggle').addEventListener('click', () => setLangua
 
 // Init
 Icons.hydrate();
-BgEngine.init();
 updateSoundBtn();
-updateBgBtn();
+const themeRefund = PyQuestEconomy.removeThemeItems();
+if (themeRefund > 0) Animator.showToast(t('Temalar kaldırıldı; satın aldığın temalar için {n} PyCoin iade edildi.', { n: themeRefund }), 'info', 'info');
 updateHUD();
 saveProfileName(getProfileName());
 openLesson(currentLessonIdx);

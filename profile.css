@@ -109,8 +109,6 @@
   border-radius: 12px; background: var(--bg-elevated); color: var(--text-primary);
 }
 .pqp-glyph.pqp-none { color: var(--accent-ink); background: var(--accent-primary); }
-.pqp-swatch { display: grid; grid-template-columns: repeat(2, 18px); gap: 3px; padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-default); }
-.pqp-swatch span { width: 18px; height: 18px; border-radius: 4px; }
 .pqp-empty, .pqp-notice { font-size: var(--text-sm); color: var(--text-muted); }
 .pqp-notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px dashed var(--border-default); }
 
@@ -134,7 +132,7 @@
 .pqp-step-items > .cos-scene:only-child { width: 48px; }
 .pqp-step.is-empty .pqp-step-items::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
 .pqp-step.is-empty { flex-basis: 44px; }
-.pqp-step-level { font-size: var(--text-sm); font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pqp-step-level { font-size: var(--text-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
 .pqp-step:not(.is-earned) .pqp-step-items { opacity: .45; filter: grayscale(.6); }
 .pqp-step.is-earned { border-color: var(--border-default); color: var(--text-primary); }
 .pqp-step.is-earned::before { background: var(--accent-primary); }
@@ -194,7 +192,7 @@
 .pqp-goal-label { color: var(--text-secondary); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
 .pqp-goal-bar { height: 8px; border-radius: var(--radius-full); background: var(--bg-deep); overflow: hidden; }
 .pqp-goal-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-primary); }
-.pqp-goal-pct { color: var(--text-secondary); font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pqp-goal-pct { color: var(--text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; }
 .pqp-step-btn {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%;
   padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--radius-md); cursor: pointer;

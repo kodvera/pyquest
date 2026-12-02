@@ -1,12 +1,12 @@
 /* Mini Oyunlar (games.js) + patron savaşlarının paylaştığı başlangıç/sonuç ekranları.
    Yalnız styles.css semantik belirteçleri; her temada çalışır. Düz yüzey + ince çizgi; glow ve gradyan yok. */
-#games-root { display: flex; flex-direction: column; gap: var(--space-4); padding: 22px 24px 32px; max-width: 980px; min-width: 0; }
+#games-root { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6) var(--space-7) var(--space-8); max-width: 980px; min-width: 0; }
 
 #games-root .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Lobi ---------- */
 .games-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-.games-head h2, .game-title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: 0; color: var(--text-primary); }
+.games-head h2, .game-title { margin: 0; font-family: var(--font-display); font-size: var(--text-page); font-weight: var(--weight-strong); letter-spacing: var(--tracking-display); color: var(--text-primary); }
 .games-sub { margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-muted); line-height: var(--leading-normal); }
 .games-daily { display: flex; flex-direction: column; gap: 6px; min-width: 220px; font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .games-bar { height: 8px; border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }

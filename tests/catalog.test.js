@@ -4,10 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-// themes.js düz bir tarayıcı betiği; THEMES'i bir sanal bağlamda okuyup globale koyarız.
+// themes.js düz bir tarayıcı betiği; THEMES'i bir sanal bağlamda okuruz.
 const context = {};
-vm.runInNewContext(`${fs.readFileSync(path.join(__dirname, '..', 'themes.js'), 'utf8')}\nthis.THEMES = THEMES;`, context);
-globalThis.THEMES = context.THEMES;
+vm.runInNewContext(`${fs.readFileSync(path.join(__dirname, '..', 'themes.js'), 'utf8')}\nthis.THEMES = THEMES; this.themeById = themeById;`, context);
 const { PyQuestCatalog: Catalog } = require('../catalog');
 const { SLOTS } = require('../economy');
 
@@ -37,7 +36,7 @@ test('each slot has the expected amount of content', () => {
   assert.ok(count('frame') >= 8);
   assert.ok(count('title') >= 12);
   assert.ok(count('badge') >= 8);
-  assert.ok(count('theme') >= 3);
+  assert.equal(count('theme'), 0);
 });
 
 test('prices fit the source and the economy ranges', () => {
@@ -50,22 +49,17 @@ test('prices fit the source and the economy ranges', () => {
   });
 });
 
-test('paid themes exist in THEMES and the original nine stay free', () => {
-  const themeItems = Catalog.bySlot('theme');
-  themeItems.forEach((item) => {
-    const theme = context.THEMES.find((t) => `theme-${t.id}` === item.id);
-    assert.ok(theme, item.id);
-    assert.equal(theme.price, item.price);
-  });
-  assert.equal(themeItems.length, context.THEMES.filter((t) => t.price > 0).length);
-  const original = ['dark', 'midnight', 'ide', 'ocean', 'forest', 'sunset', 'light', 'paper', 'mint'];
-  original.forEach((id) => assert.equal(context.THEMES.find((t) => t.id === id).price, undefined, id));
-  assert.equal(new Set(context.THEMES.map((t) => t.id)).size, context.THEMES.length);
+test('only the dark and light themes remain; old theme ids fall back by mode', () => {
+  assert.deepEqual([...context.THEMES.map((t) => t.id)], ['dark', 'light']);
+  context.THEMES.forEach((t) => assert.equal(t.price, undefined, t.id));
+  for (const id of ['light', 'paper', 'mint', 'sakura']) assert.equal(context.themeById(id).id, 'light', id);
+  for (const id of ['dark', 'midnight', 'ide', 'ocean', 'forest', 'sunset', 'emerald', 'matrix', 'synthwave', 'gold-palace', 'nope', null]) {
+    assert.equal(context.themeById(id).id, 'dark', String(id));
+  }
 });
 
-test('paid theme colour blocks exist in cosmetics.css', () => {
+test('frame colour blocks exist in cosmetics.css', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'cosmetics.css'), 'utf8');
-  Catalog.bySlot('theme').forEach((item) => assert.ok(css.includes(`[data-skin="${item.themeId}"]`), item.id));
   Catalog.bySlot('frame').forEach((item) => assert.ok(css.includes(`.cos-${item.id}`), item.id));
 });
 

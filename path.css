@@ -16,16 +16,15 @@
   .nav-links .nav-btn { height: 28px; }
 }
 
-/* ---------- Alt satır: Ayarlar, Hakkında, ses, sahne, dil ---------- */
-.app-shell:not(.sidebar-collapsed) .rail-footer { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+/* ---------- Alt satır: Ayarlar, Hakkında, ses, dil ---------- */
+.app-shell:not(.sidebar-collapsed) .rail-footer { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
 .app-shell:not(.sidebar-collapsed) #lang-toggle { padding-inline: var(--space-2); }
 .nav-mini, .app-shell.sidebar-collapsed .nav-mini {
   height: 30px; padding: 0; justify-content: center;
-  border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  border: 1px solid transparent; border-radius: var(--radius-md);
 }
 .nav-mini.active::before { display: none; }
-.nav-mini.active { border-color: var(--border-strong); background: var(--bg-elevated); }
-:root[data-theme="light"] .nav-mini { border-color: var(--border-default); }
+.nav-mini.active { border-color: transparent; background: var(--bg-elevated); }
 /* Daraltılmış: simge düğmeleri tek sütun (alçak penceredeki satır düzeni 44px'e sığmaz). */
 .app-shell.sidebar-collapsed .footer-toggles { flex-direction: column; gap: var(--space-1); }
 .app-shell.sidebar-collapsed .footer-toggles .sound-toggle { height: 28px; justify-content: center; padding: 0; }
@@ -36,7 +35,7 @@
 .profile-card.active { border-color: var(--border-strong); background: var(--bg-elevated); }
 
 /* ---------- Öğrenme yolu: bölüm başlığı ---------- */
-.chapter-hero, :root[data-theme="light"] .chapter-hero {
+.chapter-hero {
   border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6);
   /* Düz zemin + hairline; bölüm rengi yalnız küçük bir nokta (kicker) ve ilerleme halkası. */
   background: var(--bg-surface);
@@ -44,12 +43,11 @@
 }
 .chapter-hero::after { display: none; }
 .chapter-kicker { text-transform: none; letter-spacing: 0; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted); display: inline-flex; align-items: center; gap: var(--space-2); }
-:root[data-theme="light"] .chapter-kicker { color: var(--text-muted); }
 .chapter-kicker::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--chapter-accent); }
 .chapter-meta svg { color: var(--text-muted); }
 /* Halka: tamamlanan = success, süren = accent. */
 .ring-fill { stroke: var(--accent-primary); }
-.chapter-ring strong { font-family: var(--font-mono); font-size: var(--text-md); font-weight: var(--weight-strong); }
+.chapter-ring strong { font-size: var(--text-md); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
 .chapter-kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .chapter-hero h3 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: 0; }
 .chapter-done-badge {
@@ -86,13 +84,12 @@
 .journey-card:active { transform: scale(0.99); }
 .journey-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .journey-icon { width: 40px; height: 40px; border-radius: var(--radius-md); color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--border-default); }
-:root[data-theme="light"] .journey-icon { color: var(--text-secondary); }
 .journey-card { grid-template-columns: 40px minmax(0, 1fr) auto; }
 .journey-kicker { font-size: var(--text-xs); font-weight: var(--weight-medium); letter-spacing: 0; text-transform: none; }
 .journey-body strong { font-size: var(--text-md); font-weight: var(--weight-strong); }
 .journey-task { font-size: var(--text-base); font-weight: var(--weight-regular); }
 .journey-meta { align-self: center; justify-content: center; gap: var(--space-2); }
-.journey-xp { border-radius: var(--radius-xs); color: var(--text-muted); background: transparent; font-family: var(--font-mono); font-weight: var(--weight-medium); }
+.journey-xp { border-radius: var(--radius-xs); color: var(--text-muted); background: transparent; font-variant-numeric: tabular-nums; font-weight: var(--weight-medium); }
 .journey-cta { border-radius: var(--radius-md); font-weight: var(--weight-medium); color: var(--btn-primary-text); background: var(--btn-primary-bg); box-shadow: none; }
 
 /* Durumlar: tamamlandı = success, sıradaki = accent + imza (current-line), kilitli/açık = muted. Parıltı ve nabız yok. */
@@ -102,7 +99,7 @@
 .journey-item.current .journey-card { border: 1px solid var(--border-strong); background: var(--bg-surface); box-shadow: var(--current-line); }
 .journey-item.current .journey-dot { color: var(--accent-ink); background: var(--accent-primary); border-color: transparent; box-shadow: none; animation: none; }
 .journey-item.current .journey-dot::after { display: none; }
-.journey-dot { font-family: var(--font-mono); font-weight: var(--weight-medium); }
+.journey-dot { font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 /* Yol çizgisi: düz tonlar (gradyan yok). */
 .journey-item.done .journey-rail::after { background: var(--accent-success); opacity: 0.5; }
 .journey-item.current .journey-rail::after { background: repeating-linear-gradient(to bottom, var(--border-strong) 0 6px, transparent 6px 12px); }

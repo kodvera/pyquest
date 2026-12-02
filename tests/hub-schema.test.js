@@ -4,7 +4,6 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const gen = require('../server/gen-hub-catalog');
 
 const root = path.join(__dirname, '..');
@@ -136,9 +135,6 @@ test('XP kataloğu üretilmiş blokla aynı ve uygulamanın dersleriyle eşleşi
 });
 
 test('ödül eşyaları katalogda var ya da sözleşmede "yeni kimlik" olarak listelenmiş', () => {
-  const context = {};
-  vm.runInNewContext(`${read('themes.js')}\nthis.THEMES = THEMES;`, context);
-  globalThis.THEMES = context.THEMES;
   const { PyQuestCatalog } = require('../catalog');
   const newIds = [...contract.split('New catalog ids')[1].split('\n\n')[1].matchAll(/^- `([a-z0-9-]+)`$/gm)].map((m) => m[1]);
   const sqlIds = [...new Set([...code.matchAll(/'((?:badge|title|avatar|frame|theme)-[a-z0-9-]+)'/g)].map((m) => m[1]))];

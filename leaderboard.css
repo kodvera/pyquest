@@ -22,7 +22,7 @@
 .lb-join-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .lb-input {
   flex: 1 1 200px; height: var(--btn-height); padding: 0 var(--space-3);
-  background: var(--bg-elevated); color: var(--text-primary);
+  background: var(--bg-input); color: var(--text-primary);
   border: 1px solid var(--border-strong); border-radius: var(--radius-md);
   font: inherit; font-size: var(--text-base);
 }
@@ -79,7 +79,7 @@
   padding: var(--space-2) var(--space-3); background: var(--bg-surface);
   border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
 }
-.lb-rank { font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; text-align: center; color: var(--text-muted); }
+.lb-rank { font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; text-align: center; color: var(--text-muted); }
 .lb-change { font-size: var(--text-xs); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
 .lb-change.is-up { color: var(--accent-success); }
 .lb-change.is-down { color: var(--danger-text); }
@@ -91,7 +91,7 @@
 .lb-name { max-width: 100%; font-weight: var(--weight-strong); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-you { padding: 1px var(--space-2); border-radius: var(--radius-xs); font-size: var(--text-xs); font-weight: var(--weight-medium); background: transparent; color: var(--accent-primary); border: 1px solid var(--border-strong); }
 .lb-level { max-width: 100%; font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-score { font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--text-primary); white-space: nowrap; min-width: 72px; text-align: right; }
+.lb-score { font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--text-primary); white-space: nowrap; min-width: 72px; text-align: right; }
 .lb-champ .lb-score { text-align: center; }
 
 .lb-me { background: var(--bg-elevated); box-shadow: var(--current-line); }

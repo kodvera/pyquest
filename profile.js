@@ -18,7 +18,6 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Çerçeveler': 'Frames',
   'Unvanlar': 'Titles',
   'Özel rozetler': 'Special badges',
-  'Temalar': 'Themes',
   'Unvan yok': 'No title',
   'Çerçeve yok': 'No frame',
   'Baş harf': 'Initial',
@@ -428,32 +427,6 @@ if (typeof EN === 'object') Object.assign(EN, {
       }));
     });
     if (!list.length) grid.appendChild(el('p', 'pqp-empty', tr('Bu bölümde henüz eşya yok.')));
-    return box;
-  }
-
-  function themeSection() {
-    if (typeof THEMES === 'undefined') return null;
-    const { box, grid } = section(tr('Temalar'));
-    const skin = doc.documentElement.dataset.skin;
-    THEMES.filter((theme) => !(theme.price > 0) || owns(`theme-${theme.id}`)).forEach((theme) => {
-      let sw = null;
-      if (Cos() && typeof Cos().preview === 'function') {
-        try { sw = Cos().preview({ id: `theme-${theme.id}`, slot: 'theme', swatch: theme.swatch || [], mode: theme.mode, rarity: 'common' }); } catch (_) { sw = null; }
-      }
-      if (!sw) {
-        sw = el('span', 'pqp-swatch');
-        (theme.swatch || []).forEach((color) => { const dot = el('span'); dot.style.background = color; sw.appendChild(dot); });
-      }
-      grid.appendChild(optionButton({
-        id: `theme-${theme.id}`, label: lang() === 'en' ? theme.en : theme.name, preview: sw, pressed: skin === theme.id,
-        onPick: () => {
-          if (typeof root.applyTheme === 'function') root.applyTheme(theme.id);
-          else if (typeof applyTheme === 'function') applyTheme(theme.id);
-          if (Sfx()) Sfx().click();
-          render();
-        },
-      }));
-    });
     return box;
   }
 
@@ -1099,8 +1072,6 @@ if (typeof EN === 'object') Object.assign(EN, {
       body.append(statsSection(), overview, rewardsSection(), slotSection('avatar', tr('Avatar'), tr('Baş harf')), slotSection('frame', tr('Çerçeveler'), tr('Çerçeve yok')),
         slotSection('title', tr('Unvanlar'), tr('Unvan yok')), showcaseSection());
     }
-    const themes = themeSection();
-    if (themes) body.appendChild(themes);
     host.append(top, body);
     body.scrollTop = scrollTop;
 
