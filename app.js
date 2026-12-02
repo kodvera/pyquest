@@ -961,7 +961,7 @@ function completeLesson(lesson, runBtn) {
   updateReviewBadge();
   Animator.flyCoinsToHUD(runBtn, document.getElementById('xp-target'), 7);
   setTimeout(() => showCelebration(lesson, earned), 500);
-  emitGameEvent('lesson-complete', { lesson, earned });
+  emitGameEvent('lesson-complete', { lesson, earned, assist: readStudyState(lesson.id).assist });
   // Başarım modülü yüklüyse rozet bildirimini o gösterir (çift bildirim olmasın).
   if (!window.PyQuestAchievements) BADGES.forEach((b) => {
     if (!prevBadges.has(b.id) && b.check(completedIds)) {
@@ -1745,7 +1745,7 @@ function renderSettings() {
     if (!window.confirm(t('Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Bu işlem geri alınamaz.'))) return;
     ['pyquest_done', 'pyquest_xp', 'pyquest_streak', 'pyquest_last_date', 'pyquest_daily_date', 'pyquest_daily_xp', 'pyquest_activity_v1', 'pyquest_activity_start_v1', 'pyquest_study_seconds_v1', 'pyquest_last_lesson_id', STUDY_KEY, REVIEW_KEY, EXAM_KEY,
       ...Object.values(PyQuestEconomy.KEYS), 'pyquest_quests_v1', 'pyquest_quest_streak_v1', 'pyquest_profile_showcase_v1',
-      'pyquest_bosses_v1', 'pyquest_path_seen_v1', 'pyquest_learnstats_v1', 'pyquest_games_v1', 'pyquest_achievements_v1', 'pyquest_profile_recent_v1']
+      'pyquest_bosses_v1', 'pyquest_hub_queue_v1', 'pyquest_path_seen_v1', 'pyquest_learnstats_v1', 'pyquest_games_v1', 'pyquest_achievements_v1', 'pyquest_profile_recent_v1']
       .forEach((key) => localStorage.removeItem(key));
     // Satın alınan tema silindiyse ücretsiz temaya dön.
     if (THEMES.find((theme) => theme.id === localStorage.getItem('pyquest_theme_v1'))?.price) applyTheme('dark');

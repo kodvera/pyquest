@@ -5,6 +5,21 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-02
+
+### Added
+
+- **Rekabet Merkezi**: şampiyonluk podyumu, sıra değişimi, Bronz'dan Büyük Usta'ya haftalık ligler (yükselme/düşme), sezon geri sayımı, geçen haftanın şampiyonları, bir kez alınabilen haftalık ödüller, arkadaş koduyla arkadaş sıralaması, profilde rekabet bilgileri ve rekabet başarımları.
+- Veritabanı geçişi `server/migrations/002_competitive_hub.sql` (mevcut veriler korunur).
+
+### Changed
+
+- Dünya Sıralaması bir Supabase sunucusuna bağlı (`leaderboard-config.js`, yalnızca herkese açık anahtar). Kullanıcı **Katıl** demedikçe hiçbir veri gönderilmez.
+
+### Security
+
+- Uygulama artık XP sayısı göndermez; XP'yi sunucu kendi ders kataloğundan hesaplar, her etkinliği bir kez ödüllendirir ve günlük sınır uygular. İstemcinin XP bildirdiği eski yol kapatıldı. Kod cihazda çalıştığı için derslerin gerçekten yapıldığı doğrulanamaz.
+
 ## [1.0.0] - 2026-12-01
 
 > Sürüm numaralandırması bu sürümle 1.0.0'dan yeniden başlıyor. GitHub'daki eski `v3.0.0` ve `v3.0.1` yayınları önceki numaralandırmaya aittir.

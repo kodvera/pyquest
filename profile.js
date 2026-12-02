@@ -66,6 +66,22 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Profil kartı hazırlanıyor…': 'Preparing the profile card…',
   'Seviye': 'Level',
   'Tamamlanan ders': 'Lessons completed',
+  'Lig ödülü': 'League reward',
+  '{name}: kilitli, haftalık lig ödülü olarak kazanılır': '{name}: locked, earned as a weekly league reward',
+  'Rekabet profili': 'Competitive profile',
+  'Sunucunun doğruladığı değerler': 'Server-verified values',
+  '{name} Ligi': '{name} League',
+  'Sunucu seviyesi': 'Server level',
+  'Sunucu XP': 'Server XP',
+  'Genel sıra': 'Global rank',
+  'Haftalık lig sırası': 'Weekly league rank',
+  'Kişisel rekorlar': 'Personal records',
+  'En iyi genel sıra': 'Best global rank',
+  'Bu haftanın XP’si': 'XP this week',
+  'Sunucu serisi': 'Server streak',
+  'Sunucudaki dersler': 'Lessons on server',
+  'Yenilen patron': 'Bosses defeated',
+  'Arkadaş kodu': 'Friend code',
 });
 
 (function attachProfile(root, factory) {
@@ -110,6 +126,7 @@ if (typeof EN === 'object') Object.assign(EN, {
         : { unlocked: false, free: false, kind: 'level', level: item.unlockLevel };
     }
     if (item.source === 'shop' && item.price > 0) return { unlocked: false, free: false, kind: 'shop', price: item.price };
+    if (item.source === 'league') return { unlocked: false, free: false, kind: 'league' };
     // Görev kaynaklı rozetler (badge-*) başarımlardan verilir.
     if (item.source === 'quest') return { unlocked: false, free: false, kind: item.slot === 'badge' ? 'achievement' : 'quest' };
     return { unlocked: false, free: false, kind: 'locked' };
@@ -122,6 +139,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     if (info.kind === 'shop') return tr('Mağazada {n} PyCoin', { n: info.price });
     if (info.kind === 'quest') return tr('Görev ödülü');
     if (info.kind === 'achievement') return tr('Başarımlardan kazanılır');
+    if (info.kind === 'league') return tr('Lig ödülü');
     return tr('Kilitli');
   }
 
@@ -185,8 +203,27 @@ if (typeof EN === 'object') Object.assign(EN, {
     return `${chars.join('')}…`;
   }
 
+  // hub_state -> profil kartı verisi; oturum yoksa ya da veri bozuksa null. Bilinmeyen sayı null kalır ("–").
+  function hubProfile(state, leagues) {
+    const me = state && state.me;
+    if (!me || typeof me !== 'object') return null;
+    const int = (v, min = 0) => (Number.isInteger(v) && v >= min ? v : null);
+    const tier = int(me.league);
+    if (tier === null || int(me.xp) === null) return null;
+    const table = state.league && typeof state.league === 'object' ? state.league : {};
+    const code = typeof me.friend_code === 'string' && /^[0-9A-Z]{8}$/.test(me.friend_code) ? me.friend_code : null;
+    return {
+      tier, league: (Array.isArray(leagues) && leagues[tier]) || null,
+      xp: me.xp, level: int(me.level, 1) || levelOf(me.xp),
+      rank: int(me.rank, 1), bestRank: int(me.best_rank, 1),
+      weekPlace: int(table.place, 1), weekSize: int(table.size, 1),
+      weekXp: int(me.week_xp), streak: int(me.streak), lessons: int(me.lessons), bosses: int(me.bosses),
+      friendCode: code && `${code.slice(0, 4)}-${code.slice(4)}`,
+    };
+  }
+
   const pure = {
-    fitText, SHOWCASE_KEY, SHOWCASE_MAX, RECENT_KEY, RECENT_MAX, levelOf, rewardTrack, nextReward, rewardProgress, newRewards, lockInfo, lockLabel,
+    hubProfile, fitText, SHOWCASE_KEY, SHOWCASE_MAX, RECENT_KEY, RECENT_MAX, levelOf, rewardTrack, nextReward, rewardProgress, newRewards, lockInfo, lockLabel,
     normalizeShowcase, toggleShowcase, normalizeRecent, pushRecent, addedIds, recentRewardIds, splitDuration,
   };
   if (typeof root.document === 'undefined') return pure;
@@ -295,6 +332,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     if (state.kind === 'shop') return tr('{name}: kilitli, mağazada {n} PyCoin. Mağazayı açar.', { name, n: state.price });
     if (state.kind === 'quest') return tr('{name}: kilitli, günlük görevlerle kazanılır', { name });
     if (state.kind === 'achievement') return tr('{name}: kilitli, başarımlardan kazanılır', { name });
+    if (state.kind === 'league') return tr('{name}: kilitli, haftalık lig ödülü olarak kazanılır', { name });
     return tr('{name}: kilitli, {reason}', { name, reason: tr('Kilitli') });
   }
 
@@ -627,6 +665,70 @@ if (typeof EN === 'object') Object.assign(EN, {
       list.appendChild(row);
     });
     box.appendChild(list);
+    return box;
+  }
+
+  // ---------- Rekabet profili (PyQuestHub; katılmamış ya da çevrimdışıysa hiç çizilmez) ----------
+  let hubData = null; // son hub_state (yalnız bellekte)
+  const hubActive = () => { try { return Boolean(root.PyQuestHub && root.PyQuestHub.active()); } catch (_) { return false; } };
+  const hubView = () => (hubActive() ? hubProfile(hubData, root.PyQuestHub.LEAGUES) : null);
+
+  // Yalnız görünen veri değişince yeniden çizer (server_time her yanıtta farklıdır).
+  let hubShown = 'null';
+  function setHub(state) {
+    hubData = state;
+    if (JSON.stringify(hubView()) !== hubShown && profileVisible()) render();
+  }
+  function refreshHub() {
+    if (!hubActive()) return;
+    try { Promise.resolve(root.PyQuestHub.state()).then(setHub, () => setHub(null)); } catch (_) { setHub(null); }
+  }
+
+  function statList(rows) {
+    const list = el('dl', 'pqp-learn-grid');
+    rows.forEach(([term, value]) => {
+      const row = el('div', 'pqp-learn-item');
+      row.append(el('dt', '', term), el('dd', '', value));
+      list.appendChild(row);
+    });
+    return list;
+  }
+
+  function hubSection() {
+    const data = hubView();
+    hubShown = JSON.stringify(data);
+    if (!data) return null;
+    const num = (v) => (v === null ? '–' : fmtNum(v));
+    const place = (v) => (v === null ? '–' : `#${fmtNum(v)}`);
+    const box = el('section', 'pqp-section dash-card pqp-hub');
+    const head = el('div', 'pqp-section-head');
+    head.append(el('h3', '', tr('Rekabet profili')), el('span', 'pqp-hint', tr('Sunucunun doğruladığı değerler')));
+    box.appendChild(head);
+
+    const id = el('div', 'pqp-hub-id');
+    if (data.league) {
+      const chip = el('span', `pqp-league hl-tier-${data.tier}`);
+      const mark = el('span', 'pqp-league-mark');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.innerHTML = icon('shield', 18);
+      chip.append(mark, el('strong', '', tr('{name} Ligi', { name: lang() === 'en' ? data.league.en : data.league.tr })));
+      id.appendChild(chip);
+    }
+    if (data.friendCode) {
+      const code = el('span', 'pqp-friend-code');
+      code.append(el('span', '', tr('Arkadaş kodu')), el('code', '', data.friendCode));
+      id.appendChild(code);
+    }
+    box.appendChild(id);
+
+    const week = data.weekPlace === null || data.weekSize === null ? place(data.weekPlace) : `${place(data.weekPlace)} / ${fmtNum(data.weekSize)}`;
+    box.append(
+      statList([[tr('Sunucu seviyesi'), num(data.level)], [tr('Sunucu XP'), num(data.xp)], [tr('Genel sıra'), place(data.rank)], [tr('Haftalık lig sırası'), week]]),
+      el('h4', 'pqp-hub-sub', tr('Kişisel rekorlar')),
+      statList([[tr('En iyi genel sıra'), place(data.bestRank)], [tr('Bu haftanın XP’si'), num(data.weekXp)],
+        [tr('Sunucu serisi'), data.streak === null ? '–' : tr('{n} gün', { n: data.streak })],
+        [tr('Sunucudaki dersler'), num(data.lessons)], [tr('Yenilen patron'), num(data.bosses)]]),
+    );
     return box;
   }
 
@@ -988,6 +1090,8 @@ if (typeof EN === 'object') Object.assign(EN, {
     liveRegion.setAttribute('role', 'status');
     liveRegion.setAttribute('aria-live', 'polite');
     body.append(liveRegion, hero());
+    const hub = hubSection();
+    if (hub) body.appendChild(hub);
     if (!Cat()) body.appendChild(el('p', 'pqp-notice', tr('Kozmetik kataloğu yüklenemedi; yalnızca temel profil gösteriliyor.')));
     else {
       const overview = el('div', 'pqp-overview');
@@ -1029,6 +1133,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       bound = true;
       lastLevel = currentLevel();
       root.addEventListener('pyquest:xp', onXp);
+      root.addEventListener('pyquest:hub-state', (event) => setHub(event.detail || null));
       let lastInventory = Eco() ? Eco().inventory() : [];
       root.addEventListener('pyquest:economy', (event) => {
         const inv = Array.isArray(event.detail?.inventory) ? event.detail.inventory : lastInventory;
@@ -1041,5 +1146,8 @@ if (typeof EN === 'object') Object.assign(EN, {
     refreshSidebar();
   }
 
-  return { ...pure, init, render, refreshSidebar, recordRecent, readRecent, showReward, drawProfileCard, saveProfileCard };
+  // Sayfa açılışı (app.js): hemen çiz, sunucu verisini arkadan tazele. İç yeniden çizimler ağa gitmez.
+  const open = () => { render(); refreshHub(); };
+
+  return { ...pure, init, render: open, refreshSidebar, recordRecent, readRecent, showReward, drawProfileCard, saveProfileCard };
 });

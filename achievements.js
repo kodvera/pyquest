@@ -29,6 +29,12 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Kazanıldı: {date}': 'Unlocked: {date}', 'Henüz kazanılmadı': 'Not unlocked yet',
   'Koşul': 'Condition', 'İlerleme': 'Progress', 'Ödül': 'Reward', 'Nadirlik': 'Rarity', 'Durum': 'Status',
   'Rozet: {name}': 'Badge: {name}', 'Kapat': 'Close',
+  'İlk On': 'Top Ten', 'Genel sıralamada ilk 10’a gir': 'Reach the global top 10',
+  'İlk Yükseliş': 'First Promotion', 'İlk kez bir üst lige yüksel': 'Get promoted to a higher league for the first time',
+  'Altın Lig': 'Gold League', 'Altın Lig’e ulaş': 'Reach the Gold League',
+  'Elmas Lig': 'Diamond League', 'Elmas Lig’e ulaş': 'Reach the Diamond League',
+  'Haftanın Şampiyonu': 'Weekly Champion', 'En az 3 kişilik ligde haftayı birinci bitir': 'Finish a week first in a league of at least 3',
+  'Haftanın Yıldızı': 'Star of the Week', 'Bir haftada 1000 XP topla': 'Collect 1000 XP in a single week',
   'Bu filtrede başarım yok': 'No achievements in this filter',
   'Ders bitir, görev yap, kod çalıştır: başarımlar kendiliğinden açılır.': 'Finish lessons, do quests, run code: achievements unlock on their own.',
 });
@@ -69,6 +75,13 @@ if (typeof EN === 'object') Object.assign(EN, {
     { id: 'correct-100', icon: 'target', rarity: 'epic', metric: 'correct', target: 100, title: 'Keskin Nişancı', desc: '100 soruyu doğru cevapla' },
     { id: 'night-owl', icon: 'clock', rarity: 'rare', metric: 'night', target: 1, title: 'Gece Kuşu', desc: '22:00 ile 05:00 arasında kod çalıştır', badge: 'badge-night-shift' },
     { id: 'quest-streak-7', icon: 'award', rarity: 'epic', metric: 'questStreak', target: 7, title: 'Görev Serisi', desc: '7 gün üst üste tüm günlük görevleri bitir', badge: 'badge-streak-7' },
+    // Rekabet başarımları (hub_state). hub: yalnız yarışmaya katılınca ya da açıldıktan sonra görünür.
+    { id: 'hub-top-10', icon: 'trophy', rarity: 'epic', metric: 'topTen', target: 1, title: 'İlk On', desc: 'Genel sıralamada ilk 10’a gir', hub: true },
+    { id: 'league-promoted', icon: 'bolt', rarity: 'rare', metric: 'league', target: 1, title: 'İlk Yükseliş', desc: 'İlk kez bir üst lige yüksel', hub: true },
+    { id: 'league-gold', icon: 'shield', rarity: 'epic', metric: 'league', target: 2, title: 'Altın Lig', desc: 'Altın Lig’e ulaş', hub: true },
+    { id: 'league-diamond', icon: 'gem', rarity: 'legendary', metric: 'league', target: 4, title: 'Elmas Lig', desc: 'Elmas Lig’e ulaş', hub: true },
+    { id: 'week-champion', icon: 'award', rarity: 'legendary', metric: 'champion', target: 1, title: 'Haftanın Şampiyonu', desc: 'En az 3 kişilik ligde haftayı birinci bitir', hub: true },
+    { id: 'week-xp-1000', icon: 'star', rarity: 'epic', metric: 'weekXp', target: 1000, title: 'Haftanın Yıldızı', desc: 'Bir haftada 1000 XP topla', hub: true },
   ];
   const REWARD_BADGES = new Set(DEFS.map((d) => d.badge).filter(Boolean));
 
@@ -90,16 +103,33 @@ if (typeof EN === 'object') Object.assign(EN, {
     return {
       counters: { correct: count(c.correct), games: count(c.games), perfect: count(c.perfect), night: count(c.night) },
       bosses: Array.isArray(r.bosses) ? [...new Set(r.bosses.filter((id) => typeof id === 'string' && id))] : [],
-      best: { streak: count(b.streak) },
+      best: { streak: count(b.streak), topTen: count(b.topTen), league: count(b.league), champion: count(b.champion), weekXp: count(b.weekXp) },
       unlocked,
     };
   }
   const isNight = (hour) => hour >= 22 || hour < 5;
 
+  // hub_state -> en iyi rekabet değerleri (yalnız yükselir; sonradan düşme ya da çevrimdışılık silmez).
+  function recordHub(best, state) {
+    if (!isObj(state.me)) return false;
+    const me = state.me;
+    const weeks = [state.last_result, ...(Array.isArray(state.rewards) ? state.rewards : [])].filter(isObj);
+    const seen = {
+      topTen: [me.rank, me.best_rank].some((r) => count(r) && r <= 10) ? 1 : 0,
+      league: Math.max(count(me.league), ...weeks.map((w) => Math.max(count(w.league_before), count(w.league_after)))),
+      champion: weeks.some((w) => w.place === 1 && count(w.group_size) >= 3) ? 1 : 0,
+      weekXp: Math.max(count(me.week_xp), ...weeks.map((w) => count(w.xp))),
+    };
+    let changed = false;
+    Object.entries(seen).forEach(([key, value]) => { if (value > best[key]) { best[key] = value; changed = true; } });
+    return changed;
+  }
+
   // Olayı sayaçlara işler; değişiklik olduysa true.
   function recordEvent(data, type, detail, now = new Date()) {
     const d = isObj(detail) ? detail : {};
     const c = data.counters;
+    if (type === 'hub-state') return recordHub(data.best, d);
     if (type === 'exercise') {
       if (d.correct !== true || d.mode === 'review') return false; // tekrar cevabı 'review' olayıyla sayılır
       c.correct += 1;
@@ -120,7 +150,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     return true;
   }
 
-  // env: { lessons, xp, streak, owned, bought, chests, questStreak, bossTotal, has(moduleName), badges: [{id, unlocked, value?, target?}] }
+  // env: { hub (katılmış mı), lessons, xp, streak, owned, bought, chests, questStreak, bossTotal, has(moduleName), badges: [{id, unlocked, value?, target?}] }
   // Döner: [{ id, kind: 'lesson'|'custom', def, value, target }] — yalnız gösterilebilir başarımlar.
   function evaluate(data, env = {}) {
     const values = {
@@ -128,6 +158,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       owned: count(env.owned), bought: count(env.bought), chests: count(env.chests), questStreak: count(env.questStreak),
       bosses: data.bosses.length, games: data.counters.games, perfect: data.counters.perfect,
       correct: data.counters.correct, night: data.counters.night,
+      topTen: data.best.topTen, league: data.best.league, champion: data.best.champion, weekXp: data.best.weekXp,
     };
     const has = typeof env.has === 'function' ? env.has : () => false;
     const list = (Array.isArray(env.badges) ? env.badges : []).map((b) => ({
@@ -136,6 +167,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     }));
     DEFS.forEach((def) => {
       if (def.requires && !has(def.requires)) return;
+      if (def.hub && !env.hub && !data.unlocked[def.id]) return;
       const target = def.target === 'all' ? count(env.bossTotal) : def.target;
       if (!target) return; // ölçülemiyorsa (ör. patron listesi yok) gösterilmez
       list.push({ id: def.id, kind: 'custom', def, value: Math.min(values[def.metric], target), target });
@@ -224,6 +256,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       chests: count(quests.chestsOpened),
       questStreak: count(quests.bestStreak),
       bossTotal: bosses,
+      hub: !!(root.PyQuestHub && root.PyQuestHub.active()),
       has: (name) => !!root[name],
       badges: lessonBadges(),
     };
@@ -309,7 +342,8 @@ if (typeof EN === 'object') Object.assign(EN, {
     started = true;
     [['exercise', 'pyquest:exercise'], ['review', 'pyquest:review'], ['code-run', 'pyquest:code-run'],
       ['game-finished', 'pyquest:game-finished'], ['boss-defeated', 'pyquest:boss-defeated'],
-      ['xp', 'pyquest:xp'], ['lesson-complete', 'pyquest:lesson-complete'], ['economy', 'pyquest:economy']]
+      ['xp', 'pyquest:xp'], ['lesson-complete', 'pyquest:lesson-complete'], ['economy', 'pyquest:economy'],
+      ['hub-state', 'pyquest:hub-state']]
       .forEach(([type, name]) => root.addEventListener(name, onEvent(type)));
     try { check(); } catch (_) { /* yoksay */ }
   }

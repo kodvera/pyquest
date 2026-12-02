@@ -120,3 +120,64 @@ test('profil kartı: uzun metin "…" ile genişliğe sığar, emoji bölünmez'
   assert.equal(P.fitText('', 10, measure), '');
   assert.equal(P.fitText('abc', 0, measure), '…');
 });
+
+test('lig ödülü eşyaları kendi kilit türünü ve etiketini alır (görev/başarım değil)', () => {
+  for (const slot of ['badge', 'title']) {
+    const state = P.lockInfo({ id: `${slot}-league`, slot, source: 'league' }, { level: 99 });
+    assert.deepEqual(state, { unlocked: false, free: false, kind: 'league' });
+    assert.equal(P.lockLabel(state, fmt), 'Lig ödülü');
+  }
+  assert.equal(P.lockInfo({ id: 'badge-league', source: 'league' }, { owns: () => true }).unlocked, true);
+});
+
+test('rekabet profili: hub_state özeti, bilinmeyen alanlar null, bozuk veri gizlenir', () => {
+  const leagues = [{ id: 'bronze' }, { id: 'silver' }];
+  const data = P.hubProfile({
+    me: { league: 1, xp: 450, level: 3, rank: 2, best_rank: 1, week_xp: 0, streak: 4, lessons: 7, bosses: 0, friend_code: 'T8BE5N5V' },
+    league: { place: null, size: 6 },
+  }, leagues);
+  assert.equal(data.league.id, 'silver');
+  assert.equal(data.friendCode, 'T8BE-5N5V');
+  assert.deepEqual([data.level, data.rank, data.bestRank, data.weekPlace, data.weekXp, data.bosses], [3, 2, 1, null, 0, 0]);
+  const sparse = P.hubProfile({ me: { league: 0, xp: 0, friend_code: '<b>' } });
+  assert.deepEqual([sparse.level, sparse.rank, sparse.friendCode, sparse.league], [1, null, null, null]);
+  for (const bad of [null, {}, { me: null }, { me: { xp: 5 } }, { me: { league: 0, xp: '5' } }]) assert.equal(P.hubProfile(bad, leagues), null);
+});
+
+test('rekabet bölümü yalnız katılmış ve veri varken çizilir; çevrimdışı olunca gizlenir', async () => {
+  const node = () => ({
+    className: '', textContent: '', children: [], dataset: {}, style: { setProperty() {} },
+    classList: { add() {}, toggle() {} },
+    append(...kids) { this.children.push(...kids); }, appendChild(kid) { this.children.push(kid); }, prepend() {},
+    setAttribute() {}, addEventListener() {}, querySelector: () => node(), closest: () => ({}),
+  });
+  const host = node();
+  // render() host'u textContent='' ile temizler.
+  Object.defineProperty(host, 'textContent', { set() { this.children = []; } });
+  const listeners = {};
+  let joined = false;
+  let reply = { me: { league: 0, xp: 10, friend_code: 'T8BE5N5V' } };
+  let calls = 0;
+  const sandbox = {
+    localStorage: { getItem: () => null, setItem() {} },
+    document: { createElement: node, getElementById: (id) => (id === 'profile-root' ? host : null), querySelector: () => null },
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+    PyQuestHub: { active: () => joined, state: () => { calls += 1; return Promise.resolve(reply); }, LEAGUES: [{ id: 'bronze', tr: 'Bronz', en: 'Bronze' }] },
+  };
+  const source = require('node:fs').readFileSync(require.resolve('../profile'), 'utf8');
+  require('node:vm').runInNewContext(source, sandbox);
+  const api = sandbox.PyQuestProfile;
+  const shown = () => host.children[1].children.some((c) => c.className.includes('pqp-hub'));
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  api.init();
+  api.render(); await settle();
+  assert.deepEqual([shown(), calls], [false, 0], 'katılmadan ağ çağrısı yok');
+  joined = true;
+  api.render(); await settle();
+  assert.deepEqual([shown(), calls], [true, 1]);
+  listeners['pyquest:hub-state']({ detail: reply });
+  assert.equal(calls, 1, 'olay yeni istek doğurmaz');
+  reply = null; // çevrimdışı
+  api.render(); await settle();
+  assert.equal(shown(), false);
+});

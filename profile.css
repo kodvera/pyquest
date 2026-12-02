@@ -239,3 +239,22 @@
   .pqp-option:hover, .pqp-recent-card:hover { transform: none; }
 }
 :root.reduce-motion .pqp-step.is-fresh, :root.reduce-motion .pqp-reward-stage.is-earned { animation: none; }
+
+/* Rekabet profili (hub_state) */
+.pqp-hub { display: flex; flex-direction: column; gap: var(--space-3); }
+.pqp-hub .pqp-learn-grid { margin-top: 0; }
+.pqp-hub-id { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.pqp-hub-sub { font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+.pqp-league {
+  --pqp-league: var(--hl-tier, var(--accent-primary)); /* tier rengi hub-league.css .hl-tier-N */
+  display: inline-flex; align-items: center; gap: var(--space-2); padding: 6px 14px 6px 10px;
+  border-radius: var(--radius-full); color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--pqp-league) 55%, transparent);
+  background: color-mix(in srgb, var(--pqp-league) 14%, transparent);
+}
+.pqp-league-mark { display: inline-grid; color: var(--pqp-league); }
+.pqp-friend-code { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+.pqp-friend-code code {
+  font-size: var(--text-lg); font-weight: 700; letter-spacing: .08em; color: var(--text-primary); user-select: all;
+  padding: 3px 10px; border-radius: var(--radius-md); background: var(--bg-deep); border: 1px solid var(--border-default);
+}

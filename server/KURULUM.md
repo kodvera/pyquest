@@ -24,6 +24,16 @@ uygulama "Sunucu henüz yapılandırılmadı" der ve **hiçbir ağ isteği atmaz
 4. Kontrol: **Table Editor**'de `players` tablosu görünür; **Database → Functions**'da `submit_score`,
    `delete_player`, `top_players`, `my_rank` vardır.
 
+### 2b. Rekabet merkezi geçişi (002)
+
+1. Aynı **SQL Editor**'de yeni bir sorgu açın.
+2. `server/migrations/002_competitive_hub.sql` dosyasının tamamını yapıştırıp **Run** deyin (önce `supabase-schema.sql` çalışmış olmalı).
+3. Hata çıkmamalı; dosyayı tekrar çalıştırmak güvenlidir, mevcut veriler silinmez.
+4. Kontrol: **Database → Functions** listesinde adı `hub_` ile başlayan fonksiyonlar görünür.
+
+Bu geçişten sonra uygulama XP sayısı göndermez; XP sunucuda hesaplanır. Ayrıntı: `docs/hub-contract.md`.
+Yeni ders eklendiğinde `node server/gen-hub-catalog.js` ile XP kataloğunu yenileyip 002'yi yeniden çalıştırın.
+
 ## 3. Adres ve anon anahtarını alın
 
 1. **Project Settings → API** (yeni panelde **Project Settings → API Keys** ve **Data API**).

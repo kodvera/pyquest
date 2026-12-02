@@ -615,7 +615,7 @@ if (typeof EN === 'object') Object.assign(EN, {
 
   return {
     KEYS, MILESTONES, CHEST_COINS, FIXED, BONUS,
-    init, render, state, stats, dashboardCard,
+    init, render, state, stats, dashboardCard, questItems,
     dateKey, daysBetween, questsFor, bonusFor, bonusPool, streakStats, isLoopLesson, freshState, normalizeState, applyEvent, applyStudy,
     isDone, allDone, claim, claimChest, unclaimedCount, normalizeStreak, currentStreak, recordFullDay, nextMilestone,
     msToMidnight, formatCountdown,

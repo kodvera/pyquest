@@ -21,7 +21,7 @@ test('every item has a valid slot, rarity, source and both names', () => {
   Catalog.ITEMS.forEach((item) => {
     assert.ok(SLOTS.includes(item.slot), item.id);
     assert.ok(Catalog.RARITY[item.rarity], item.id);
-    assert.ok(['shop', 'level', 'quest', 'default'].includes(item.source), item.id);
+    assert.ok(['shop', 'level', 'quest', 'default', 'league'].includes(item.source), item.id);
     for (const key of ['name', 'en', 'desc', 'enDesc']) assert.ok(typeof item[key] === 'string' && item[key].trim(), `${item.id}.${key}`);
     if (item.slot === 'avatar' || item.slot === 'badge') assert.ok(item.glyph, item.id);
   });
@@ -87,4 +87,12 @@ test('get, bySlot and name helpers', () => {
   assert.equal(Catalog.nameOf(Catalog.get('title-rookie')), 'Çaylak Kodcu');
   assert.equal(Catalog.nameOf(null), '');
   assert.ok(Catalog.descOf(Catalog.get('frame-gold')).length > 0);
+});
+
+test('league rewards: exactly the ids the hub contract lists, all source league', () => {
+  const ids = Catalog.ITEMS.filter((item) => item.source === 'league').map((item) => item.id).sort();
+  assert.deepEqual(ids, [
+    ...['silver', 'gold', 'platinum', 'diamond', 'master', 'grandmaster'].map((tier) => `badge-league-${tier}`),
+    'title-weekly-champion',
+  ].sort());
 });

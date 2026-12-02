@@ -74,6 +74,8 @@ const appFiles = [
   'catalog.js',
   'leaderboard-config.js',
   'leaderboard.js',
+  'hub-league.js',
+  'hub-league.css',
   'quests.js',
   'shop.js',
   'profile.js',

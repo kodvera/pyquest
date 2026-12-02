@@ -220,3 +220,43 @@ test('countdown formats time until local midnight', () => {
   assert.equal(Q.formatCountdown(-5), '00:00:00');
   assert.equal(Q.msToMidnight(new Date(2026, 10, 30, 23, 59, 0)), 60000);
 });
+
+test('league items are never handed out as quest streak rewards', () => {
+  globalThis.PyQuestCatalog = { ITEMS: [
+    { id: 'title-league', slot: 'title', source: 'league', rarity: 'common' },
+    { id: 'badge-quest', slot: 'badge', source: 'quest', rarity: 'common' },
+    { id: 'avatar-quest', slot: 'avatar', source: 'quest', rarity: 'rare' },
+  ] };
+  try {
+    assert.deepEqual(Q.questItems().map((i) => i.id), ['avatar-quest']);
+  } finally { delete globalThis.PyQuestCatalog; }
+});
+
+test('a finished quest card gets the completion animation class exactly once', () => {
+  const node = () => ({
+    className: '', children: [], style: {}, dataset: {}, offsetParent: {},
+    append(...kids) { this.children.push(...kids); }, appendChild(kid) { this.children.push(kid); },
+    prepend(kid) { this.children.unshift(kid); }, setAttribute() {}, addEventListener() {},
+    set innerHTML(_) { this.children = []; },
+  });
+  const host = node();
+  const store = new Map();
+  const listeners = {};
+  const sandbox = {
+    localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
+    document: { createElement: node, getElementById: (id) => (id === 'quests-root' ? host : null), querySelectorAll: () => [] },
+    addEventListener: (name, fn) => { listeners[name] = fn; }, setInterval: () => 0,
+  };
+  vm.runInNewContext(read('quests.js'), sandbox);
+  const api = sandbox.PyQuestQuests;
+  api.init();
+  const finishReview = () => listeners['pyquest:review']({ detail: { lessonId: 1, correct: true } });
+  const cards = (cls) => host.children[1].children.filter((card) => card.className.includes(cls)).length;
+  host.offsetParent = null; // ekran kapalıyken biten görev, ilk açılışta bir kez oynar
+  finishReview();
+  api.render();
+  assert.deepEqual([cards('is-done'), cards('just-done')], [1, 1]);
+  api.render();
+  assert.deepEqual([cards('is-done'), cards('just-done')], [1, 0]);
+  assert.match(read('quests.css'), /\.quest-card\.just-done [^{]*\{ animation: quest-pop/);
+});

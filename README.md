@@ -29,7 +29,7 @@ Many beginners watch hours of video tutorials but get stuck the moment they writ
 
 ### Privacy and the World Leaderboard
 
-By default PyQuest sends no data anywhere. The World Leaderboard is opt-in and is **off in this repository**: `leaderboard-config.js` ships empty, and while it is empty the leaderboard makes no network requests. If a server is configured ([setup guide, Turkish](server/KURULUM.md)) and you choose **Join**, the app sends your nickname, a random player ID and secret (so only you can update or delete your entry), your XP totals (overall, daily, weekly, monthly), your completed lesson counts and the IDs of your equipped avatar, frame and title. No email, real name, code or device information is sent. You can leave at any time and delete your entry from the server.
+By default PyQuest sends no data anywhere. The World Leaderboard is opt-in: `leaderboard-config.js` points to the project's Supabase server (public key only), but nothing is sent until you choose **Join** ([server setup guide, Turkish](server/KURULUM.md)). When you join, the app sends your nickname, a random player ID and secret, the IDs of your equipped avatar, frame and title, and (once) the IDs of the lessons you finished, exams you passed and bosses you beat; afterwards each new lesson (with the hint-assist level), exam, first boss win and correct review answer, plus friend codes if you add friends. The app never sends XP numbers: the server calculates XP, leagues and rankings itself, although it cannot verify that code was really run on your device. Your nickname, cosmetics, level, XP and league are visible to other players. No email, real name, code or device information is sent; the server provider can see your IP address. You can leave at any time and delete your entry from the server.
 
 ### Download (Windows)
 
@@ -42,7 +42,7 @@ Requires Node.js 22.15 or newer.
 ```bash
 npm ci
 npm start   # launch the app
-npm test    # 169 tests: lesson solutions, sandbox, storage, build, gamification
+npm test    # 226 tests: lesson solutions, sandbox, storage, build, gamification
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
@@ -75,7 +75,7 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 - **Mini Oyunlar** (5 oyun): Çıktı Ustası, Hata Avcısı, Kod Yapbozu, Kod Labirenti, Python Hafıza Oyunu; üç zorluk ve günlük XP tavanı
 - **Patron Savaşları**: Döngü Zindanı, Fonksiyon Kalesi, Veri Yapıları Labirenti, OOP Krallığı, Hata Ejderi; ilgili bölüm bitince açılır, soru turlarının ardından son darbe kodla indirilir
 - **Öğrenme İstatistikleri**: konu bazında doğru/yanlış, son 7 günün çalışma süresi, zayıf konular için tekrar kısayolu
-- İsteğe bağlı çevrimiçi **Dünya Sıralaması** (varsayılan olarak kapalı, aşağıya bak)
+- İsteğe bağlı çevrimiçi **Dünya Sıralaması** (sen katılmadan hiçbir veri gönderilmez, aşağıya bak)
 - Ders yolu araması, Ctrl+K komut paleti ve kaldığın derse devam
 - Kod düzenleyici: satır numarası, Python renklendirmesi, otomatik girinti, Ctrl+Enter ile çalıştırma, Ctrl+S ile kaydetme
 - Playground: kod parçaları ve son 12 çalıştırma yerel geçmişte tutulur
@@ -94,9 +94,9 @@ Sıralama kimliği ve gizli anahtarı yalnızca bu cihazda kalır: dışa aktar�
 
 ### Gizlilik ve Dünya Sıralaması
 
-Uygulama varsayılan olarak hiçbir yere veri göndermez. Dünya Sıralaması isteğe bağlıdır ve **bu depoda kapalıdır**: `leaderboard-config.js` boş gelir; boşken sıralama hiçbir ağ isteği atmaz ve Sıralama ekranında "Sunucu henüz yapılandırılmadı" yazar.
+Uygulama varsayılan olarak hiçbir yere veri göndermez. Dünya Sıralaması isteğe bağlıdır: `leaderboard-config.js` projenin Supabase sunucusunu gösterir (yalnızca herkese açık anahtar), ama sen **Katıl** demedikçe hiçbir ağ isteği atılmaz.
 
-Bir sunucu kurulursa ([kurulum: server/KURULUM.md](server/KURULUM.md)) ve sen **Katıl** dersen şunlar gönderilir: takma ad, rastgele oyuncu kimliği ve gizli anahtar (kaydını yalnızca sen güncelleyip silebilesin diye), toplam/günlük/haftalık/aylık XP, tamamlanan ders ve Python dersi sayıları, kuşandığın avatar/çerçeve/unvan kimlikleri. E-posta, gerçek ad, kod veya cihaz bilgisi gönderilmez. İstediğin zaman sıralamadan ayrılıp sunucudaki kaydını silebilirsin. Uygulama yalnızca `https://<proje>.supabase.co` adreslerine bağlanabilir (İçerik Güvenlik Politikası) ve `service_role` anahtarını kabul etmez.
+**Katıl** dersen (sunucu kurulumu: [server/KURULUM.md](server/KURULUM.md)) şunlar gönderilir: takma ad, rastgele oyuncu kimliği ve gizli anahtar, kuşandığın avatar/çerçeve/unvan kimlikleri ve (bir kez) bitirdiğin derslerin, geçtiğin sınavların, yendiğin patronların kimlikleri; sonrasında her yeni ders (ipucu kullanım düzeyiyle), sınav, ilk patron zaferi ve doğru tekrar cevabı; arkadaş eklersen arkadaş kodu. Uygulama XP sayısı göndermez; XP, lig ve sıralamayı sunucu hesaplar (ancak kodun cihazında gerçekten çalıştığını doğrulayamaz). Takma adın, kozmetiklerin, seviyen, XP'n ve ligin diğer oyunculara görünür. E-posta, gerçek ad, yazdığın kod ve cihaz bilgisi gönderilmez; sunucu sağlayıcısı IP adresini görebilir. İstediğin zaman ayrılıp sunucudaki kaydını silebilirsin.
 
 ## Ekran görüntüleri
 
@@ -177,7 +177,7 @@ npm start     # uygulamayı başlatır
 npm test      # testleri çalıştırır (node --test)
 ```
 
-`npm test` (169 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
+`npm test` (226 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
 
 Sürüm notları [CHANGELOG.md](CHANGELOG.md), yayın öncesi kontrol listesi [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) dosyasındadır.
 
@@ -226,7 +226,7 @@ games.js, bosses.js, learnstats.js
                      Mini oyunlar, patron savaşları, öğrenme istatistikleri
 leaderboard.js       İsteğe bağlı Dünya Sıralaması
 leaderboard-config.js
-                     Sıralama sunucusu ayarı (varsayılan boş = kapalı)
+                     Sıralama sunucusu ayarı (adres ve herkese açık anahtar)
 server/              Supabase şeması ve kurulum rehberi (KURULUM.md)
 build-exe.js         Windows paketleme betiği (npm run pack)
 docs/                Yayın kontrol listesi ve ekran görüntüsü listesi

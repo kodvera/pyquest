@@ -238,7 +238,7 @@
   // ---------- 6. Yedek ----------
   const BACKUP_FORMAT = 'pyquest-backup-v1';
   // Sıralama kimliği/gizli anahtarı cihaza özeldir; yedeğe asla yazılmaz.
-  const DEVICE_ONLY = ['pyquest_lb_v1', 'pyquest_lb_cache_v1'];
+  const DEVICE_ONLY = ['pyquest_lb_v1', 'pyquest_lb_cache_v1', 'pyquest_hub_queue_v1', 'pyquest_hub_sync_v1', 'pyquest_hub_claims_v1', 'pyquest_hub_seen_result_v1'];
   function buildBackup(entries) {
     const data = Object.fromEntries(entries.filter(([key]) => key.startsWith('pyquest_') && !DEVICE_ONLY.includes(key)));
     return JSON.stringify({ format: BACKUP_FORMAT, createdAt: new Date().toISOString(), data }, null, 2);

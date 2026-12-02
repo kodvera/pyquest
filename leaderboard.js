@@ -1,6 +1,6 @@
-// Dünya sıralaması: isteğe bağlı (opt-in) çevrimiçi sıralama. Sunucu: Supabase (PostgREST RPC), düz fetch.
-// Katılmamış ya da sunucu yapılandırılmamışsa HİÇBİR ağ isteği atılmaz.
-// Gönderilenler: takma ad, seviye/XP/ders sayıları, kuşanılan avatar/çerçeve/unvan kimlikleri. Başka bir şey yok.
+// Rekabet Merkezi çekirdeği ve dünya sıralaması: isteğe bağlı (opt-in). Sunucu: Supabase (PostgREST RPC), düz fetch.
+// Sözleşme: docs/hub-contract.md. Katılmamış ya da sunucu yapılandırılmamışsa HİÇBİR ağ isteği atılmaz.
+// Gönderilenler: takma ad, kuşanılan avatar/çerçeve/unvan kimlikleri ve etkinlik kimlikleri. XP sayısı gönderilmez.
 // Saf mantık node'da require edilebilir (tests/leaderboard.test.js); DOM kodu yalnızca tarayıcıda çalışır.
 if (typeof EN === 'object') Object.assign(EN, {
   'Dünya sıralaması': 'World leaderboard',
@@ -9,8 +9,12 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Sıralama sunucusu ayarlanınca burada dünya sıralamasını göreceksin. Şu an hiçbir veri gönderilmiyor.':
     'Once the leaderboard server is set up you will see the world ranking here. No data is being sent right now.',
   'Sıralamaya katıl': 'Join the leaderboard',
-  'Sıralamaya katılırsan takma adın, seviye/XP sayıların ve seçtiğin avatar/çerçeve/unvan kimlikleri sunucuya gönderilir. E-posta, gerçek ad, kod veya cihaz bilgisi gönderilmez.':
-    'If you join, your nickname, level/XP numbers and the IDs of your chosen avatar/frame/title are sent to the server. No email, real name, code or device information is sent.',
+  'Katılırsan sunucuya şunlar gönderilir: takma adın; kuşandığın avatar/çerçeve/unvan kimlikleri; bir kez, bitirdiğin derslerin, geçtiğin sınavların ve yendiğin patronların kimlikleri; sonrasında her yeni ders (ipucu kullanım düzeyiyle), sınav, ilk patron zaferi ve doğru tekrar cevabı; arkadaş eklersen arkadaş kodu. Rastgele üretilen bir kimlik ve gizli anahtar da isteklerle gider.':
+    'If you join, this is sent to the server: your nickname; the IDs of your equipped avatar/frame/title; once, the IDs of the lessons you finished, exams you passed and bosses you beat; after that, each new lesson (with how much hint help you used), exam, first boss win and correct review answer; and friend codes if you add friends. A randomly generated ID and secret key are also sent with requests.',
+  'Takma adın, avatar/çerçeve/unvanın, seviyen, XP puanın ve ligin diğer oyunculara görünür. E-posta, gerçek ad, yazdığın kod veya cihaz bilgisi gönderilmez; sunucu sağlayıcısı her internet isteğinde olduğu gibi IP adresini görebilir.':
+    'Your nickname, avatar/frame/title, level, XP and league are visible to other players. No email, real name, code you write or device information is sent; as with any internet request, the server provider can see your IP address.',
+  'XP sunucuda hesaplanır, ama dersler bu cihazda çalıştığı için sunucu onları gerçekten yaptığını doğrulayamaz.':
+    'XP is calculated on the server, but lessons run on this device, so the server cannot verify that you really completed them.',
   'Katılmak isteğe bağlıdır; istediğin zaman ayrılıp sunucudaki verini silebilirsin.':
     'Joining is optional; you can leave and delete your data on the server at any time.',
   'Takma ad': 'Nickname',
@@ -22,12 +26,19 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Bu takma ad kullanılamaz, başka bir ad seç.': 'This nickname is not allowed, pick another one.',
   'Bu takma ad alınmış, başka bir ad seç.': 'This nickname is taken, pick another one.',
   'Sıralamaya katıldın!': 'You joined the leaderboard!',
-  'Günlük': 'Daily',
+  'Geçmiş ilerlemen aktarıldı: {n} XP': 'Your past progress was imported: {n} XP',
+  'Sunucuda kaydın bulunamadı. Yeniden katılabilirsin.': 'Your record was not found on the server. You can join again.',
+  'Rekabet merkezi bölümleri': 'Competition hub sections',
+  'Sıralama': 'Ranking',
+  'Ligim': 'My league',
+  'Arkadaşlar': 'Friends',
+  'Bu bölüm henüz hazır değil.': 'This section is not available yet.',
   'Haftalık': 'Weekly',
-  'Aylık': 'Monthly',
   'Tüm Zamanlar': 'All time',
-  'En başarılı Python öğrencileri': 'Top Python learners',
   'Sıralama dönemi': 'Leaderboard period',
+  'Sezon {n}': 'Season {n}',
+  'Haftanın bitmesine: {time}': 'Week ends in: {time}',
+  '{d}g {time}': '{d}d {time}',
   'Yenile': 'Refresh',
   'Yükleniyor…': 'Loading…',
   'Bu dönemde henüz kimse puan almadı. İlk sen ol!': 'Nobody has scored in this period yet. Be the first!',
@@ -36,15 +47,27 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Sunucu yanıt vermedi. Biraz sonra yenile.': 'The server did not respond. Refresh in a moment.',
   'Sunucu hatası. Biraz sonra tekrar dene.': 'Server error. Try again in a moment.',
   'Sunucu bu isteği reddetti.': 'The server rejected this request.',
-  'Skor gönderilemedi: {msg}': 'Score could not be sent: {msg}',
+  'Kimlik bilgin bozulmuş. Yeniden katılman gerekiyor.': 'Your identity data is corrupt. You need to join again.',
+  'Çok sık istek gönderildi. Biraz sonra tekrar dene.': 'Too many requests. Try again in a moment.',
+  'Geçersiz arkadaş kodu.': 'Invalid friend code.',
+  'Bu hafta için alınacak ödül yok.': 'There is no reward to claim for this week.',
+  'Sunucu şu an meşgul. Biraz sonra tekrar dene.': 'The server is busy. Try again in a moment.',
+  'İlerlemen gönderilemedi: {msg}': 'Your progress could not be sent: {msg}',
   'Son güncelleme: {time}': 'Last updated: {time}',
   'Sen': 'You',
-  'Sıran: {rank}': 'Your rank: {rank}',
+  'İlk üç': 'Top three',
   'Bu dönemde henüz puanın yok.': 'You have no points in this period yet.',
+  'Geçen haftanın şampiyonları': 'Last week’s champions',
+  'Henüz tamamlanan bir hafta yok.': 'No week has been completed yet.',
+  '{league} Ligi': '{league} League',
   '{n} XP': '{n} XP',
-  '{n} ders': '{n} lessons',
   'Seviye {n}': 'Level {n}',
   '{rank}. sıra': 'Rank {rank}',
+  'yeni': 'new',
+  '{n} sıra yükseldi': 'Up {n} places',
+  '{n} sıra düştü': 'Down {n} places',
+  'Sıra değişmedi': 'No rank change',
+  'Bugün listeye yeni girdi': 'New on the list today',
   '{name} adıyla katıldın.': 'You joined as {name}.',
   'Sıralamadan ayrıl ve verilerimi sil': 'Leave the leaderboard and delete my data',
   'Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?': 'Leave the leaderboard and delete all your data on the server?',
@@ -62,55 +85,48 @@ if (typeof EN === 'object') Object.assign(EN, {
 })(globalThis, (root) => {
   const STORE_KEY = 'pyquest_lb_v1';
   const CACHE_KEY = 'pyquest_lb_cache_v1';
-  const PERIODS = ['day', 'week', 'month', 'all', 'lessons'];
-  // Sunucudaki sınırlarla aynı (server/supabase-schema.sql).
-  const LIMITS = { xp_day: 3000, xp_week: 15000, xp_month: 50000, xp_total: 100000, lessons: 200 };
-  const XP_PER_LEVEL = 200;
-  const SUBMIT_DEBOUNCE_MS = 30000;
+  const QUEUE_KEY = 'pyquest_hub_queue_v1';
+  // { playerId, profile, lost }: sunucuya en son gönderilen profil ve "sunucuda kaydım yok" işareti. Gizli veri içermez.
+  const SYNC_KEY = 'pyquest_hub_sync_v1';
+  const SCOPES = ['all', 'week'];
+  const SECTIONS = ['board', 'league', 'friends'];
+  const LEAGUES = Object.freeze([
+    ['bronze', 'Bronz', 'Bronze'], ['silver', 'Gümüş', 'Silver'], ['gold', 'Altın', 'Gold'], ['platinum', 'Platin', 'Platinum'],
+    ['diamond', 'Elmas', 'Diamond'], ['master', 'Usta', 'Master'], ['grandmaster', 'Büyük Usta', 'Grandmaster'],
+  ].map(([id, trName, en]) => Object.freeze({ id, tr: trName, en })));
+  const KINDS = ['lesson', 'exam', 'boss', 'review'];
+  const QUEUE_MAX = 200;
+  const BATCH_SIZE = 20;
+  const DAY_MS = 86400000;
+  const LOCKED_TTL_MS = 7 * DAY_MS;
+  const LOCKED_RETRY_MS = 600000;
+  const WRITE_GAP_MS = 3500;
+  const ENQUEUE_DEBOUNCE_MS = 5000;
+  const BACKOFF_MS = [30000, 120000, 600000];
+  const STATE_TTL_MS = 30000;
+  const MAX_XP = 10_000_000;
   const FETCH_TIMEOUT_MS = 8000;
   const ID_RE = /^[a-z0-9-]{1,40}$/;
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   const SECRET_RE = /^[0-9a-f]{64}$/;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const FRIEND_CODE_RE = /^[0-9A-HJKMNP-TV-Z]{8}$/;
   const NICK_CHARS_RE = /^[A-Za-z0-9_çğıöşüÇĞİÖŞÜ-]+$/;
   // Küçük kara liste; sunucudaki pq_nickname_ok ile aynı tutulmalı.
   const BAD_PARTS = ['orospu', 'yarrak', 'siktir', 'sikerim', 'sikik', 'amcık', 'amcik', 'pezevenk', 'kahpe', 'fuck', 'shit', 'bitch', 'admin', 'moderator'];
   const BAD_WORDS = ['amk', 'aq', 'sik', 'göt', 'got', 'piç', 'pic', 'mal', 'gerizekalı'];
-  const SERVER_CODES = ['bad_identity', 'bad_nickname', 'bad_cosmetic', 'bad_values', 'bad_period', 'forbidden', 'rate_limited', 'nickname_taken'];
+  const IDENTITY_CODES = ['bad_identity', 'not_joined', 'forbidden'];
+  const SERVER_CODES = [...IDENTITY_CODES, 'bad_nickname', 'nickname_taken', 'bad_cosmetic', 'bad_values', 'bad_scope', 'bad_code', 'rate_limited', 'no_reward', 'server_busy'];
+  const READ_ONLY = ['hub_state', 'hub_leaderboard', 'hub_friends'];
 
   const tr = (text, vars) => (typeof root.t === 'function' ? root.t(text, vars)
     : String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)));
   const toInt = (value, max) => Math.min(max, Math.max(0, Math.floor(Number(value)) || 0));
+  const intOrNull = (value, min = 1, max = MAX_XP) => (Number.isInteger(value) && value >= min && value <= max ? value : null);
+  const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  const idOrNull = (value) => (typeof value === 'string' && ID_RE.test(value) ? value : null);
 
   // ---------- Saf mantık ----------
-  const pad = (n) => String(n).padStart(2, '0');
-  const dateKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-  // Yerel saate göre dönem anahtarları; hafta Pazartesi başlar.
-  function periodKeys(now = new Date()) {
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-    return { day: dateKey(now), week: dateKey(monday), month: dateKey(new Date(now.getFullYear(), now.getMonth(), 1)) };
-  }
-
-  // history: pyquest_activity_v1 = { 'YYYY-MM-DD': xp }. Sunucu sınırlarına kırpılır (meşru ağır kullanıcı reddedilmesin).
-  function periodTotals(history, now = new Date()) {
-    const keys = periodKeys(now);
-    const sums = { xp_day: 0, xp_week: 0, xp_month: 0 };
-    if (history && typeof history === 'object') {
-      Object.keys(history).forEach((key) => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key > keys.day) return;
-        const xp = Math.max(0, Math.floor(Number(history[key])) || 0);
-        if (key === keys.day) sums.xp_day += xp;
-        if (key >= keys.week) sums.xp_week += xp;
-        if (key >= keys.month) sums.xp_month += xp;
-      });
-    }
-    return {
-      xp_day: Math.min(sums.xp_day, LIMITS.xp_day),
-      xp_week: Math.min(sums.xp_week, LIMITS.xp_week),
-      xp_month: Math.min(sums.xp_month, LIMITS.xp_month),
-    };
-  }
-
   // Boş dize = geçerli; aksi halde Türkçe hata metni (gösterirken tr() ile çevrilir).
   function validateNickname(name) {
     const nick = String(name ?? '').trim();
@@ -135,35 +151,66 @@ if (typeof EN === 'object') Object.assign(EN, {
       && typeof value.nickname === 'string' && !validateNickname(value.nickname));
   }
 
-  // RPC submit_score gövdesi. Seviye sunucuda xp_total'dan hesaplanır, gönderilmez.
-  function buildPayload({ identity, xpTotal, doneIds, lessons, equipped, history, now = new Date() }) {
-    const done = new Set(Array.isArray(doneIds) || doneIds instanceof Set ? doneIds : []);
-    const list = Array.isArray(lessons) ? lessons : [];
-    const lessonsDone = Math.min(done.size, LIMITS.lessons);
-    const pyDone = Math.min(list.filter((l) => l && done.has(l.id) && (l.track || 'python') === 'python').length, lessonsDone);
-    const cosmetic = (slot) => {
-      const id = equipped && typeof equipped === 'object' ? equipped[slot] : null;
-      return typeof id === 'string' && ID_RE.test(id) ? id : null;
-    };
-    const keys = periodKeys(now);
-    const totals = periodTotals(history, now);
+  // Kuşanılan kozmetik kimlikleri; geçersiz değer null gider.
+  function cosmeticIds(equipped) {
+    const get = (slot) => idOrNull(isObject(equipped) ? equipped[slot] : null);
+    return { avatar: get('avatar'), frame: get('frame'), title: get('title') };
+  }
+
+  // İlk katılımdaki geçmiş aktarımı: yalnız etkinlik kimlikleri.
+  function buildProgress({ doneIds, exams, bosses } = {}) {
+    const refs = (list, max) => [...new Set(list.map(String).filter((ref) => ID_RE.test(ref)))].slice(0, max);
+    const keysWhere = (map, ok) => (isObject(map) ? Object.keys(map).filter((key) => ok(map[key])) : []);
     return {
-      p_id: identity.playerId,
-      p_secret: identity.secret,
-      p_nickname: String(identity.nickname).trim(),
-      p_avatar: cosmetic('avatar'),
-      p_frame: cosmetic('frame'),
-      p_title: cosmetic('title'),
-      p_xp_total: toInt(xpTotal, LIMITS.xp_total),
-      p_lessons_done: lessonsDone,
-      p_py_lessons_done: pyDone,
-      p_day_key: keys.day,
-      p_xp_day: totals.xp_day,
-      p_week_key: keys.week,
-      p_xp_week: totals.xp_week,
-      p_month_key: keys.month,
-      p_xp_month: totals.xp_month,
+      lessons: refs(Array.isArray(doneIds) || doneIds instanceof Set ? [...doneIds] : [], 300),
+      exams: refs(keysWhere(exams, (e) => e?.passed), 100),
+      bosses: refs(keysWhere(bosses, (b) => b?.wins > 0), 100),
     };
+  }
+
+  function joinPayload(identity, { equipped, ...progress } = {}) {
+    const own = cosmeticIds(equipped);
+    return {
+      p_id: identity.playerId, p_secret: identity.secret, p_nickname: String(identity.nickname).trim(),
+      p_avatar: own.avatar, p_frame: own.frame, p_title: own.title, p_progress: buildProgress(progress),
+    };
+  }
+
+  // ---------- Etkinlik kuyruğu ----------
+  const cleanQueue = (queue) => (Array.isArray(queue) ? queue.filter((e) => isObject(e) && KINDS.includes(e.kind)
+    && typeof e.ref === 'string' && ID_RE.test(e.ref) && Number.isFinite(e.at)) : []);
+  const utcDay = (ms) => Math.floor(ms / DAY_MS);
+  const entryKey = (e) => `${e.kind}|${e.ref}|${e.at}`;
+  const without = (queue, entries) => { const gone = new Set(entries.map(entryKey)); return queue.filter((e) => !gone.has(entryKey(e))); };
+
+  // Aynı etkinlik iki kez eklenmez (tekrar cevabı: günde bir). Taşarsa önce en eski tekrar atılır.
+  function addToQueue(queue, { kind, ref, assist } = {}, now = Date.now()) {
+    const list = cleanQueue(queue);
+    const id = typeof ref === 'number' || typeof ref === 'string' ? String(ref) : '';
+    if (!KINDS.includes(kind) || !ID_RE.test(id)) return list;
+    if (list.some((e) => e.kind === kind && e.ref === id && (kind !== 'review' || utcDay(e.at) === utcDay(now)))) return list;
+    list.push({ kind, ref: id, ...(kind === 'lesson' ? { assist: toInt(assist, 3) } : {}), at: now });
+    while (list.length > QUEUE_MAX) list.splice(Math.max(0, list.findIndex((e) => e.kind === 'review')), 1);
+    return list;
+  }
+
+  const nextBatch = (queue, now = Date.now()) => cleanQueue(queue).filter((e) => !(e.after > now)).slice(0, BATCH_SIZE);
+
+  // Sunucuya giden etkinlikler: XP sayısı asla yoktur.
+  const reportEvents = (batch) => batch.map(({ kind, ref, assist }) => (kind === 'lesson' ? { kind, ref, assist: toInt(assist, 3) } : { kind, ref }));
+
+  // hub_report sonuçlarını kuyruğa uygular (sözleşme §3).
+  function applyResults(queue, batch, results, now = Date.now()) {
+    const status = new Map((Array.isArray(results) ? results : []).filter(isObject).map((r) => [r.i, r.status]));
+    const outcome = new Map(batch.map((e, i) => [entryKey(e), status.get(i)]));
+    return cleanQueue(queue).map((e) => {
+      const key = entryKey(e);
+      if (!outcome.has(key)) return e;
+      const result = outcome.get(key);
+      if (['awarded', 'duplicate', 'unknown', 'invalid'].includes(result)) return null;
+      if (result === 'locked' && now - e.at > LOCKED_TTL_MS) return null;
+      return { ...e, after: result === 'capped' ? (utcDay(now) + 1) * DAY_MS : now + LOCKED_RETRY_MS };
+    }).filter(Boolean);
   }
 
   function decodeJwtRole(key) {
@@ -182,36 +229,90 @@ if (typeof EN === 'object') Object.assign(EN, {
     return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url.trim());
   }
 
-  // Sunucudan gelen listeyi güvenilmez veri olarak temizler.
+  // ---------- Sunucu verisi (güvenilmez) temizliği ----------
+  function sanitizeCard(row) {
+    if (!isObject(row) || typeof row.nickname !== 'string' || !NICK_CHARS_RE.test(row.nickname)
+      || [...row.nickname].length < 3 || [...row.nickname].length > 16) return null;
+    return {
+      nickname: row.nickname, ...cosmeticIds(row),
+      level: Math.max(1, toInt(row.level, MAX_XP)), xp: toInt(row.xp, MAX_XP), league: toInt(row.league, LEAGUES.length - 1),
+    };
+  }
+
   function sanitizeRows(data) {
     if (!Array.isArray(data)) return [];
     return data.slice(0, 100).map((row) => {
-      if (!row || typeof row !== 'object' || typeof row.nickname !== 'string' || !NICK_CHARS_RE.test(row.nickname)
-        || [...row.nickname].length < 3 || [...row.nickname].length > 16) return null;
-      const rank = Math.floor(Number(row.rank));
-      if (!Number.isFinite(rank) || rank < 1) return null;
-      const id = (v) => (typeof v === 'string' && ID_RE.test(v) ? v : null);
-      return {
-        rank,
-        nickname: row.nickname,
-        avatar: id(row.avatar),
-        frame: id(row.frame),
-        title: id(row.title),
-        level: Math.max(1, toInt(row.level, 1000)),
-        score: toInt(row.score, LIMITS.xp_total),
-        xp_total: toInt(row.xp_total, LIMITS.xp_total),
-        py_lessons_done: toInt(row.py_lessons_done, LIMITS.lessons),
-      };
+      const card = sanitizeCard(row);
+      const place = card && intOrNull(row.place);
+      if (!place) return null;
+      return { ...card, place, change: intOrNull(row.change, -MAX_XP), week_xp: intOrNull(row.week_xp, 0), me: row.me === true };
     }).filter(Boolean);
   }
 
-  function sanitizeRank(data) {
-    const row = Array.isArray(data) ? data[0] : data;
-    if (!row || typeof row !== 'object') return null;
-    const rank = Math.floor(Number(row.rank));
-    if (!Number.isFinite(rank) || rank < 1) return null;
-    return { rank, score: toInt(row.score, LIMITS.xp_total), total: toInt(row.total, 10_000_000) };
+  const dateOrNull = (value) => (typeof value === 'string' && DATE_RE.test(value) ? value : null);
+  const clockFields = (data) => ({
+    server_time: toInt(data?.server_time, Number.MAX_SAFE_INTEGER), week_start: dateOrNull(data?.week_start),
+    week_end: toInt(data?.week_end, Number.MAX_SAFE_INTEGER), season: toInt(data?.season, 100000),
+  });
+
+  function sanitizeBoard(data) {
+    const champs = isObject(data?.champions) ? data.champions : {};
+    return {
+      rows: sanitizeRows(data?.rows),
+      champions: {
+        week_start: dateOrNull(champs.week_start),
+        rows: (Array.isArray(champs.rows) ? champs.rows.slice(0, LEAGUES.length) : []).map((row) => {
+          const card = sanitizeCard(row);
+          return card && { ...card, week_xp: toInt(row.week_xp, MAX_XP) };
+        }).filter(Boolean),
+      },
+    };
   }
+
+  function sanitizeResult(row) {
+    const week = isObject(row) ? dateOrNull(row.week_start) : null;
+    if (!week) return null;
+    return {
+      week_start: week, league_before: toInt(row.league_before, 6), league_after: toInt(row.league_after, 6),
+      outcome: idOrNull(row.outcome), place: intOrNull(row.place), group_size: toInt(row.group_size, MAX_XP), xp: toInt(row.xp, MAX_XP),
+    };
+  }
+
+  function sanitizeState(data) {
+    const card = sanitizeCard(data?.me);
+    if (!card) return null;
+    const me = data.me;
+    const league = isObject(data.league) ? data.league : {};
+    const last = sanitizeResult(data.last_result);
+    return {
+      me: {
+        ...card, rank: intOrNull(me.rank), change: intOrNull(me.change, -MAX_XP), best_rank: intOrNull(me.best_rank),
+        lessons: toInt(me.lessons, MAX_XP), py_lessons: toInt(me.py_lessons, MAX_XP), bosses: toInt(me.bosses, MAX_XP),
+        streak: toInt(me.streak, MAX_XP), week_xp: toInt(me.week_xp, MAX_XP),
+        friend_code: typeof me.friend_code === 'string' && FRIEND_CODE_RE.test(me.friend_code) ? me.friend_code : null,
+      },
+      league: {
+        tier: toInt(league.tier, 6), size: toInt(league.size, MAX_XP), place: intOrNull(league.place),
+        promote: toInt(league.promote, MAX_XP), demote: toInt(league.demote, MAX_XP),
+        promote_min_xp: toInt(league.promote_min_xp, MAX_XP), rows: sanitizeRows(league.rows),
+      },
+      rewards: (Array.isArray(data.rewards) ? data.rewards.slice(0, 10) : []).map((row) => {
+        const base = sanitizeResult(row);
+        return base && { ...base, coins: toInt(row.coins, 100000), items: (Array.isArray(row.items) ? row.items : []).filter(idOrNull) };
+      }).filter(Boolean),
+      last_result: last && { ...last, claimed: data.last_result.claimed === true },
+      ...clockFields(data),
+    };
+  }
+
+  // Haftanın UTC Pazartesi tarihi (sunucudaki week_start ile aynı biçim).
+  function weekKey(ms) {
+    const day = utcDay(ms);
+    return new Date((day - ((day + 3) % 7)) * DAY_MS).toISOString().slice(0, 10);
+  }
+
+  // Sunucu saatine göre hafta sonuna kalan süre (ms).
+  const timeLeft = ({ serverOffsetMs, weekEnd }, now = Date.now()) => Math.max(0, weekEnd - (now + serverOffsetMs));
 
   function rpcError(code) {
     const error = new Error(code);
@@ -250,17 +351,28 @@ if (typeof EN === 'object') Object.assign(EN, {
   }
 
   function errorText(code) {
-    if (code === 'offline') return 'İnternet yok. Bağlanınca yenile.';
-    if (code === 'timeout') return 'Sunucu yanıt vermedi. Biraz sonra yenile.';
-    if (code === 'nickname_taken') return 'Bu takma ad alınmış, başka bir ad seç.';
-    if (code === 'bad_nickname') return 'Bu takma ad kullanılamaz, başka bir ad seç.';
+    const texts = {
+      offline: 'İnternet yok. Bağlanınca yenile.',
+      timeout: 'Sunucu yanıt vermedi. Biraz sonra yenile.',
+      nickname_taken: 'Bu takma ad alınmış, başka bir ad seç.',
+      bad_nickname: 'Bu takma ad kullanılamaz, başka bir ad seç.',
+      bad_identity: 'Kimlik bilgin bozulmuş. Yeniden katılman gerekiyor.',
+      not_joined: 'Sunucuda kaydın bulunamadı. Yeniden katılabilirsin.',
+      forbidden: 'Sunucuda kaydın bulunamadı. Yeniden katılabilirsin.',
+      rate_limited: 'Çok sık istek gönderildi. Biraz sonra tekrar dene.',
+      bad_code: 'Geçersiz arkadaş kodu.',
+      no_reward: 'Bu hafta için alınacak ödül yok.',
+      server_busy: 'Sunucu şu an meşgul. Biraz sonra tekrar dene.',
+    };
+    if (Object.hasOwn(texts, code)) return texts[code];
     if (SERVER_CODES.includes(code)) return 'Sunucu bu isteği reddetti.';
     return 'Sunucu hatası. Biraz sonra tekrar dene.';
   }
 
   const pure = {
-    PERIODS, LIMITS, STORE_KEY, CACHE_KEY, dateKey, periodKeys, periodTotals, validateNickname, newIdentity, validIdentity,
-    buildPayload, isConfigured, sanitizeRows, sanitizeRank, rpc, errorText,
+    SCOPES, STORE_KEY, CACHE_KEY, QUEUE_KEY, SYNC_KEY, LEAGUES, validateNickname, newIdentity, validIdentity,
+    cosmeticIds, buildProgress, joinPayload, addToQueue, nextBatch, reportEvents, applyResults,
+    isConfigured, sanitizeCard, sanitizeRows, sanitizeBoard, sanitizeState, weekKey, timeLeft, rpc, errorText,
   };
 
   // ---------- Durum ve ağ ----------
@@ -269,146 +381,292 @@ if (typeof EN === 'object') Object.assign(EN, {
   function readJSON(key) {
     try { return JSON.parse(store().getItem(key)); } catch (_) { return null; }
   }
+  function writeJSON(key, value) {
+    try { store().setItem(key, JSON.stringify(value)); } catch (_) { /* depo yazılamazsa uygulama çalışmaya devam eder */ }
+  }
   function readIdentity() {
     const value = readJSON(STORE_KEY);
     return validIdentity(value) ? value : null;
   }
-  const active = () => isConfigured(config()) && Boolean(readIdentity());
+  function syncInfo(identity) {
+    const info = readJSON(SYNC_KEY);
+    return identity && info?.playerId === identity.playerId ? info : {};
+  }
+  function active() {
+    const identity = isConfigured(config()) ? readIdentity() : null;
+    return Boolean(identity) && !syncInfo(identity).lost;
+  }
+  const sameIdentity = (identity) => readIdentity()?.playerId === identity.playerId;
+  const readQueue = () => cleanQueue(readJSON(QUEUE_KEY));
 
-  const state = { period: 'day', loading: false, error: '', offline: false, rows: null, mine: null, at: 0, period_loaded: null, syncError: '', joining: false, joinError: '', joinDraft: '' };
-  let submitTimer = null;
+  const ui = { section: 'board', scope: 'all', loading: false, error: '', offline: false, board: null, boardScope: '', at: 0, syncError: '', joining: false, joinError: '', joinDraft: '', animated: '', rolledWeek: 0 };
+  const hubClock = { serverOffsetMs: 0, weekEnd: 0, season: 0 };
+  const hub = { state: null, at: 0, gen: 0, pending: null, pendingGen: -1 };
+  let timer = null;
+  let ticker = null;
   let inflight = null;
+  let failures = 0;
+  let loadSeq = 0;
+  let pendingIdentity = null; // yanıtı kaybolan katılım aynı kimlikle yinelenir (sunucuda yetim kayıt kalmasın)
   let bound = false;
 
-  function readCache(period) {
-    const cache = readJSON(CACHE_KEY);
-    const entry = cache && typeof cache === 'object' ? cache[period] : null;
-    if (!entry || typeof entry !== 'object') return null;
-    const keys = periodKeys();
-    if (keys[period] && entry.key !== keys[period]) return null; // dünkü günlük liste bugüne gösterilmez
-    return { rows: sanitizeRows(entry.rows), mine: sanitizeRank(entry.mine), at: Math.max(0, Number(entry.at) || 0) };
+  const clock = () => ({ ...hubClock });
+  function noteClock(data) {
+    const c = clockFields(data);
+    if (c.server_time && c.week_end) Object.assign(hubClock, { serverOffsetMs: c.server_time - Date.now(), weekEnd: c.week_end, season: c.season });
   }
-  function writeCache(period, rows, mine) {
-    const cache = readJSON(CACHE_KEY);
-    const next = cache && typeof cache === 'object' && !Array.isArray(cache) ? cache : {};
-    next[period] = { key: periodKeys()[period] || null, at: Date.now(), rows, mine };
-    try { store().setItem(CACHE_KEY, JSON.stringify(next)); } catch (_) { /* önbellek yazılamazsa liste yine gösterilir */ }
+  const dropState = () => { hub.at = 0; hub.gen += 1; };
+
+  function announce(detail) {
+    if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+      root.dispatchEvent(new root.CustomEvent('pyquest:hub-state', { detail }));
+    }
   }
 
-  function localStats() {
-    const lessons = typeof LESSONS !== 'undefined' && Array.isArray(LESSONS) ? LESSONS : [];
-    let doneIds = typeof completedIds !== 'undefined' && completedIds instanceof Set ? completedIds : readJSON('pyquest_done');
-    if (!(doneIds instanceof Set) && !Array.isArray(doneIds)) doneIds = [];
-    const xpTotal = root.PyQuestApp && typeof root.PyQuestApp.xp === 'function'
-      ? root.PyQuestApp.xp() : Number(store().getItem('pyquest_xp')) || 0;
+  function forgetSession() {
+    clearTimeout(timer);
+    failures = 0;
+    dropState();
+    hub.state = null;
+    loadSeq += 1;
+    Object.assign(ui, { section: 'board', loading: false, error: '', offline: false, board: null, boardScope: '', at: 0, syncError: '' });
+  }
+
+  // Sunucu bu kimliği tanımıyor: istekler durur, katılım ekranı yeniden gösterilir. Kimlik, yeni katılıma kadar silinmez.
+  function markLost(identity, code) {
+    writeJSON(SYNC_KEY, { playerId: identity.playerId, lost: true });
+    forgetSession();
+    ui.joinError = tr(errorText(code));
+    announce(null);
+    paint(true);
+  }
+
+  // Katılmamış ya da yapılandırılmamışsa istek atılmaz. Hata: error.code (sözleşme §2).
+  async function call(name, params = {}) {
+    if (!active()) throw rpcError('not_joined');
+    const identity = readIdentity();
+    const body = name === 'hub_leaderboard' ? { ...params } : { ...params, p_id: identity.playerId, p_secret: identity.secret };
+    if (!READ_ONLY.includes(name)) dropState();
+    try {
+      const data = await rpc(config(), name, body);
+      noteClock(data);
+      if (!READ_ONLY.includes(name)) dropState();
+      return data;
+    } catch (error) {
+      if (IDENTITY_CODES.includes(error.code) && sameIdentity(identity) && active()) markLost(identity, error.code);
+      throw error;
+    }
+  }
+
+  // En çok 30 sn önbellek; yeni yanıt pyquest:hub-state olayıyla duyurulur. Hata ya da katılmamışsa null.
+  function hubState() {
+    if (!active()) return Promise.resolve(null);
+    if (hub.state && Date.now() - hub.at < STATE_TTL_MS) return Promise.resolve(hub.state);
+    if (hub.pending && hub.pendingGen === hub.gen) return hub.pending;
+    const identity = readIdentity();
+    const gen = hub.gen;
+    const request = call('hub_state').then((data) => {
+      const next = sameIdentity(identity) ? sanitizeState(data) : null;
+      if (!next) return null;
+      hub.state = next;
+      hub.at = gen === hub.gen ? Date.now() : 0;
+      announce(next);
+      return next;
+    }).catch(() => null).finally(() => { if (hub.pending === request) hub.pending = null; });
+    Object.assign(hub, { pending: request, pendingGen: gen });
+    return request;
+  }
+
+  function localProfile() {
+    const doneIds = typeof completedIds !== 'undefined' && completedIds instanceof Set ? completedIds : readJSON('pyquest_done');
     const eco = root.PyQuestEconomy;
     const equipped = {};
     if (eco && typeof eco.equipped === 'function') ['avatar', 'frame', 'title'].forEach((slot) => { equipped[slot] = eco.equipped(slot); });
-    return { xpTotal, doneIds, lessons, equipped, history: readJSON('pyquest_activity_v1') || {} };
+    return { equipped, doneIds, exams: readJSON('pyquest_exams_v1'), bosses: readJSON('pyquest_bosses_v1') };
+  }
+  const profileSignature = (identity, profile) => {
+    const own = cosmeticIds(profile.equipped);
+    return [identity.nickname, own.avatar, own.frame, own.title].join('|');
+  };
+
+  // hub_join: katılım, takma ad/kozmetik güncelleme ve kimlik başına bir kez geçmiş aktarımı.
+  async function sendJoin(identity) {
+    const queued = readQueue();
+    const profile = localProfile();
+    const payload = joinPayload(identity, profile);
+    // Biten ders listesi yalnız ilk aktarımda gider; profil güncellemesinde boş gönderilir.
+    if (syncInfo(identity).profile) payload.p_progress = { lessons: [], exams: [], bosses: [] };
+    const data = await rpc(config(), 'hub_join', payload);
+    noteClock(data);
+    dropState();
+    writeJSON(SYNC_KEY, { playerId: identity.playerId, profile: profileSignature(identity, profile) });
+    return { data, queued };
   }
 
-  function retryLater(ms) {
-    clearTimeout(submitTimer);
-    submitTimer = setTimeout(() => { submitNow(); }, ms);
+  function schedule(ms) {
+    clearTimeout(timer);
+    if (active()) timer = setTimeout(() => { flush(); }, ms);
+  }
+  // Kuyrukta bekleyen varsa: hazır olan 3,5 sn sonra, ertelenen zamanı gelince.
+  function scheduleDue() {
+    const queue = readQueue();
+    if (!queue.length) return;
+    const now = Date.now();
+    schedule(Math.max(WRITE_GAP_MS, Math.min(...queue.map((e) => (e.after > now ? e.after - now : 0)))));
   }
 
-  // Katılmamış ya da yapılandırılmamışsa hiçbir şey yapmaz (ağ isteği yok). Sonuç: true/false.
-  function submitNow() {
+  async function runFlush() {
+    const identity = readIdentity();
+    let batch = [];
+    try {
+      if (syncInfo(identity).profile !== profileSignature(identity, localProfile())) {
+        const { data, queued } = await sendJoin(identity);
+        if (!sameIdentity(identity)) return false;
+        // Aktarım şimdi yapıldıysa önceden kuyruktakileri zaten kapsar.
+        if (data?.backfill) writeJSON(QUEUE_KEY, without(readQueue(), queued));
+      } else {
+        batch = nextBatch(readQueue());
+        if (batch.length) {
+          const data = await call('hub_report', { p_events: reportEvents(batch) });
+          if (!sameIdentity(identity)) return false;
+          writeJSON(QUEUE_KEY, applyResults(readQueue(), batch, data?.results));
+          if (Array.isArray(data?.results) && data.results.some((r) => r?.status === 'awarded')) {
+            ui.at = 0;
+            hubState().then(() => { if (isVisible()) paint(); });
+          }
+        }
+      }
+      failures = 0;
+      ui.syncError = '';
+      scheduleDue();
+      return true;
+    } catch (error) {
+      if (!sameIdentity(identity)) return false;
+      if (IDENTITY_CODES.includes(error.code)) {
+        if (active()) markLost(identity, error.code);
+        return false;
+      }
+      if (error.code === 'rate_limited') {
+        schedule(WRITE_GAP_MS);
+      } else if (error.code === 'bad_values' && batch.length) {
+        writeJSON(QUEUE_KEY, without(readQueue(), batch)); // istemci hatası: bu istek atılır
+        scheduleDue();
+      } else {
+        ui.syncError = tr('İlerlemen gönderilemedi: {msg}', { msg: tr(errorText(error.code)) });
+        schedule(BACKOFF_MS[Math.min(failures, BACKOFF_MS.length - 1)]);
+        failures += 1;
+      }
+      if (isVisible()) paint();
+      return false;
+    }
+  }
+
+  // Aynı anda tek gönderim. Katılmamışsa hiçbir şey yapmaz.
+  function flush() {
     if (!active()) return Promise.resolve(false);
     if (inflight) return inflight;
-    clearTimeout(submitTimer);
-    const identity = readIdentity();
-    inflight = rpc(config(), 'submit_score', buildPayload({ identity, ...localStats() }))
-      .then(() => { state.syncError = ''; return true; })
-      .catch((error) => {
-        if (error.code === 'rate_limited') { retryLater(21000); return false; }
-        state.syncError = tr('Skor gönderilemedi: {msg}', { msg: tr(errorText(error.code)) });
-        return false;
-      })
-      .finally(() => { inflight = null; if (isVisible()) paint(); });
+    clearTimeout(timer);
+    inflight = runFlush().finally(() => { inflight = null; });
     return inflight;
   }
 
-  function scheduleSubmit() {
-    if (!active()) return;
-    clearTimeout(submitTimer);
-    submitTimer = setTimeout(() => { submitNow(); }, SUBMIT_DEBOUNCE_MS);
+  // Katılmamışken de kuyruğa yazılır; gönderim katıldıktan sonra.
+  function enqueue(event) {
+    writeJSON(QUEUE_KEY, addToQueue(readQueue(), event));
+    schedule(ENQUEUE_DEBOUNCE_MS);
   }
 
-  async function load(period = state.period) {
+  const currentWeek = () => weekKey(Date.now() + hubClock.serverOffsetMs);
+  function readCache(scope) {
+    const entry = readJSON(CACHE_KEY)?.[scope];
+    if (!isObject(entry) || entry.week !== currentWeek()) return null; // geçen haftanın listesi gösterilmez
+    return { board: sanitizeBoard(entry.board), at: Math.max(0, Number(entry.at) || 0) };
+  }
+  function writeCache(scope, board) {
+    const cache = readJSON(CACHE_KEY);
+    const next = isObject(cache) ? cache : {};
+    next[scope] = { week: currentWeek(), at: Date.now(), board };
+    writeJSON(CACHE_KEY, next);
+  }
+
+  async function load(scope = ui.scope) {
     if (!active()) return;
-    state.loading = true;
-    state.error = '';
+    loadSeq += 1;
+    const seq = loadSeq;
+    Object.assign(ui, { loading: true, error: '' });
     paint();
-    const cfg = config();
-    const identity = readIdentity();
-    const key = periodKeys()[period] || null;
     try {
-      const [rows, mine] = await Promise.all([
-        rpc(cfg, 'top_players', { period, lim: 50, p_key: key }),
-        rpc(cfg, 'my_rank', { p_id: identity.playerId, period, p_key: key }),
-      ]);
-      if (state.period !== period) return;
-      Object.assign(state, { rows: sanitizeRows(rows), mine: sanitizeRank(mine), at: Date.now(), offline: false, period_loaded: period });
-      writeCache(period, state.rows, state.mine);
+      const [data] = await Promise.all([call('hub_leaderboard', { p_scope: scope, p_limit: 50 }), hubState()]);
+      if (seq !== loadSeq) return;
+      const board = sanitizeBoard(data);
+      Object.assign(ui, { board, boardScope: scope, at: Date.now(), offline: false });
+      writeCache(scope, board);
     } catch (error) {
-      if (state.period !== period) return;
-      const cached = readCache(period);
-      const noNet = error.code === 'offline' || error.code === 'timeout';
-      if (cached && noNet) Object.assign(state, { ...cached, offline: true, period_loaded: period });
-      else Object.assign(state, { rows: null, mine: null, offline: false, period_loaded: period, error: tr(errorText(error.code)) });
+      if (seq !== loadSeq) return;
+      const cached = readCache(scope);
+      if (cached && (error.code === 'offline' || error.code === 'timeout')) Object.assign(ui, { ...cached, boardScope: scope, offline: true });
+      else Object.assign(ui, { board: null, boardScope: scope, offline: false, error: tr(errorText(error.code)) });
     } finally {
-      if (state.period === period) { state.loading = false; paint(); }
+      if (seq === loadSeq) { ui.loading = false; paint(); }
     }
   }
+
+  const toast = (text, icon) => (typeof Animator !== 'undefined' ? Animator : null)?.showToast(escapeHtml(text), 'success', icon);
 
   async function join(nickname, input) {
     const nick = String(nickname || '').trim();
     const problem = validateNickname(nick);
-    if (problem) { state.joinError = tr(problem); paint(); input?.focus(); return; }
-    if (!isConfigured(config())) return;
-    state.joining = true;
-    state.joinError = '';
+    if (problem) { ui.joinError = tr(problem); paint(); input?.focus(); return false; }
+    if (!isConfigured(config()) || ui.joining) return false;
+    Object.assign(ui, { joining: true, joinError: '' });
     paint();
-    const identity = { ...newIdentity(), nickname: nick };
+    pendingIdentity = { ...(pendingIdentity || newIdentity()), nickname: nick };
+    const identity = pendingIdentity;
     try {
-      await rpc(config(), 'submit_score', buildPayload({ identity, ...localStats() }));
+      const { data, queued } = await sendJoin(identity);
+      // Kayıt sunucuda oluşmadan yerel kimlik saklanmaz.
       store().setItem(STORE_KEY, JSON.stringify(identity));
-      (typeof Animator !== 'undefined' ? Animator : null)?.showToast(escapeHtml(tr('Sıralamaya katıldın!')), 'success', 'trophy');
-      state.joining = false;
-      state.rows = null;
+      pendingIdentity = null;
+      forgetSession();
+      writeJSON(QUEUE_KEY, without(readQueue(), queued)); // geçmiş aktarımı kapsıyor
+      ui.joining = false;
+      toast(tr('Sıralamaya katıldın!'), 'trophy');
+      const imported = toInt(data?.backfill?.xp, MAX_XP);
+      if (imported) toast(tr('Geçmiş ilerlemen aktarıldı: {n} XP', { n: imported }), 'check');
+      scheduleDue();
       load();
+      return true;
     } catch (error) {
-      // Kayıt sunucuda oluşmadıysa yerel kimlik saklanmaz; kullanıcı yeniden deneyebilir.
-      state.joining = false;
-      state.joinError = tr(errorText(error.code));
+      if (IDENTITY_CODES.includes(error.code)) pendingIdentity = null;
+      Object.assign(ui, { joining: false, joinError: tr(errorText(error.code)) });
       paint();
+      return false;
     }
   }
 
   async function leave() {
     const identity = readIdentity();
     if (!identity) return;
+    const message = tr('Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?');
     const ask = root.PyQuestUI?.confirm
-      ? root.PyQuestUI.confirm({ title: tr('Sıralamadan ayrıl'), message: tr('Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?'), confirmLabel: tr('Ayrıl ve sil'), danger: true })
-      : Promise.resolve(typeof root.confirm !== 'function' || root.confirm(tr('Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?')));
+      ? root.PyQuestUI.confirm({ title: tr('Sıralamadan ayrıl'), message, confirmLabel: tr('Ayrıl ve sil'), danger: true })
+      : Promise.resolve(typeof root.confirm !== 'function' || root.confirm(message));
     if (!(await ask)) return;
     try {
       await rpc(config(), 'delete_player', { p_id: identity.playerId, p_secret: identity.secret });
     } catch (error) {
-      if (!SERVER_CODES.includes(error.code)) {
-        state.syncError = tr('Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.');
-        paint();
+      if (!IDENTITY_CODES.includes(error.code)) {
+        ui.syncError = tr('Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.');
+        paint(true);
         return;
       }
-      // Sunucu reddettiyse (ör. kayıt zaten yok) yerel veri yine temizlenir.
+      // Sunucu kimliği tanımıyorsa yerel veri yine temizlenir.
     }
-    clearTimeout(submitTimer);
-    store().removeItem(STORE_KEY);
-    store().removeItem(CACHE_KEY);
-    Object.assign(state, { rows: null, mine: null, at: 0, period_loaded: null, syncError: '', error: '', offline: false });
-    (typeof Animator !== 'undefined' ? Animator : null)?.showToast(escapeHtml(tr('Sıralamadan ayrıldın, verilerin silindi.')), 'success', 'check');
-    paint();
+    forgetSession();
+    [STORE_KEY, CACHE_KEY, QUEUE_KEY, SYNC_KEY].forEach((key) => store().removeItem(key));
+    toast(tr('Sıralamadan ayrıldın, verilerin silindi.'), 'check');
+    announce(null);
+    paint(true);
   }
 
   // ---------- Arayüz (yalnız textContent; sunucu verisi asla innerHTML'e girmez) ----------
@@ -418,12 +676,22 @@ if (typeof EN === 'object') Object.assign(EN, {
   const isVisible = () => Boolean(host()?.closest('.view.active'));
   const locale = () => (typeof LOCALE === 'string' ? LOCALE : 'tr-TR');
   const fmt = (n) => Number(n).toLocaleString(locale());
-  const TAB_LABELS = { day: 'Günlük', week: 'Haftalık', month: 'Aylık', all: 'Tüm Zamanlar', lessons: 'En başarılı Python öğrencileri' };
+  const leagueName = (tier) => LEAGUES[tier][typeof LANG === 'string' && LANG === 'en' ? 'en' : 'tr'];
+  const SECTION_LABELS = { board: 'Sıralama', league: 'Ligim', friends: 'Arkadaşlar' };
+  const SCOPE_LABELS = { all: 'Tüm Zamanlar', week: 'Haftalık' };
 
   function el(tag, cls, text) {
     const node = doc.createElement(tag);
     if (cls) node.className = cls;
     if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function button(cls, text, onClick, id) {
+    const node = el('button', cls, text);
+    node.type = 'button';
+    if (id) node.id = id;
+    node.addEventListener('click', onClick);
     return node;
   }
 
@@ -449,59 +717,194 @@ if (typeof EN === 'object') Object.assign(EN, {
     try { return root.PyQuestCosmetics.titleBadge(row.title); } catch (_) { return null; }
   }
 
-  const scoreText = (score) => (state.period === 'lessons' ? tr('{n} ders', { n: fmt(score) }) : tr('{n} XP', { n: fmt(score) }));
-
-  function rowNode(row, isMe) {
-    const li = el('li', `lb-row${row.rank <= 3 ? ` lb-top lb-top-${row.rank}` : ''}${isMe ? ' lb-me' : ''}`);
-    const rank = el('span', 'lb-rank', String(row.rank));
-    rank.setAttribute('aria-label', tr('{rank}. sıra', { rank: row.rank }));
+  function whoNode(row, isMe) {
     const who = el('span', 'lb-who');
-    const name = el('span', 'lb-name', row.nickname);
-    if (isMe) name.appendChild(el('span', 'lb-you', tr('Sen')));
-    who.appendChild(name);
+    who.appendChild(el('span', 'lb-name', row.nickname));
+    if (isMe) who.appendChild(el('span', 'lb-you', tr('Sen')));
     const title = titleFor(row);
     if (title) who.appendChild(title);
-    li.append(rank, avatarFor(row, 34), who, el('span', 'lb-level', tr('Seviye {n}', { n: row.level })), el('span', 'lb-score', scoreText(row.score)));
+    return who;
+  }
+
+  // ▲n yükseldi, ▼n düştü, "yeni" bugün listeye girdi (sunucu 00:00 UTC sırasıyla karşılaştırır).
+  function changeNode(change) {
+    const kind = change === null ? 'new' : change > 0 ? 'up' : change < 0 ? 'down' : 'same';
+    const text = { new: tr('yeni'), up: `▲${change}`, down: `▼${-change}`, same: '–' }[kind];
+    const label = {
+      new: tr('Bugün listeye yeni girdi'), up: tr('{n} sıra yükseldi', { n: change }),
+      down: tr('{n} sıra düştü', { n: -change }), same: tr('Sıra değişmedi'),
+    }[kind];
+    const node = el('span', `lb-change is-${kind}`, text);
+    node.setAttribute('role', 'img');
+    node.setAttribute('aria-label', label);
+    node.title = label;
+    return node;
+  }
+
+  const scoreOf = (row) => tr('{n} XP', { n: fmt(ui.scope === 'week' ? row.week_xp || 0 : row.xp) });
+  const metaOf = (row) => `${tr('Seviye {n}', { n: row.level })} · ${leagueName(row.league)}`;
+
+  function rowNode(row, isMe) {
+    const li = el('li', `lb-row${isMe ? ' lb-me' : ''}`);
+    const rank = el('span', 'lb-rank', row.place ? String(row.place) : '–');
+    if (row.place) rank.setAttribute('aria-label', tr('{rank}. sıra', { rank: row.place }));
+    li.append(rank, ui.scope === 'all' ? changeNode(row.change) : el('span', 'lb-change'),
+      avatarFor(row, 34), whoNode(row, isMe), el('span', 'lb-level', metaOf(row)), el('span', 'lb-score', scoreOf(row)));
     return li;
   }
 
-  function tabs() {
+  // Okuma sırası 1-2-3; görsel dizilim (2-1-3) CSS ile.
+  function podium(rows, isMe, animate) {
+    const list = el('ol', `lb-podium${animate ? ' lb-enter' : ''}`);
+    list.setAttribute('aria-label', tr('İlk üç'));
+    rows.forEach((row) => {
+      const li = el('li', `lb-champ lb-place-${row.place}${isMe(row) ? ' lb-me' : ''}`);
+      const medal = el('span', 'lb-medal', String(row.place));
+      medal.setAttribute('aria-label', tr('{rank}. sıra', { rank: row.place }));
+      li.append(avatarFor(row, 56), medal, whoNode(row, isMe(row)), el('span', 'lb-level', metaOf(row)), el('strong', 'lb-score', scoreOf(row)));
+      if (ui.scope === 'all') li.appendChild(changeNode(row.change));
+      list.appendChild(li);
+    });
+    return list;
+  }
+
+  function tabList({ ids, labels, selected, prefix, label, panel, onSelect }) {
     const list = el('div', 'lb-tabs');
     list.setAttribute('role', 'tablist');
-    list.setAttribute('aria-label', tr('Sıralama dönemi'));
-    PERIODS.forEach((period) => {
-      const selected = period === state.period;
-      const btn = el('button', `lb-tab${selected ? ' is-active' : ''}`, tr(TAB_LABELS[period]));
-      btn.type = 'button';
-      btn.id = `lb-tab-${period}`;
-      btn.dataset.period = period;
+    list.setAttribute('aria-label', tr(label));
+    ids.forEach((id, i) => {
+      const isOn = id === selected;
+      const btn = button(`lb-tab${isOn ? ' is-active' : ''}`, tr(labels[id]), () => onSelect(id), `${prefix}-${id}`);
       btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', String(selected));
-      btn.setAttribute('aria-controls', 'lb-panel');
-      btn.tabIndex = selected ? 0 : -1;
-      btn.addEventListener('click', () => selectPeriod(period));
+      btn.setAttribute('aria-selected', String(isOn));
+      btn.setAttribute('aria-controls', panel);
+      btn.tabIndex = isOn ? 0 : -1;
       btn.addEventListener('keydown', (event) => {
-        const i = PERIODS.indexOf(period);
-        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: PERIODS.length - 1 }[event.key];
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[event.key];
         if (to === undefined) return;
         event.preventDefault();
-        selectPeriod(PERIODS[(to + PERIODS.length) % PERIODS.length], true);
+        const next = ids[(to + ids.length) % ids.length];
+        onSelect(next);
+        host()?.querySelector(`#${prefix}-${next}`)?.focus();
       });
       list.appendChild(btn);
     });
     return list;
   }
 
-  function selectPeriod(period, focus) {
-    if (!PERIODS.includes(period)) return;
-    if (period !== state.period) {
-      state.period = period;
-      const cached = readCache(period);
-      Object.assign(state, cached ? { ...cached, period_loaded: period } : { rows: null, mine: null, period_loaded: null });
-      load(period);
+  function selectSection(section) {
+    if (section === ui.section) return;
+    ui.section = section;
+    paint(true);
+    if (section === 'board' && (ui.boardScope !== ui.scope || Date.now() - ui.at > 60000)) load();
+  }
+
+  function selectScope(scope) {
+    if (scope === ui.scope) return;
+    ui.scope = scope;
+    const cached = readCache(scope);
+    Object.assign(ui, cached ? { ...cached, boardScope: scope } : { board: null, boardScope: '', at: 0 }, { error: '', offline: false });
+    load(scope);
+  }
+
+  function countdownText() {
+    const total = Math.floor(timeLeft(hubClock) / 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const time = `${pad(Math.floor(total / 3600) % 24)}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
+    return tr('Haftanın bitmesine: {time}', { time: tr('{d}g {time}', { d: Math.floor(total / 86400), time }) });
+  }
+
+  function countdown() {
+    const box = el('div', 'lb-season');
+    const left = el('span', 'lb-countdown', countdownText());
+    box.append(el('strong', '', tr('Sezon {n}', { n: hubClock.season })), left);
+    ticker = setInterval(() => {
+      if (!left.isConnected) { clearInterval(ticker); return; }
+      if (!isVisible()) return;
+      left.textContent = countdownText();
+      // Hafta bitti: yeni listeyi bir kez iste.
+      if (!timeLeft(hubClock) && ui.rolledWeek !== hubClock.weekEnd) { ui.rolledWeek = hubClock.weekEnd; dropState(); load(); }
+    }, 1000);
+    return box;
+  }
+
+  function championsBlock(champions) {
+    const box = el('section', 'lb-card lb-champions');
+    box.appendChild(el('h3', '', tr('Geçen haftanın şampiyonları')));
+    if (!champions.rows.length) { box.appendChild(el('p', 'lb-hint', tr('Henüz tamamlanan bir hafta yok.'))); return box; }
+    const list = el('ul', 'lb-champion-list');
+    champions.rows.forEach((row) => {
+      const li = el('li', 'lb-champion');
+      const text = el('span', 'lb-champion-text');
+      text.append(el('span', 'lb-level', tr('{league} Ligi', { league: leagueName(row.league) })), whoNode(row, false));
+      li.append(avatarFor(row, 34), text, el('span', 'lb-score', tr('{n} XP', { n: fmt(row.week_xp) })));
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+    return box;
+  }
+
+  function boardPanel(identity) {
+    const panel = el('div', 'lb-panel');
+    panel.id = 'lb-board';
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', `lb-scope-${ui.scope}`);
+    const showing = ui.boardScope === ui.scope ? ui.board : null;
+    const status = el('p', 'lb-status');
+    status.setAttribute('role', 'status');
+    if (ui.loading && !showing) status.textContent = tr('Yükleniyor…');
+    else if (ui.error) { status.textContent = ui.error; status.classList.add('is-error'); }
+    else if (ui.offline) { status.textContent = tr('İnternet yok — son yüklenen liste gösteriliyor'); status.classList.add('is-warn'); }
+    else if (ui.at && showing) status.textContent = tr('Son güncelleme: {time}', { time: new Date(ui.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) });
+    if (hubClock.weekEnd) panel.appendChild(countdown());
+    panel.appendChild(status);
+    if (!showing) {
+      if (ui.loading && root.PyQuestUI?.skeleton) panel.appendChild(root.PyQuestUI.skeleton(5));
+      return panel;
     }
-    paint();
-    if (focus) host()?.querySelector(`#lb-tab-${period}`)?.focus();
+    const nick = identity.nickname.toLowerCase();
+    const isMe = (row) => row.nickname.toLowerCase() === nick;
+    if (!showing.rows.length) panel.appendChild(el('p', 'lb-empty', tr('Bu dönemde henüz kimse puan almadı. İlk sen ol!')));
+    else {
+      // Kürsü yalnız ilk üç değişince yeniden canlanır.
+      const key = `${ui.scope}|${showing.rows.slice(0, 3).map((r) => r.nickname).join()}`;
+      panel.appendChild(podium(showing.rows.slice(0, 3), isMe, key !== ui.animated));
+      ui.animated = key;
+      const list = el('ol', 'lb-list');
+      list.setAttribute('aria-label', tr(SCOPE_LABELS[ui.scope]));
+      showing.rows.slice(3).forEach((row) => list.appendChild(rowNode(row, isMe(row))));
+      panel.appendChild(list);
+    }
+    const me = hub.state?.me;
+    if (me && !showing.rows.some(isMe)) {
+      const mine = el('div', 'lb-mine');
+      // shortcut: sözleşmede haftalık genel sıra yok; haftalık listede kendi sıran "–" görünür.
+      if (ui.scope === 'week' ? me.week_xp > 0 : me.rank) {
+        mine.appendChild(el('ol', 'lb-list')).appendChild(rowNode({ ...me, place: ui.scope === 'all' ? me.rank : null }, true));
+      } else mine.appendChild(el('p', 'lb-empty', tr('Bu dönemde henüz puanın yok.')));
+      panel.appendChild(mine);
+    }
+    panel.appendChild(championsBlock(showing.champions));
+    return panel;
+  }
+
+  // Lig ve arkadaş bölümlerini hub-league.js çizer.
+  function foreignPanel(section) {
+    const panel = el('div', 'lb-panel');
+    const empty = () => {
+      panel.textContent = '';
+      const text = tr('Bu bölüm henüz hazır değil.');
+      panel.appendChild(root.PyQuestUI?.emptyState ? root.PyQuestUI.emptyState({ title: tr(SECTION_LABELS[section]), text }) : el('p', 'lb-empty', text));
+    };
+    const method = section === 'league' ? 'renderLeague' : 'renderFriends';
+    // fill, kap belgeye eklendikten sonra çağrılır.
+    const fill = () => {
+      const league = root.PyQuestHubLeague;
+      if (typeof league?.[method] !== 'function') { empty(); return; }
+      const fail = (error) => { console.error(error); empty(); };
+      try { Promise.resolve(league[method](panel)).catch(fail); } catch (error) { fail(error); }
+    };
+    return { panel, fill };
   }
 
   function setupCard() {
@@ -524,131 +927,108 @@ if (typeof EN === 'object') Object.assign(EN, {
     Object.assign(input, { id: 'lb-nickname', type: 'text', maxLength: 16, autocomplete: 'off', spellcheck: false });
     input.setAttribute('aria-describedby', 'lb-nick-hint lb-join-error');
     // Profil adı (gerçek ad olabilir) bilerek önerilmez.
-    input.value = state.joinDraft;
-    input.addEventListener('input', () => { state.joinDraft = input.value; });
+    input.value = ui.joinDraft;
+    input.addEventListener('input', () => { ui.joinDraft = input.value; });
     const hint = el('p', 'lb-hint', tr('3–16 karakter: harf, rakam, _ veya -'));
     hint.id = 'lb-nick-hint';
-    const error = el('p', 'lb-error', state.joinError);
+    const error = el('p', 'lb-error', ui.joinError);
     error.id = 'lb-join-error';
     error.setAttribute('role', 'alert');
-    if (state.joinError) input.setAttribute('aria-invalid', 'true');
-    const btn = el('button', 'duo-btn duo-cyan', tr(state.joining ? 'Katılınıyor…' : 'Katıl'));
+    if (ui.joinError) input.setAttribute('aria-invalid', 'true');
+    const btn = el('button', 'duo-btn duo-cyan', tr(ui.joining ? 'Katılınıyor…' : 'Katıl'));
     btn.type = 'submit';
-    btn.disabled = state.joining;
-    form.addEventListener('submit', (event) => { event.preventDefault(); if (!state.joining) join(input.value, input); });
+    btn.disabled = ui.joining;
+    form.addEventListener('submit', (event) => { event.preventDefault(); join(input.value, input); });
     const row = el('div', 'lb-join-row');
     row.append(input, btn);
     form.append(label, row, hint, error);
     card.append(heading,
-      el('p', 'lb-privacy', tr('Sıralamaya katılırsan takma adın, seviye/XP sayıların ve seçtiğin avatar/çerçeve/unvan kimlikleri sunucuya gönderilir. E-posta, gerçek ad, kod veya cihaz bilgisi gönderilmez.')),
+      el('p', 'lb-privacy', tr('Katılırsan sunucuya şunlar gönderilir: takma adın; kuşandığın avatar/çerçeve/unvan kimlikleri; bir kez, bitirdiğin derslerin, geçtiğin sınavların ve yendiğin patronların kimlikleri; sonrasında her yeni ders (ipucu kullanım düzeyiyle), sınav, ilk patron zaferi ve doğru tekrar cevabı; arkadaş eklersen arkadaş kodu. Rastgele üretilen bir kimlik ve gizli anahtar da isteklerle gider.')),
+      el('p', '', tr('Takma adın, avatar/çerçeve/unvanın, seviyen, XP puanın ve ligin diğer oyunculara görünür. E-posta, gerçek ad, yazdığın kod veya cihaz bilgisi gönderilmez; sunucu sağlayıcısı her internet isteğinde olduğu gibi IP adresini görebilir.')),
+      el('p', 'lb-hint', tr('XP sunucuda hesaplanır, ama dersler bu cihazda çalıştığı için sunucu onları gerçekten yaptığını doğrulayamaz.')),
       el('p', 'lb-hint', tr('Katılmak isteğe bağlıdır; istediğin zaman ayrılıp sunucudaki verini silebilirsin.')),
       form);
     return card;
   }
 
-  function boardPanel(identity) {
-    const panel = el('section', 'lb-panel');
-    panel.id = 'lb-panel';
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-labelledby', `lb-tab-${state.period}`);
-    const status = el('p', 'lb-status');
-    status.setAttribute('role', 'status');
-    status.setAttribute('aria-live', 'polite');
-    const showing = state.period_loaded === state.period && state.rows;
-    if (state.loading && !showing) status.textContent = tr('Yükleniyor…');
-    else if (state.error) { status.textContent = state.error; status.classList.add('is-error'); }
-    else if (state.offline) { status.textContent = tr('İnternet yok — son yüklenen liste gösteriliyor'); status.classList.add('is-warn'); }
-    else if (state.at && showing) status.textContent = tr('Son güncelleme: {time}', { time: new Date(state.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) });
-    panel.appendChild(status);
-    if (state.syncError) { const sync = el('p', 'lb-status is-error', state.syncError); sync.setAttribute('role', 'alert'); panel.appendChild(sync); }
-
-    if (showing) {
-      if (!state.rows.length) panel.appendChild(el('p', 'lb-empty', tr('Bu dönemde henüz kimse puan almadı. İlk sen ol!')));
-      else {
-        const list = el('ol', 'lb-list');
-        list.setAttribute('aria-label', tr(TAB_LABELS[state.period]));
-        const meInList = state.rows.some((row) => row.nickname.toLowerCase() === identity.nickname.toLowerCase());
-        state.rows.forEach((row) => list.appendChild(rowNode(row, row.nickname.toLowerCase() === identity.nickname.toLowerCase())));
-        panel.appendChild(list);
-        if (!meInList) {
-          const mine = el('div', 'lb-mine');
-          if (state.mine) {
-            const me = rowNode({ rank: state.mine.rank, nickname: identity.nickname, level: Math.floor(Math.max(0, Number(root.PyQuestApp?.xp?.()) || 0) / XP_PER_LEVEL) + 1,
-              score: state.mine.score, ...ownCosmetics() }, true);
-            me.setAttribute('aria-label', tr('Sıran: {rank}', { rank: state.mine.rank }));
-            mine.appendChild(el('ol', 'lb-list')).appendChild(me);
-          } else mine.appendChild(el('p', 'lb-empty', tr('Bu dönemde henüz puanın yok.')));
-          panel.appendChild(mine);
-        }
-      }
-    }
-    return panel;
-  }
-
-  function ownCosmetics() {
-    const eco = root.PyQuestEconomy;
-    const get = (slot) => { const id = eco && typeof eco.equipped === 'function' ? eco.equipped(slot) : null; return typeof id === 'string' && ID_RE.test(id) ? id : null; };
-    return { avatar: get('avatar'), frame: get('frame'), title: get('title') };
-  }
-
-  function paint() {
+  // force: lig/arkadaş bölümü yalnız görünüm açılınca ve bölüm değişince yeniden çizilir (odak ve girdiler korunur).
+  function paint(force) {
     const target = host();
     if (!target) return;
-    const focusedPeriod = doc.activeElement?.closest?.('#leaderboard-root .lb-tab')?.dataset.period;
-    const focusedInput = doc.activeElement?.id === 'lb-nickname';
+    const identity = active() ? readIdentity() : null;
+    const key = identity ? `${identity.playerId}|${ui.section}` : '';
+    if (!force && identity && ui.section !== 'board' && target.dataset.key === key) return;
+    target.dataset.key = key;
+    const focused = target.contains(doc.activeElement) ? doc.activeElement.id : '';
+    const scroll = target.querySelector('.lb-body')?.scrollTop || 0;
+    clearInterval(ticker);
     target.textContent = '';
     target.classList.add('lb-root');
-    const configured = isConfigured(config());
-    const identity = configured ? readIdentity() : null;
 
     const top = el('header', 'path-topbar lb-topbar');
     const titles = el('div');
     titles.append(el('h2', '', tr('Dünya sıralaması')), el('p', '', tr('Dünyadaki PyQuest öğrencileriyle yarış')));
     top.appendChild(titles);
-    if (identity) {
-      const refresh = el('button', 'duo-btn duo-ghost small-btn lb-refresh', tr('Yenile'));
-      refresh.type = 'button';
-      refresh.disabled = state.loading;
-      refresh.addEventListener('click', () => { submitNow(); load(); });
+    if (identity && ui.section === 'board') {
+      const refresh = button('duo-btn duo-ghost small-btn lb-refresh', tr('Yenile'), () => { flush(); dropState(); load(); }, 'lb-refresh');
+      refresh.disabled = ui.loading;
       top.appendChild(refresh);
     }
 
     const body = el('div', 'lb-body');
-    if (!configured) body.appendChild(setupCard());
+    let foreign = null;
+    if (!isConfigured(config())) body.appendChild(setupCard());
     else if (!identity) body.appendChild(joinCard());
     else {
-      body.append(tabs(), boardPanel(identity));
+      body.appendChild(tabList({ ids: SECTIONS, labels: SECTION_LABELS, selected: ui.section, prefix: 'lb-section', label: 'Rekabet merkezi bölümleri', panel: 'lb-section-panel', onSelect: selectSection }));
+      const section = el('div', 'lb-section');
+      section.id = 'lb-section-panel';
+      section.setAttribute('role', 'tabpanel');
+      section.setAttribute('aria-labelledby', `lb-section-${ui.section}`);
+      if (ui.syncError) { const sync = el('p', 'lb-status is-error', ui.syncError); sync.setAttribute('role', 'alert'); section.appendChild(sync); }
+      if (ui.section === 'board') {
+        section.append(tabList({ ids: SCOPES, labels: SCOPE_LABELS, selected: ui.scope, prefix: 'lb-scope', label: 'Sıralama dönemi', panel: 'lb-board', onSelect: selectScope }), boardPanel(identity));
+      } else {
+        foreign = foreignPanel(ui.section);
+        section.appendChild(foreign.panel);
+      }
       const foot = el('footer', 'lb-foot');
-      const leaveBtn = el('button', 'duo-btn duo-ghost small-btn lb-leave', tr('Sıralamadan ayrıl ve verilerimi sil'));
-      leaveBtn.type = 'button';
-      leaveBtn.addEventListener('click', leave);
-      foot.append(el('p', 'lb-hint', tr('{name} adıyla katıldın.', { name: identity.nickname })), leaveBtn);
-      body.appendChild(foot);
+      foot.append(el('p', 'lb-hint', tr('{name} adıyla katıldın.', { name: identity.nickname })),
+        button('duo-btn duo-ghost small-btn lb-leave', tr('Sıralamadan ayrıl ve verilerimi sil'), leave, 'lb-leave'));
+      body.append(section, foot);
     }
     target.append(top, body);
-    if (focusedPeriod) target.querySelector(`#lb-tab-${focusedPeriod}`)?.focus();
-    if (focusedInput) target.querySelector('#lb-nickname')?.focus();
+    body.scrollTop = scroll;
+    foreign?.fill();
+    if (focused) target.querySelector(`#${focused}`)?.focus();
   }
 
   // Görünüm açılınca app.js çağırır.
   function render() {
-    if (active() && !state.loading && (state.period_loaded !== state.period || Date.now() - state.at > 60000)) {
-      const cached = readCache(state.period);
-      if (cached && !state.rows) Object.assign(state, { ...cached, period_loaded: state.period });
-      load();
-      return;
-    }
-    paint();
+    paint(true);
+    if (!active() || ui.section !== 'board' || ui.loading || (ui.boardScope === ui.scope && Date.now() - ui.at <= 60000)) return;
+    const cached = readCache(ui.scope);
+    if (cached && !ui.board) Object.assign(ui, { ...cached, boardScope: ui.scope });
+    load();
   }
 
   // Uygulama açılışında bir kez (tekrar çağrılması zararsız).
   function init() {
     if (!bound && typeof root.addEventListener === 'function') {
       bound = true;
-      root.addEventListener('pyquest:xp', scheduleSubmit);
+      const on = (name, fn) => root.addEventListener(name, (event) => fn(event?.detail || {}));
+      on('pyquest:lesson-complete', (d) => enqueue({ kind: 'lesson', ref: d.lesson?.id, assist: d.assist }));
+      on('pyquest:exam-passed', (d) => enqueue({ kind: 'exam', ref: d.chapterId }));
+      on('pyquest:boss-defeated', (d) => { if (d.firstTime === true) enqueue({ kind: 'boss', ref: d.bossId }); });
+      on('pyquest:review', (d) => { if (d.correct === true) enqueue({ kind: 'review', ref: d.lessonId }); });
+      on('pyquest:economy', (d) => { if (d.reason === 'equip') schedule(ENQUEUE_DEBOUNCE_MS); });
+      on('online', () => { failures = 0; flush(); });
     }
-    return submitNow();
+    if (!active()) return Promise.resolve(false);
+    return flush().then(hubState).then(Boolean);
   }
 
-  return { ...pure, init, render, submitNow };
+  root.PyQuestHub = Object.freeze({ active, state: hubState, call, clock, LEAGUES });
+
+  return { ...pure, init, render, flush, join, leave };
 });

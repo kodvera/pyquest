@@ -67,6 +67,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     ['oracle', 'Kod Kâhini', 'Code Oracle', 'Çıktıyı çalıştırmadan bilir.', 'Knows the output before running it.', 1200, 'legendary', 'shop'],
     ['streak-beast', 'Seri Canavarı', 'Streak Beast', 'Günlük görev serisini bozmayanlara.', 'For those who never break the quest streak.', 0, 'epic', 'quest'],
     ['treasure', 'Hazine Avcısı', 'Treasure Hunter', 'Çok sayıda görev tamamlayanlara.', 'For completing lots of quests.', 0, 'rare', 'quest'],
+    ['weekly-champion', 'Haftanın Şampiyonu', 'Weekly Champion', 'Ligini haftanın birincisi olarak bitirenlere.', 'For finishing a week at the top of your league.', 0, 'epic', 'league'],
   ];
   const BADGES = [
     ['streak-7', '🔥', '7 Gün Görev Serisi', '7-Day Quest Streak', '7 gün üst üste günlük görev tamamla.', 'Finish daily quests 7 days in a row.', 0, 'epic', 'quest'],
@@ -77,6 +78,12 @@ if (typeof EN === 'object') Object.assign(EN, {
     ['caffeine', '☕', 'Kafein Destekli', 'Caffeine Powered', 'Kodun yakıtı kahve.', 'Coffee is the fuel of code.', 120, 'common', 'shop'],
     ['zero-bug', '🐞', 'Sıfır Bug', 'Zero Bugs', 'Böceklere geçit yok.', 'No bugs allowed.', 400, 'epic', 'shop'],
     ['golden-snake', '🏆', 'Altın Piton', 'Golden Python', 'Vitrinin en parlak rozeti.', 'The shiniest badge in your showcase.', 1000, 'legendary', 'shop'],
+    ['league-silver', '🥈', 'Gümüş Lig Rozeti', 'Silver League Badge', 'Gümüş Ligine yükselenlere.', 'For reaching the Silver League.', 0, 'rare', 'league'],
+    ['league-gold', '🥇', 'Altın Lig Rozeti', 'Gold League Badge', 'Altın Ligine yükselenlere.', 'For reaching the Gold League.', 0, 'rare', 'league'],
+    ['league-platinum', '💠', 'Platin Lig Rozeti', 'Platinum League Badge', 'Platin Ligine yükselenlere.', 'For reaching the Platinum League.', 0, 'epic', 'league'],
+    ['league-diamond', '🔷', 'Elmas Lig Rozeti', 'Diamond League Badge', 'Elmas Ligine yükselenlere.', 'For reaching the Diamond League.', 0, 'epic', 'league'],
+    ['league-master', '🎖️', 'Usta Lig Rozeti', 'Master League Badge', 'Usta Ligine yükselenlere.', 'For reaching the Master League.', 0, 'legendary', 'league'],
+    ['league-grandmaster', '👑', 'Büyük Usta Lig Rozeti', 'Grandmaster League Badge', 'Büyük Usta Ligine yükselenlere.', 'For reaching the Grandmaster League.', 0, 'legendary', 'league'],
   ];
 
   const make = (slot, withGlyph) => (row) => {

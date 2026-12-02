@@ -10,7 +10,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Kategori': 'Category',
   'Sıradan': 'Common', 'Nadir': 'Rare', 'Destansı': 'Epic', 'Efsanevi': 'Legendary',
   'Satın al': 'Buy', 'Sahipsin': 'Owned', 'Kuşan': 'Equip', 'Kuşanıldı': 'Equipped',
-  '{n}. seviyede açılır': 'Unlocks at level {n}', 'Görev ödülü': 'Quest reward', 'Satılık değil': 'Not for sale',
+  '{n}. seviyede açılır': 'Unlocks at level {n}', 'Görev ödülü': 'Quest reward', 'Lig ödülü': 'League reward', 'Satılık değil': 'Not for sale',
   'Günlük görevlerden kazanılır.': 'Earned from daily quests.',
   'Seviye atladıkça ücretsiz açılır.': 'Unlocks for free as you level up.',
   '{n} PyCoin daha lazım': '{n} more PyCoin needed',
@@ -63,7 +63,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   const RARITIES = ['common', 'rare', 'epic', 'legendary'];
   const CHEST_WEIGHTS = { common: 60, rare: 25, epic: 12, legendary: 3 };
   const RARITY_LABELS = { common: 'Sıradan', rare: 'Nadir', epic: 'Destansı', legendary: 'Efsanevi' };
-  const SOURCE_LABELS = { shop: 'Mağaza', level: 'Seviye ödülü', quest: 'Görev ödülü', default: 'Başlangıç eşyası' };
+  const SOURCE_LABELS = { shop: 'Mağaza', level: 'Seviye ödülü', quest: 'Görev ödülü', league: 'Lig ödülü', default: 'Başlangıç eşyası' };
 
   // ---------- Saf mantık ----------
   const isForSale = (item) => !!item && item.source === 'shop' && Number(item.price) > 0;

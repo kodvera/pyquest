@@ -6,8 +6,8 @@ const TODAY = '2026-12-01';
 const has = (...mods) => (name) => mods.includes(name);
 const byId = (list, id) => list.find((a) => a.id === id);
 
-test('defines 15-20 custom achievements with valid rarity, metric and unique ids', () => {
-  assert.ok(A.DEFS.length >= 15 && A.DEFS.length <= 20);
+test('defines 15-30 custom achievements with valid rarity, metric and unique ids', () => {
+  assert.ok(A.DEFS.length >= 15 && A.DEFS.length <= 30);
   assert.equal(new Set(A.DEFS.map((d) => d.id)).size, A.DEFS.length);
   for (const d of A.DEFS) {
     assert.ok(A.RARITIES.includes(d.rarity), d.id);
@@ -21,7 +21,7 @@ test('defines 15-20 custom achievements with valid rarity, metric and unique ids
 
 test('old, missing or corrupt data normalizes without crashing', () => {
   const empty = A.normalize(null);
-  assert.deepEqual(empty, { counters: { correct: 0, games: 0, perfect: 0, night: 0 }, bosses: [], best: { streak: 0 }, unlocked: {} });
+  assert.deepEqual(empty, { counters: { correct: 0, games: 0, perfect: 0, night: 0 }, bosses: [], best: { streak: 0, topTen: 0, league: 0, champion: 0, weekXp: 0 }, unlocked: {} });
   for (const bad of ['x', 42, [], { counters: 'x', bosses: 'y', unlocked: [] }]) assert.deepEqual(A.normalize(bad), empty);
   const mixed = A.normalize({ counters: { correct: 7, games: -2, night: 1.5 }, bosses: ['a', 'a', 3, ''], unlocked: { 'xp-1000': TODAY, bad: 'yesterday', n: 5 } });
   assert.equal(mixed.counters.correct, 7);
@@ -113,4 +113,37 @@ test('turning the clock back cannot re-unlock or re-reward anything', () => {
 
 test('dateKey uses the local calendar day', () => {
   assert.equal(A.dateKey(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+});
+
+const HUB_IDS = ['hub-top-10', 'league-promoted', 'league-gold', 'league-diamond', 'week-champion', 'week-xp-1000'];
+const hubOnly = (list) => list.filter((a) => HUB_IDS.includes(a.id)).map((a) => a.id);
+
+test('competitive achievements are hidden until joined, and stay visible once unlocked', () => {
+  const d = A.normalize(null);
+  assert.deepEqual(hubOnly(A.evaluate(d, {})), []);
+  assert.deepEqual(hubOnly(A.evaluate(d, { hub: true })), HUB_IDS);
+  d.unlocked['league-gold'] = TODAY;
+  assert.deepEqual(hubOnly(A.evaluate(d, {})), ['league-gold']);
+});
+
+test('hub state unlocks competitive achievements once; later drops or bad data take nothing away', () => {
+  const d = A.normalize(null);
+  const unlockedNow = () => A.unlockNew(d, A.evaluate(d, { hub: true }), TODAY).filter((id) => HUB_IDS.includes(id));
+  for (const bad of [null, {}, { me: 'x' }, { me: { rank: null, best_rank: 0, league: -1, week_xp: 'x' }, rewards: 'x', last_result: null }]) {
+    assert.equal(A.recordEvent(d, 'hub-state', bad), false);
+  }
+  assert.equal(A.recordEvent(d, 'hub-state', { me: { rank: 11, best_rank: 11, league: 0, week_xp: 999 } }), true);
+  assert.deepEqual(unlockedNow(), []);
+  // İki kişilik ligde birincilik şampiyonluk sayılmaz.
+  A.recordEvent(d, 'hub-state', { me: { rank: 12, best_rank: 10, league: 1 }, last_result: { place: 1, group_size: 2, league_before: 0, league_after: 1, xp: 1000 } });
+  assert.deepEqual(unlockedNow(), ['hub-top-10', 'league-promoted', 'week-xp-1000']);
+  const champ = { me: { league: 1 }, rewards: [{ place: 1, group_size: 3, league_before: 1, league_after: 2, xp: 10 }] };
+  A.recordEvent(d, 'hub-state', champ);
+  assert.deepEqual(unlockedNow(), ['league-gold', 'week-champion']);
+  assert.equal(A.recordEvent(d, 'hub-state', champ), false);
+  assert.equal(A.recordEvent(d, 'hub-state', { me: { rank: 500, league: 0, week_xp: 0 } }), false);
+  const reloaded = A.normalize(JSON.parse(JSON.stringify(d)));
+  assert.equal(reloaded.best.league, 2);
+  assert.deepEqual(hubOnly(A.evaluate(reloaded, { hub: true }).filter((a) => !reloaded.unlocked[a.id])), ['league-diamond']);
+  assert.deepEqual(A.unlockNew(reloaded, A.evaluate(reloaded, { hub: true }), TODAY).filter((id) => HUB_IDS.includes(id)), []);
 });

@@ -449,7 +449,7 @@ function runReview(ids, index, score) {
 let studyTimeFrozen = false;
 
 // Sıralama kimliği (gizli anahtar) cihaza özeldir: yedeğe yazılmaz, geri yüklemede değişmez.
-const DEVICE_ONLY_KEYS = ['pyquest_lb_v1', 'pyquest_lb_cache_v1'];
+const DEVICE_ONLY_KEYS = ['pyquest_lb_v1', 'pyquest_lb_cache_v1', 'pyquest_hub_queue_v1', 'pyquest_hub_sync_v1', 'pyquest_hub_claims_v1', 'pyquest_hub_seen_result_v1'];
 const isProgressKey = (key) => key.startsWith('pyquest_') && !DEVICE_ONLY_KEYS.includes(key);
 
 function replaceStoredProgress(entries) {
@@ -747,6 +747,7 @@ function finishExam(chapter, questions, score) {
   root.appendChild(summary);
 
   if (passed && !before?.passed) {
+    emitGameEvent('exam-passed', { chapterId: chapter.id });
     const hadBadge = BADGES.filter((b) => b.check(completedIds)).map((b) => b.id);
     awardXp(EXAM_XP);
     SoundFX.fanfare();

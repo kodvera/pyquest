@@ -11,17 +11,17 @@ const P = require('../practice.js');
 
 test('sunucudan gelen satırlar: HTML/uzun/garip takma ad ve sahte kimlikler atılır', () => {
   const rows = L.sanitizeRows([
-    { rank: 1, nickname: '<img src=x onerror=alert(1)>', level: 3, score: 5 },
-    { rank: 2, nickname: 'iyi_oyuncu', avatar: 'javascript:alert(1)', frame: '../x', level: 1e9, score: -5, xp_total: 1e12 },
-    { rank: 0, nickname: 'sifirsira' },
+    { place: 1, nickname: '<img src=x onerror=alert(1)>', level: 3, xp: 5 },
+    { place: 2, nickname: 'iyi_oyuncu', avatar: 'javascript:alert(1)', frame: '../x', level: 1e9, xp: -5, league: 1e12 },
+    { place: 0, nickname: 'sifirsira' },
     null, 'x',
   ]);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].nickname, 'iyi_oyuncu');
   assert.equal(rows[0].avatar, null);
   assert.equal(rows[0].frame, null);
-  assert.equal(rows[0].score, 0);
-  assert.ok(rows[0].xp_total <= L.LIMITS.xp_total);
+  assert.equal(rows[0].xp, 0);
+  assert.equal(rows[0].league, L.LEAGUES.length - 1);
 });
 
 test('yapılandırma: yalnız https *.supabase.co ve gizli olmayan anahtar', () => {
@@ -40,7 +40,7 @@ test('takma ad: sunucu regex ve kara listesiyle aynı sonuç', () => {
 
 test('istek zaman aşımı: yanıt vermeyen sunucu "timeout" ile biter', async () => {
   const hang = (_url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('abort'))));
-  await assert.rejects(L.rpc({ url: 'https://abc.supabase.co', anonKey: 'sb_publishable_1' }, 'top_players', {}, hang, 20), { code: 'timeout' });
+  await assert.rejects(L.rpc({ url: 'https://abc.supabase.co', anonKey: 'sb_publishable_1' }, 'hub_state', {}, hang, 20), { code: 'timeout' });
 });
 
 test('yedek dosyası sıralama gizli anahtarını içermemeli', () => {
