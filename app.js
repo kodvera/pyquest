@@ -74,7 +74,7 @@ function saveProfileName(name) {
   const avatar = document.querySelector('.profile-avatar');
   if (avatar) avatar.textContent = cleanName.slice(0, 1).toLocaleUpperCase(LOCALE);
   const greeting = document.getElementById('dashboard-greeting');
-  if (greeting) greeting.textContent = t('{name}, çalışma alanına hoş geldin', { name: cleanName });
+  if (greeting) greeting.textContent = dashboardGreeting(cleanName);
   window.PyQuestProfile?.refreshSidebar?.();
 }
 
@@ -340,12 +340,14 @@ function updateHUD() {
   const pct = (remainder / 200) * 100;
   const streak = getStreak();
 
+  const fmt = new Intl.NumberFormat(LOCALE);
   hudStreak.textContent = t('{n} Gün', { n: streak });
-  hudXp.textContent = `${xp} XP`;
+  hudXp.textContent = fmt.format(xp);
   updateCoinHUD();
   hudLevel.textContent = level;
   hudXpBar.style.width = `${pct}%`;
-  hudXpNext.textContent = t('Sonraki seviyeye {n} XP', { n: 200 - remainder });
+  hudXpNext.textContent = `${fmt.format(xp)} / ${fmt.format(level * 200)} XP`;
+  hudXpNext.title = t('Sonraki seviyeye {n} XP', { n: 200 - remainder });
   hudXpProgressbar.setAttribute('aria-valuenow', String(remainder));
   const list = trackLessons();
   pathProgressPill.textContent = t('{done} / {total} Ders', { done: list.filter((l) => completedIds.has(l.id)).length, total: list.length });
@@ -792,9 +794,12 @@ function openLesson(idx) {
   const ch = CHAPTERS.find((c) => c.id === lesson.chapter);
   if (lesson.track !== track) setTrack(lesson.track);
   document.getElementById('lesson-filename').textContent = TRACKS[lesson.track].file;
+  document.getElementById('lesson-runtime').textContent = lesson.track === 'python' ? t('Python · Pyodide') : TRACKS.js.name;
+  document.getElementById('prev-lesson-btn').disabled = LESSONS[safeIndex - 1]?.track !== lesson.track;
   updateHUD();
 
-  chapterBadge.textContent = ch.badge;
+  chapterBadge.textContent = ch.title;
+  xpPill.textContent = `+${lesson.xp} XP`;
   lessonTitle.textContent = lesson.title;
   lessonDesc.innerHTML = lesson.description;
   renderGuide(lesson, document.getElementById('lesson-guide'));
@@ -1061,6 +1066,10 @@ document.getElementById('next-lesson-btn').onclick = () => {
   } else {
     switchView('badges');
   }
+};
+
+document.getElementById('prev-lesson-btn').onclick = () => {
+  if (LESSONS[currentLessonIdx - 1]?.track === LESSONS[currentLessonIdx].track) openLesson(currentLessonIdx - 1);
 };
 
 // Sandbox View
@@ -1464,10 +1473,61 @@ function createChapterProgressCard() {
   return card;
 }
 
+function dashboardGreeting(name) {
+  const hour = new Date().getHours();
+  return `${t(hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar')}, ${name}`;
+}
+
+function dashEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function dashButton(label, className, onClick) {
+  const button = dashEl('button', className, label);
+  button.type = 'button';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function dashPanel(title, caption) {
+  const panel = dashEl('section', 'dash-panel');
+  const head = dashEl('div', 'dash-panel-head');
+  head.append(dashEl('h3', '', title), dashEl('span', 'dash-caption', caption));
+  panel.appendChild(head);
+  return panel;
+}
+
+function dashBar(value, max, label) {
+  const bar = dashEl('div', 'dash-bar');
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-label', label);
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', String(max));
+  bar.setAttribute('aria-valuenow', String(Math.min(value, max)));
+  const fill = dashEl('div', 'dash-bar-fill');
+  fill.style.width = `${max ? Math.min(100, (value / max) * 100) : 0}%`;
+  bar.appendChild(fill);
+  return bar;
+}
+
+function dashStat(label, value, caption, valueTone = '', captionTone = '') {
+  const card = dashEl('div', 'dash-stat');
+  card.append(
+    dashEl('span', 'dash-overline', label),
+    dashEl('strong', `dash-stat-value${valueTone ? ` is-${valueTone}` : ''}`, value),
+    dashEl('span', `dash-caption${captionTone ? ` is-${captionTone}` : ''}`, caption),
+  );
+  return card;
+}
+
 function renderDashboard() {
   const grid = document.getElementById('dashboard-grid');
   if (!grid) return;
   grid.innerHTML = '';
+  const fmt = new Intl.NumberFormat(LOCALE);
 
   const list = trackLessons();
   const doneCount = list.filter((lesson) => completedIds.has(lesson.id)).length;
@@ -1477,58 +1537,108 @@ function renderDashboard() {
     ? savedIndex
     : nextLessonIndex();
   const resumeLesson = LESSONS[resumeIndex];
-  const skill = PyQuestCore.getSkillLevel(doneCount, list.length);
-  const greeting = document.getElementById('dashboard-greeting');
-  if (greeting) greeting.textContent = t('{name}, çalışma alanına hoş geldin', { name: getProfileName() });
-
-  const resume = document.createElement('section');
-  resume.className = 'continue-card dash-card span-2';
-  const resumeInfo = document.createElement('div');
-  resumeInfo.className = 'continue-copy';
-  const kicker = document.createElement('span');
-  kicker.className = 'section-kicker';
-  kicker.textContent = `${TRACKS[track].name} · ${t(!hasIncomplete ? 'Müfredat tamamlandı' : savedIndex === resumeIndex ? 'Kaldığın ders' : 'Sıradaki')}`;
-  const resumeTitle = document.createElement('h3');
-  resumeTitle.textContent = resumeLesson.title;
-  const resumeText = document.createElement('p');
-  resumeText.textContent = resumeLesson.task;
-  const resumeMeta = document.createElement('span');
-  resumeMeta.className = 'continue-meta';
-  resumeMeta.textContent = `${resumeLesson.xp} XP · ${resumeLesson.number} / ${list.length}`;
-  resumeInfo.append(kicker, resumeTitle, resumeText, resumeMeta);
-  const resumeButton = document.createElement('button');
-  resumeButton.className = 'duo-btn duo-cyan';
-  resumeButton.type = 'button';
-  resumeButton.textContent = t(hasIncomplete ? 'Derse devam et' : 'Son derse dön');
-  resumeButton.addEventListener('click', () => openLesson(resumeIndex));
-  resume.append(resumeInfo, resumeButton);
-  grid.appendChild(resume);
-
+  const chapters = CHAPTERS.filter((ch) => (ch.track || 'python') === track);
+  const chapterIdx = chapters.findIndex((ch) => ch.id === resumeLesson.chapter);
+  const chapterLessons = LESSONS.filter((lesson) => lesson.chapter === resumeLesson.chapter);
+  const chapterDone = chapterLessons.filter((lesson) => completedIds.has(lesson.id)).length;
+  const chapterName = chapterIdx >= 0 ? chapters[chapterIdx].title.replace(/^[^:]+: /, '') : TRACKS[track].name;
   const goal = getDailyGoal();
   const daily = getDailyXP();
-  const completionPct = Math.round((doneCount / list.length) * 100);
-  const dailyCard = createSummaryCard(t('Günlük hedef'), `${daily} / ${goal} XP`, daily >= goal ? t('Bugünkü hedef tamamlandı') : t('{n} XP kaldı', { n: goal - daily }), daily >= goal ? 'green' : 'cyan');
-  const dailyProgress = document.createElement('div');
-  dailyProgress.className = 'goal-progress-track';
-  dailyProgress.setAttribute('role', 'progressbar');
-  dailyProgress.setAttribute('aria-label', t('Günlük XP hedefi'));
-  dailyProgress.setAttribute('aria-valuemin', '0');
-  dailyProgress.setAttribute('aria-valuemax', String(goal));
-  dailyProgress.setAttribute('aria-valuenow', String(Math.min(daily, goal)));
-  const dailyFill = document.createElement('div');
-  dailyFill.style.width = `${Math.min(100, (daily / goal) * 100)}%`;
-  dailyProgress.appendChild(dailyFill);
-  dailyCard.appendChild(dailyProgress);
-  grid.append(
-    createSummaryCard(t('Tamamlanan ders'), `${doneCount} / ${list.length}`, t('{n}% müfredat', { n: completionPct }), 'blue'),
-    createSummaryCard(t('Toplam XP'), `${new Intl.NumberFormat(LOCALE).format(xp)} XP`, t('Seviye {n}', { n: Math.floor(xp / 200) + 1 }), 'cyan'),
-    createSummaryCard(t('Etkin süre'), formatStudyTime(totalStudySeconds), t('PyQuest öndeyken'), 'violet', true),
-    createSummaryCard(t('{lang} seviyesi', { lang: TRACKS[track].name }), t(skill.label), t('{n} ders tamamlandı', { n: doneCount }), 'blue'),
-    dailyCard,
+  const streak = getStreak();
+  const level = Math.floor(xp / 200) + 1;
+  const quests = window.PyQuestQuests?.state?.().quests || [];
+  const questsDone = quests.filter((q) => q.done).length;
+
+  // Header: greeting, today's goal, streak badge and the two main actions.
+  const greeting = document.getElementById('dashboard-greeting');
+  if (greeting) greeting.textContent = dashboardGreeting(getProfileName());
+  const subtitle = document.getElementById('dashboard-subtitle');
+  if (subtitle) {
+    const parts = [daily >= goal ? t('Bugünkü hedef tamamlandı') : t('Günlük hedefe {n} XP kaldı', { n: goal - daily })];
+    if (quests.length) parts.push(t('{done} / {total} görev tamamlandı', { done: questsDone, total: quests.length }));
+    subtitle.textContent = parts.join(' · ');
+  }
+  const actions = document.getElementById('dashboard-actions');
+  if (actions) {
+    actions.querySelectorAll('.dash-dyn').forEach((node) => node.remove());
+    if (streak > 0) actions.prepend(dashEl('span', 'dash-pill is-reward dash-dyn', t('{n} günlük seri', { n: streak })));
+    actions.append(
+      dashButton(t('Tekrar'), 'duo-btn duo-ghost dash-dyn', () => switchView('review')),
+      dashButton(t(hasIncomplete ? 'Derse devam et' : 'Son derse dön'), 'duo-btn duo-cyan dash-dyn', () => openLesson(resumeIndex)),
+    );
+  }
+
+  // Stats row
+  const week = PyQuestCore.getWeeklyActivity(activityHistory, new Date(), activityTrackingStart, LOCALE);
+  const weekXp = week.filter((day) => day.tracked).reduce((sum, day) => sum + day.xp, 0);
+  const stats = dashEl('div', 'dash-stats');
+  stats.append(
+    weekXp > 0
+      ? dashStat(t('Toplam XP'), fmt.format(xp), t('+{n} bu hafta', { n: fmt.format(weekXp) }), '', 'success')
+      : dashStat(t('Toplam XP'), fmt.format(xp), t('Seviye {n}', { n: level })),
+    dashStat(t('Seri'), t('{n} Gün', { n: streak }), t(daily > 0 ? 'Bugün korundu' : 'Sürdürmek için bugün XP kazan')),
+    dashStat('PyCoin', fmt.format(window.PyQuestEconomy?.coins() ?? 0), t('Mağazada harcanabilir'), 'reward'),
+    dashStat(t('Günlük hedef'), `${daily} / ${goal} XP`, t('{n}% tamamlandı', { n: Math.min(100, Math.round((daily / goal) * 100)) }), '', daily >= goal ? 'success' : ''),
   );
-  const questCard = window.PyQuestQuests?.dashboardCard?.();
-  if (questCard) grid.appendChild(questCard);
-  grid.append(createWeeklyActivityCard(), createChapterProgressCard());
+
+  // Left column: resume panel + the next lessons on the path.
+  const main = dashEl('div', 'dash-main');
+  const resume = dashPanel(t('Kaldığın yerden devam et'), chapterIdx >= 0 ? t('Bölüm {n} · {level}', { n: chapterIdx + 1, level: chapterName }) : chapterName);
+  resume.classList.add('dash-resume');
+  const progress = dashEl('div', 'dash-progress-row');
+  progress.append(dashBar(chapterDone, chapterLessons.length, t('Bölüm ilerlemesi')), dashEl('span', 'dash-caption dash-mono', `${chapterDone} / ${chapterLessons.length}`));
+  const resumeActions = dashEl('div', 'dash-resume-actions');
+  resumeActions.append(
+    dashButton(t(hasIncomplete ? 'Devam et' : 'Son derse dön'), 'duo-btn duo-cyan', () => openLesson(resumeIndex)),
+    dashEl('span', 'dash-pill is-reward', `+${resumeLesson.xp} XP`),
+  );
+  resume.append(dashEl('h2', 'dash-resume-title', resumeLesson.title), dashEl('p', 'dash-resume-text', resumeLesson.task), progress, resumeActions);
+
+  const pos = list.indexOf(resumeLesson);
+  const start = Math.max(0, Math.min(pos - 1, list.length - 4));
+  const pathPanel = dashPanel(t('Öğrenme yolu'), chapterIdx >= 0 ? t('Bölüm {n} / {total}', { n: chapterIdx + 1, total: chapters.length }) : '');
+  const rows = dashEl('ol', 'dash-path');
+  list.slice(start, start + 4).forEach((lesson) => {
+    const idx = LESSONS.indexOf(lesson);
+    const isDone = completedIds.has(lesson.id);
+    const isNext = idx === resumeIndex && !isDone;
+    const chapterNo = chapters.findIndex((ch) => ch.id === lesson.chapter) + 1;
+    const inChapter = LESSONS.filter((l) => l.chapter === lesson.chapter).indexOf(lesson) + 1;
+    const row = dashButton('', `dash-path-row${isNext ? ' is-next' : ''}`, () => openLesson(idx));
+    row.append(
+      dashEl('span', 'dash-path-index dash-mono', `${String(chapterNo).padStart(2, '0')}.${inChapter}`),
+      dashEl('span', 'dash-path-title', lesson.name),
+      dashEl('span', `dash-pill ${isDone ? 'is-success' : isNext ? 'is-accent' : 'is-neutral'}`, t(isDone ? 'Tamamlandı' : isNext ? 'Sıradaki' : 'Açık')),
+    );
+    const item = dashEl('li');
+    item.appendChild(row);
+    rows.appendChild(item);
+  });
+  pathPanel.appendChild(rows);
+  main.append(resume, pathPanel);
+
+  // Right column: today's quests. The weekly league needs the network, so it is not shown here.
+  const side = dashEl('div', 'dash-side');
+  if (quests.length) {
+    const panel = dashPanel(t('Günlük görevler'), `${questsDone} / ${quests.length}`);
+    const items = dashEl('ul', 'dash-quests');
+    quests.forEach((q) => {
+      const item = dashEl('li', q.done ? 'is-done' : '');
+      const mark = dashEl('span', 'dash-check');
+      mark.setAttribute('role', 'img');
+      mark.setAttribute('aria-label', t(q.done ? 'Tamamlandı' : 'Tamamlanmadı'));
+      if (q.done) mark.innerHTML = Icons.svg('check', 10);
+      item.append(mark, dashEl('span', 'dash-quest-title', t(q.title)), dashEl('span', 'dash-pill is-reward', `+${q.xp} XP`));
+      items.appendChild(item);
+    });
+    panel.append(items, dashButton(t('Görevlere git'), 'duo-btn duo-ghost small-btn dash-panel-link', () => switchView('quests')));
+    side.appendChild(panel);
+  }
+
+  const columns = dashEl('div', `dash-columns${side.childElementCount ? '' : ' no-side'}`);
+  columns.append(main);
+  if (side.childElementCount) columns.append(side);
+  grid.append(stats, columns);
 }
 
 function renderStats() {
@@ -1572,50 +1682,19 @@ function renderSettings() {
   const root = document.getElementById('settings-scroll');
   if (!root) return;
   root.innerHTML = '';
+  const left = make('div', 'set-col');
+  const right = make('div', 'set-col');
+  root.append(left, right);
 
-  const profileCard = document.createElement('section');
-  profileCard.className = 'settings-card';
-  const profileTitle = document.createElement('h3');
-  profileTitle.textContent = t('Yerel profil');
-  const profileHelp = document.createElement('p');
-  profileHelp.textContent = t('Adın bu cihazda saklanır; hesap veya bulut eşitlemesi yok.');
-  const profileRow = document.createElement('div');
-  profileRow.className = 'settings-row';
-  const profileLabel = document.createElement('label');
-  profileLabel.htmlFor = 'profile-name-input';
-  profileLabel.textContent = t('Görünen ad');
-  const profileInput = document.createElement('input');
-  profileInput.id = 'profile-name-input';
-  profileInput.name = 'profile-name';
-  profileInput.type = 'text';
-  profileInput.autocomplete = 'nickname';
-  profileInput.maxLength = 32;
-  profileInput.value = getProfileName();
-  const saveProfile = document.createElement('button');
-  saveProfile.className = 'duo-btn duo-ghost small-btn';
-  saveProfile.textContent = t('Kaydet');
-  const profileStatus = document.createElement('span');
-  profileStatus.className = 'settings-status';
-  saveProfile.addEventListener('click', () => {
-    saveProfileName(profileInput.value);
-    profileInput.value = getProfileName();
-    profileStatus.textContent = t('Kaydedildi');
-  });
-  profileInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') saveProfile.click();
-  });
-  profileRow.append(profileLabel, profileInput, saveProfile, profileStatus);
-  profileCard.append(profileTitle, profileHelp, profileRow);
-  root.appendChild(profileCard);
+  const look = settingsPanel(t('Görünüm'));
+  look.append(
+    make('span', 'set-caption', t('Tema')),
+    themePicker(),
+    settingRow(t('Dil'), t('Değişince uygulama yeniden yüklenir.'),
+      segmentedButtons(t('Dil'), [['tr', 'Türkçe'], ['en', 'English']], LANG, setLanguage)),
+  );
+  left.appendChild(look);
 
-  const goalCard = document.createElement('section');
-  goalCard.className = 'settings-card';
-  const goalTitle = document.createElement('h3');
-  goalTitle.textContent = t('Günlük XP hedefi');
-  const goalHelp = document.createElement('p');
-  goalHelp.textContent = t('Hedef 20 ile 1000 XP arasında olabilir.');
-  const goalRow = document.createElement('div');
-  goalRow.className = 'settings-row';
   const goalInput = document.createElement('input');
   goalInput.type = 'number';
   goalInput.min = '20';
@@ -1623,13 +1702,10 @@ function renderSettings() {
   goalInput.step = '10';
   goalInput.value = String(getDailyGoal());
   goalInput.setAttribute('aria-label', t('Günlük XP hedefi'));
-  const saveGoal = document.createElement('button');
-  saveGoal.className = 'duo-btn duo-cyan small-btn';
-  saveGoal.textContent = t('Kaydet');
   const goalStatus = document.createElement('span');
   goalStatus.className = 'settings-status';
-  goalRow.append(goalInput, saveGoal, goalStatus);
-  saveGoal.addEventListener('click', () => {
+  goalStatus.setAttribute('role', 'status');
+  goalInput.addEventListener('change', () => {
     const value = Number(goalInput.value);
     if (!Number.isFinite(value) || value < 20 || value > 1000) {
       goalStatus.textContent = t('20–1000 arasında bir sayı gir.');
@@ -1643,91 +1719,40 @@ function renderSettings() {
     renderDashboard();
     renderStats();
   });
-  goalInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') saveGoal.click();
+  const sound = settingsPanel(t('Ses ve hedef'));
+  sound.append(
+    settingRow(t('Ses efektleri'), t('Uygulamadaki tüm sesleri açar veya kapatır.'),
+      settingToggle(t('Ses efektleri'), () => !SoundFX.isMuted(), () => soundBtn.click())),
+    ...soundRows(),
+    settingRow(t('Günlük XP hedefi'), t('Hedef 20 ile 1000 XP arasında olabilir.'), goalInput, goalStatus),
+  );
+  left.appendChild(sound);
+
+  const profileInput = document.createElement('input');
+  profileInput.id = 'profile-name-input';
+  profileInput.name = 'profile-name';
+  profileInput.type = 'text';
+  profileInput.autocomplete = 'nickname';
+  profileInput.maxLength = 32;
+  profileInput.value = getProfileName();
+  profileInput.setAttribute('aria-label', t('Görünen ad'));
+  const profileStatus = document.createElement('span');
+  profileStatus.className = 'settings-status';
+  profileStatus.setAttribute('role', 'status');
+  profileInput.addEventListener('change', () => {
+    saveProfileName(profileInput.value);
+    profileInput.value = getProfileName();
+    profileStatus.textContent = t('Kaydedildi');
   });
-  goalCard.append(goalTitle, goalHelp, goalRow);
-  root.appendChild(goalCard);
+  const profile = settingsPanel(t('Yerel profil'));
+  profile.appendChild(settingRow(t('Görünen ad'), t('Adın bu cihazda saklanır; hesap veya bulut eşitlemesi yok.'), profileInput, profileStatus));
+  right.appendChild(profile);
 
-  const preferenceCard = document.createElement('section');
-  preferenceCard.className = 'settings-card';
-  const preferenceTitle = document.createElement('h3');
-  preferenceTitle.textContent = t('Görünüm ve ses');
-  const preferenceRow = document.createElement('div');
-  preferenceRow.className = 'settings-actions';
-  const soundPreference = document.createElement('button');
-  soundPreference.className = 'duo-btn duo-ghost small-btn';
-  soundPreference.textContent = t(SoundFX.isMuted() ? 'Sesleri aç' : 'Sesleri kapat');
-  soundPreference.setAttribute('aria-pressed', String(SoundFX.isMuted()));
-  soundPreference.addEventListener('click', () => {
-    soundBtn.click();
-    soundPreference.textContent = t(SoundFX.isMuted() ? 'Sesleri aç' : 'Sesleri kapat');
-    soundPreference.setAttribute('aria-pressed', String(SoundFX.isMuted()));
-  });
-  const langLabel = document.createElement('label');
-  langLabel.htmlFor = 'lang-select';
-  langLabel.textContent = t('Dil');
-  const langSelect = document.createElement('select');
-  langSelect.id = 'lang-select';
-  langSelect.className = 'theme-select';
-  langSelect.innerHTML = '<option value="tr">Türkçe</option><option value="en">English</option>';
-  langSelect.value = LANG;
-  langSelect.addEventListener('change', () => setLanguage(langSelect.value));
-  preferenceRow.append(soundPreference, langLabel, langSelect);
-  preferenceCard.append(preferenceTitle, preferenceRow);
-  root.appendChild(preferenceCard);
-  root.appendChild(createThemeCard());
-  root.appendChild(createSoundCard());
+  const data = settingsPanel(t('Veri ve yedekleme'));
+  data.appendChild(backupRow());
+  right.appendChild(data);
 
-  const pythonCard = document.createElement('section');
-  pythonCard.className = 'settings-card';
-  const pythonTitle = document.createElement('h3');
-  pythonTitle.textContent = t('Python');
-  const pythonStatus = document.createElement('p');
-  pythonStatus.textContent = t('Python aranıyor…');
-  pythonCard.append(pythonTitle, pythonStatus);
-  root.appendChild(pythonCard);
-  if (window.pyquestAPI && window.pyquestAPI.getPythonStatus) {
-    window.pyquestAPI.getPythonStatus().then((result) => {
-      if (!pythonStatus.isConnected) return;
-      pythonStatus.textContent = t('{version} PyQuest’in içinde hazır. Ayrıca kurulum gerekmez.', result);
-      pythonStatus.classList.toggle('status-ok', result.available);
-      pythonStatus.classList.toggle('status-warn', !result.available);
-    }).catch(() => {
-      pythonStatus.textContent = t('Python durumu denetlenemedi.');
-    });
-  } else {
-    pythonStatus.textContent = t('Python durumu denetlenemedi.');
-  }
-
-  const safetyCard = document.createElement('section');
-  safetyCard.className = 'settings-card safety-card';
-  const safetyTitle = document.createElement('h3');
-  safetyTitle.textContent = t('Kod çalıştırma güvenliği');
-  const safetyText = document.createElement('p');
-  safetyText.textContent = t('Python gömülü yorumlayıcıda, ayrı bir sanal dosya sistemiyle çalışır; yine de tam bir güvenlik sandbox’ı sayılmaz. JavaScript kodu Windows hesabının izinleriyle çalışır. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.');
-  safetyCard.append(safetyTitle, safetyText);
-  root.appendChild(safetyCard);
-
-  const mentorCard = document.createElement('section');
-  mentorCard.className = 'settings-card';
-  const mentorTitle = document.createElement('h3');
-  mentorTitle.textContent = t('AI mentor');
-  const mentorText = document.createElement('p');
-  mentorText.textContent = t('Bu uygulamada bir AI sağlayıcısı bağlı değil. Çalışmayan sahte bir sohbet yerine ders açıklamaları ve ipuçları kullanılabilir.');
-  mentorCard.append(mentorTitle, mentorText);
-  root.appendChild(mentorCard);
-
-  const resetCard = document.createElement('section');
-  resetCard.className = 'settings-card';
-  const resetTitle = document.createElement('h3');
-  resetTitle.textContent = t('İlerleme verisi');
-  const resetHelp = document.createElement('p');
-  resetHelp.textContent = t('Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler.');
-  const resetButton = document.createElement('button');
-  resetButton.className = 'duo-btn duo-ghost small-btn danger-action';
-  resetButton.textContent = t('İlerlemeyi sıfırla');
-  resetButton.addEventListener('click', () => {
+  const resetButton = actionButton(t('İlerlemeyi sıfırla'), 'duo-ghost danger-action', () => {
     if (!window.confirm(t('Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Bu işlem geri alınamaz.'))) return;
     ['pyquest_done', 'pyquest_xp', 'pyquest_streak', 'pyquest_last_date', 'pyquest_daily_date', 'pyquest_daily_xp', 'pyquest_activity_v1', 'pyquest_activity_start_v1', 'pyquest_study_seconds_v1', 'pyquest_last_lesson_id', STUDY_KEY, REVIEW_KEY, EXAM_KEY,
       ...Object.values(PyQuestEconomy.KEYS), 'pyquest_quests_v1', 'pyquest_quest_streak_v1', 'pyquest_profile_showcase_v1',
@@ -1747,9 +1772,33 @@ function renderSettings() {
     openLesson(0);
     switchView('settings');
   });
-  resetCard.append(resetTitle, resetHelp, resetButton);
-  root.appendChild(createBackupCard());
-  root.appendChild(resetCard);
+  const danger = settingsPanel(t('Tehlikeli bölge'), 'danger');
+  danger.appendChild(settingRow(t('İlerlemeyi sıfırla'), t('Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler.'), resetButton));
+  right.appendChild(danger);
+
+  const version = make('span', 'set-value', '…');
+  window.pyquestAPI?.getVersion?.().then((value) => { version.textContent = String(value); }).catch(() => {});
+  const pythonStatus = make('span', 'set-row-caption', t('Python aranıyor…'));
+  if (window.pyquestAPI && window.pyquestAPI.getPythonStatus) {
+    window.pyquestAPI.getPythonStatus().then((result) => {
+      if (!pythonStatus.isConnected) return;
+      pythonStatus.textContent = t('{version} PyQuest’in içinde hazır. Ayrıca kurulum gerekmez.', result);
+      pythonStatus.classList.toggle('status-ok', result.available);
+      pythonStatus.classList.toggle('status-warn', !result.available);
+    }).catch(() => {
+      pythonStatus.textContent = t('Python durumu denetlenemedi.');
+    });
+  } else {
+    pythonStatus.textContent = t('Python durumu denetlenemedi.');
+  }
+  const about = settingsPanel(t('Hakkında'));
+  about.append(
+    settingRow(t('Sürüm'), '', version),
+    settingRow(t('Python'), pythonStatus),
+    settingRow(t('Kod çalıştırma güvenliği'), t('Python gömülü yorumlayıcıda, ayrı bir sanal dosya sistemiyle çalışır; yine de tam bir güvenlik sandbox’ı sayılmaz. JavaScript kodu Windows hesabının izinleriyle çalışır. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.')),
+    settingRow(t('AI mentor'), t('Bu uygulamada bir AI sağlayıcısı bağlı değil. Çalışmayan sahte bir sohbet yerine ders açıklamaları ve ipuçları kullanılabilir.')),
+  );
+  right.appendChild(about);
 }
 
 function openCommandPalette() {

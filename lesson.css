@@ -1,0 +1,115 @@
+/* ==========================================================================
+   lesson.css — Aktif ders ekranı (Linear Precision).
+   Başlık satırı + iki sütun: solda "Açıklama" paneli, sağda görev (editör) ve
+   çıktı panelleri. styles.css'teki eski ders stillerinin üstüne yazar; hepsi
+   #view-lesson altında kapsanır (sandbox editörü etkilenmez).
+   ========================================================================== */
+#view-lesson.view.active { padding: var(--space-6) var(--space-7); gap: var(--space-5); overflow: hidden; }
+
+/* ---------- Başlık satırı ---------- */
+#view-lesson .lesson-topbar {
+  height: auto; min-height: 0; padding: 0; background: transparent; border: 0;
+  display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;
+}
+.lesson-head-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.lesson-overline { font-size: 11px; line-height: 16px; font-weight: var(--weight-strong); letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); }
+#view-lesson #lesson-title { font-size: var(--text-page); line-height: 32px; font-weight: var(--weight-strong); letter-spacing: var(--tracking-display); color: var(--text-primary); overflow-wrap: anywhere; }
+.lesson-head-side { display: flex; align-items: center; gap: var(--space-4); flex: none; }
+#view-lesson .lesson-progress-wrap { flex: none; width: 220px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+#view-lesson .step-label { min-width: 0; font-size: var(--text-xs); line-height: 16px; color: var(--text-muted); }
+#view-lesson .lesson-progress-track { flex: none; height: 6px; border-radius: var(--radius-full); background: var(--bg-hover); }
+
+/* Rozet: tam yuvarlak hap, 12px 500; ton = yumuşak zemin + ton rengi */
+.lesson-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--bg-hover); color: var(--text-secondary); }
+.lesson-badge.reward { background: var(--reward-subtle); color: var(--accent-warning); }
+
+/* ---------- Gövde: iki sütun ---------- */
+#view-lesson .studio-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 540px; gap: var(--space-4); overflow: hidden; }
+#view-lesson .studio-grid:is([data-step="learn"], [data-step="practice"]) { grid-template-columns: minmax(0, 1fr); }
+
+.lesson-panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+
+/* Sol panel: Açıklama */
+#view-lesson .studio-left { padding: var(--space-5); border: 1px solid var(--border-subtle); background: var(--bg-surface); overflow-y: auto; gap: var(--space-4); min-height: 0; }
+#view-lesson .studio-grid:is([data-step="learn"], [data-step="practice"]) .studio-left { border: 1px solid var(--border-subtle); padding: var(--space-5) max(var(--space-5), calc((100% - 760px) / 2)); }
+.lesson-panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.lesson-panel-title { font-size: var(--text-md); line-height: 24px; font-weight: var(--weight-strong); color: var(--text-primary); }
+#view-lesson :is(.lesson-desc, .lesson-guide) { font-size: var(--text-base); line-height: 20px; color: var(--text-secondary); }
+
+/* Kod örnekleri: gömük kuyu, mono 13/20 */
+#view-lesson .guide-example { background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+#view-lesson .guide-example-head { min-height: 36px; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
+#view-lesson :is(.guide-code, .guide-output) { padding: var(--space-3); font-size: var(--text-sm); line-height: 20px; }
+#view-lesson .guide-output { background: var(--bg-deep); }
+
+/* İpucu kutusu: bilgi tonu */
+#view-lesson .guide-callout { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); }
+#view-lesson .guide-callout.tip { background: var(--info-subtle); border-color: transparent; color: var(--accent-info); }
+#view-lesson .guide-callout.tip :is(strong, p) { color: var(--accent-info); }
+
+/* ---------- Sağ sütun ---------- */
+#view-lesson .studio-right { background: transparent; min-height: 0; gap: var(--space-4); overflow: hidden; }
+#view-lesson .ide-box { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Görev paneli */
+.lesson-task-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); overflow-y: auto; }
+#view-lesson .task-banner { padding: 0; background: transparent; border: 0; gap: var(--space-1); flex: none; }
+#view-lesson .task-title { display: block; font-size: var(--text-md); line-height: 24px; font-weight: var(--weight-strong); color: var(--text-primary); }
+#view-lesson .task-banner p { font-size: var(--text-sm); line-height: 20px; color: var(--text-secondary); }
+#view-lesson .task-banner .task-criteria { font-size: var(--text-xs); line-height: 16px; color: var(--text-muted); }
+#view-lesson .task-helpers { margin-top: var(--space-1); }
+
+/* Editör kutusu: 1px çizgi, radius 8, kırpılmış */
+.lesson-editor { flex: 1; min-height: 180px; display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-deep); }
+#view-lesson .ide-toolbar { min-height: 36px; padding: 0 var(--space-3); background: var(--bg-deep); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+#view-lesson .ide-tab { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
+.ide-runtime { font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; }
+#view-lesson .editor-wrap { background: var(--bg-deep); min-height: 0; }
+#view-lesson .line-numbers { padding: var(--space-3) var(--space-2); min-width: 40px; font-size: var(--text-sm); line-height: 20px; color: var(--text-muted); border-right: 1px solid var(--border-subtle); }
+#view-lesson :is(.code-highlight, #code-editor) { padding: var(--space-3); font-size: var(--text-sm); line-height: 20px; }
+
+/* Eylem satırı */
+.lesson-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); flex: none; }
+.lesson-actions-spacer { flex: 1; }
+.lesson-kbd { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
+#view-lesson .lesson-ghost { background: transparent; border-color: transparent; }
+#view-lesson .lesson-ghost:hover { background: var(--bg-hover); border-color: transparent; }
+#view-lesson .execution-note { margin: 0; padding: 0; font-size: var(--text-xs); color: var(--text-muted); flex: none; }
+
+/* Panel arası tutamaç: 16px boşluk gibi durur, sürüklenince terminal boyu değişir */
+#view-lesson .editor-terminal-splitter { flex: 0 0 var(--space-4); height: var(--space-4); background: transparent; border: 0; position: relative; }
+#view-lesson .editor-terminal-splitter::after { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 4px; margin: -2px 0 0 -20px; border-radius: var(--radius-full); background: var(--border-default); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+#view-lesson .editor-terminal-splitter:is(:hover, :focus-visible)::after { opacity: 1; }
+#view-lesson .editor-terminal-splitter:focus-visible { background: transparent; outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-md); }
+
+/* Çıktı paneli */
+#view-lesson .terminal-box {
+  flex: 0 0 calc(var(--terminal-height, 180px) + 64px); height: auto;
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5);
+  background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+}
+#view-lesson .terminal-head { min-height: 0; padding: 0; border: 0; }
+#view-lesson .terminal-head .head-title { font-size: var(--text-md); line-height: 24px; font-weight: var(--weight-strong); color: var(--text-primary); }
+#view-lesson .term-status { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: var(--weight-medium); background: var(--bg-hover); color: var(--text-secondary); }
+#view-lesson .term-status.ok { background: var(--success-subtle); color: var(--accent-success); }
+#view-lesson .term-status.err { background: var(--danger-subtle); color: var(--danger-text); }
+#view-lesson .terminal-body { flex: 1; min-height: 0; background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+#view-lesson #console-out { padding: var(--space-3); font-size: var(--text-sm); line-height: 20px; }
+
+#view-lesson .victory-bar { flex: none; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--success-subtle); }
+
+/* Alt satır: önceki / sonraki ders */
+.lesson-footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex: none; }
+
+/* ---------- Dar ekran: sağ sütun alta iner ---------- */
+@media (max-width: 1100px) {
+  #view-lesson.view.active { overflow-y: auto; }
+  #view-lesson .studio-grid { display: grid; grid-template-columns: minmax(0, 1fr); overflow: visible; flex: none; }
+  #view-lesson .studio-left { overflow: visible; }
+  #view-lesson .studio-right { min-height: 720px; }
+}
+@media (max-width: 640px) {
+  #view-lesson.view.active { padding: var(--space-4); }
+  .lesson-head-side { width: 100%; }
+  #view-lesson .lesson-progress-wrap { flex: 1; width: auto; }
+}

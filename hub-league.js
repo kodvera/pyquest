@@ -77,6 +77,13 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Arkadaşı çıkar': 'Remove friend',
   '{name} arkadaş listenden çıkarılsın mı?': 'Remove {name} from your friends list?',
   '{name} listenden çıkarıldı.': '{name} was removed from your list.',
+  'Lig durumun': 'Your league status',
+  '{n}. sıradasın': 'You are #{n}',
+  '{name} Ligi · Bu hafta': '{name} League · This week',
+  '{n} oyuncu': '{n} players',
+  'OYUNCU': 'PLAYER',
+  'Yükselme bölgesindesin.': 'You are in the promotion zone.',
+  'İlk {n} yükselir. {xp} XP kaldı.': 'Top {n} are promoted. {xp} XP to go.',
 });
 
 (function attachHubLeague(root, factory) {
@@ -303,18 +310,35 @@ if (typeof EN === 'object') Object.assign(EN, {
   function hero(data) {
     const tier = tierOf(data.league?.tier);
     const card = el('section', `hl-card hl-hero hl-tier-${tier}`);
+    const lg = data.league || {};
+    const place = int(lg.place);
+    const weekXp = int(data.me?.week_xp);
+    const head = el('div', 'hl-head');
+    head.append(el('h3', 'hl-title', tr('Lig durumun')), el('span', 'hl-pill', tr('{name} Ligi', { name: tierName(tier) })));
     const info = el('div', 'hl-hero-info');
-    const season = int(root.PyQuestHub.clock?.()?.season || data.season);
-    if (season) info.appendChild(el('span', 'hl-eyebrow', tr('Sezon {n}', { n: season })));
-    info.appendChild(el('h3', 'hl-hero-title', tr('{name} Ligi', { name: tierName(tier) })));
+    info.appendChild(el('h2', 'hl-rank-big', place ? tr('{n}. sıradasın', { n: place }) : tr('Bu hafta XP kazanınca tabloya girersin.')));
+    // Kural standings() ile aynı: ilk N ve en az minXp; N. oyuncunun XP'sini geçmek gerekir.
+    const promote = int(lg.promote);
+    const minXp = int(lg.promote_min_xp) || 100;
+    const rows = Array.isArray(lg.rows) ? lg.rows : [];
+    let need = 0;
+    if (place && promote) {
+      const edge = rows.find((r) => int(r.place) === promote);
+      need = Math.max(minXp - weekXp, place > promote && edge ? int(edge.week_xp) - weekXp + 1 : 0, place > promote ? 1 : 0);
+      info.appendChild(el('p', 'hl-meta hl-promo', need > 0 ? tr('İlk {n} yükselir. {xp} XP kaldı.', { n: promote, xp: fmt(need) }) : tr('Yükselme bölgesindesin.')));
+      const bar = el('div', 'hl-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = el('div', 'hl-bar-fill');
+      fill.style.width = `${need > 0 && weekXp + need ? Math.round((weekXp / (weekXp + need)) * 100) : 100}%`;
+      bar.appendChild(fill);
+      info.appendChild(bar);
+    } else if (place) info.appendChild(el('p', 'hl-meta hl-promo', tr('En üst lig: yükselme yok.')));
     const countdown = el('p', 'hl-countdown', countdownText());
-    const mine = el('p', 'hl-meta', data.league?.place
-      ? `${tr('Sıran: {place} / {size}', { place: int(data.league.place), size: int(data.league.size) })} · ${tr('Bu hafta: {n} XP', { n: fmt(data.me?.week_xp) })}`
-      : tr('Bu hafta XP kazanınca tabloya girersin.'));
-    info.append(mine, countdown);
     const refresh = button(tr('Yenile'), 'duo-ghost', loadLeague);
     refresh.dataset.focus = 'refresh';
-    card.append(emblem(tier, 'hl-emblem-lg'), info, refresh);
+    const foot = el('div', 'hl-foot');
+    foot.append(countdown, refresh);
+    card.append(head, info, foot);
 
     const ladder = el('ol', 'hl-ladder');
     ladder.setAttribute('aria-label', tr('Lig basamakları'));
@@ -402,7 +426,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     const avatar = el('span', 'hl-avatar');
     avatar.setAttribute('aria-hidden', 'true');
     const known = (id) => (id && root.PyQuestCatalog?.get(id) ? id : null);
-    root.PyQuestCosmetics?.renderAvatar(avatar, { avatar: known(row.avatar), frame: known(row.frame), size: 34, initial: nickname });
+    root.PyQuestCosmetics?.renderAvatar(avatar, { avatar: known(row.avatar), frame: known(row.frame), size: 28, initial: nickname });
     const who = el('div', 'hl-who');
     const name = el('span', 'hl-name', nickname);
     if (row.me) name.appendChild(el('span', 'hl-you', tr('Sen')));
@@ -417,8 +441,10 @@ if (typeof EN === 'object') Object.assign(EN, {
   function standings(data) {
     const info = data.league || {};
     const card = el('section', 'hl-card hl-standings');
-    card.appendChild(el('h3', 'hl-title', tr('Haftalık lig tablosu')));
     const size = int(info.size);
+    const head = el('div', 'hl-head');
+    head.append(el('h3', 'hl-title', tr('{name} Ligi · Bu hafta', { name: tierName(info.tier) })), el('span', 'hl-caption', tr('{n} oyuncu', { n: fmt(size) })));
+    card.appendChild(head);
     const rows = Array.isArray(info.rows) ? info.rows : [];
     if (!size || !rows.length) {
       card.appendChild(root.PyQuestUI.emptyState({ icon: '🏁', text: tr('Bu hafta bu ligde henüz kimse XP kazanmadı. İlk sen ol!') }));
@@ -452,7 +478,10 @@ if (typeof EN === 'object') Object.assign(EN, {
       list.appendChild(gap);
       add({ ...data.me, place: info.place, me: true });
     }
-    card.append(legend, list);
+    const thead = el('div', 'hl-thead');
+    thead.setAttribute('aria-hidden', 'true');
+    thead.append(el('span', '', '#'), el('span', 'hl-th-player', tr('OYUNCU')), el('span', 'hl-th-xp', 'XP'));
+    card.append(legend, thead, list);
     return card;
   }
 
@@ -476,15 +505,20 @@ if (typeof EN === 'object') Object.assign(EN, {
     }
     const nodes = [];
     if (league.error) nodes.push(staleBanner(league.error, loadLeague));
-    nodes.push(hero(league.data));
+    const side = [hero(league.data)];
     const result = league.data.last_result;
     if (result) {
       // Animasyon her sonuç için bir kez ve yalnız görünürken.
       const animate = view.getClientRects().length > 0 && root.localStorage.getItem(SEEN_KEY) !== result.week_start;
       if (animate) { try { root.localStorage.setItem(SEEN_KEY, result.week_start); } catch (_) { /* yalnız animasyon tekrar oynar */ } }
-      nodes.push(resultCard(result, animate));
+      side.push(resultCard(result, animate));
     }
-    nodes.push(rewardsCard(league.data), standings(league.data));
+    side.push(rewardsCard(league.data));
+    const sideBox = el('div', 'hl-side');
+    sideBox.append(...side);
+    const grid = el('div', 'hl-grid');
+    grid.append(standings(league.data), sideBox);
+    nodes.push(grid);
     view.replaceChildren(...nodes);
     if (focused) view.querySelector(`[data-focus="${focused}"]`)?.focus();
   }

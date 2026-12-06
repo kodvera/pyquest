@@ -4,6 +4,8 @@
 // Saf mantık node'da require edilebilir (tests/leaderboard.test.js); DOM kodu yalnızca tarayıcıda çalışır.
 if (typeof EN === 'object') Object.assign(EN, {
   'Dünya sıralaması': 'World leaderboard',
+  'Haftalık XP\'ye göre lig sıralaması. Sezon pazar günü kapanır.': 'League ranking by weekly XP. The season closes on Sunday.',
+  'Sezon kapanışına {n} gün': 'Season closes in {n} days',
   'Dünyadaki PyQuest öğrencileriyle yarış': 'Compete with PyQuest learners around the world',
   'Sunucu henüz yapılandırılmadı': 'Server not configured yet',
   'Sıralama sunucusu ayarlanınca burada dünya sıralamasını göreceksin. Şu an hiçbir veri gönderilmiyor.':
@@ -967,13 +969,20 @@ if (typeof EN === 'object') Object.assign(EN, {
 
     const top = el('header', 'path-topbar lb-topbar');
     const titles = el('div');
-    titles.append(el('h2', '', tr('Dünya sıralaması')), el('p', '', tr('Dünyadaki PyQuest öğrencileriyle yarış')));
+    titles.append(el('h2', '', tr('Sıralama')), el('p', '', tr('Haftalık XP\'ye göre lig sıralaması. Sezon pazar günü kapanır.')));
     top.appendChild(titles);
+    const actions = el('div', 'lb-actions');
+    if (identity && hubClock.weekEnd) {
+      const days = Math.max(0, Math.ceil(timeLeft(hubClock) / 86400000));
+      actions.appendChild(el('span', 'lb-pill', tr('Sezon kapanışına {n} gün', { n: days })));
+    }
+    if (identity && ui.section !== 'friends') actions.appendChild(button('duo-btn duo-ghost small-btn', tr('Arkadaşlar'), () => selectSection('friends'), 'lb-open-friends'));
     if (identity && ui.section === 'board') {
       const refresh = button('duo-btn duo-ghost small-btn lb-refresh', tr('Yenile'), () => { flush(); dropState(); load(); }, 'lb-refresh');
       refresh.disabled = ui.loading;
-      top.appendChild(refresh);
+      actions.appendChild(refresh);
     }
+    top.appendChild(actions);
 
     const body = el('div', 'lb-body');
     let foreign = null;

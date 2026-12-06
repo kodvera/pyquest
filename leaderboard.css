@@ -63,7 +63,7 @@
 /* Podyum sade: 1. sırayı yalnız kalın hairline ayırır */
 .lb-place-1 { --lb-medal: var(--rarity-legendary); grid-column: 2; padding-bottom: var(--space-8); border: 2px solid var(--border-strong); }
 .lb-place-2 { --lb-medal: var(--rarity-common); grid-column: 1; padding-bottom: var(--space-6); }
-.lb-place-3 { --lb-medal: #b87333; grid-column: 3; }
+.lb-place-3 { --lb-medal: var(--text-muted); grid-column: 3; }
 .lb-champ .lb-who { justify-content: center; max-width: 100%; }
 .lb-medal {
   width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
@@ -119,3 +119,27 @@
 }
 @media (prefers-reduced-motion: reduce) { .lb-enter .lb-champ { animation: none; } }
 :root.reduce-motion .lb-enter .lb-champ { animation: none; }
+
+/* ---- Linear Precision yerleşimi ---- */
+.lb-body { max-width: none; padding: 32px; gap: 24px; }
+.lb-topbar { height: auto; padding: 32px 32px 0; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.lb-topbar h2 { font-size: 24px; line-height: 32px; font-weight: 600; }
+.lb-topbar p { font-size: var(--text-base); line-height: 20px; }
+.lb-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lb-pill, .hl-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--radius-full); font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--reward-subtle); color: var(--accent-warning); }
+.hl-pill { background: var(--accent-subtle); color: var(--accent-text); }
+.lb-root .duo-btn { height: var(--btn-height); border-radius: 8px; }
+.lb-root .duo-btn.small-btn { height: var(--btn-height-sm); }
+.lb-root .duo-ghost { background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary); }
+.lb-tabs { gap: 8px; border-bottom: 0; flex-wrap: wrap; }
+.lb-tab { height: var(--btn-height-sm); padding: 0 12px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary); font-size: var(--text-sm); }
+.lb-tab.is-active { background: var(--accent-primary); border-color: var(--accent-primary); color: #fff; }
+.lb-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 20px; gap: 16px; box-shadow: none; }
+.lb-input { background: var(--bg-deep); border: 1px solid var(--border-default); border-radius: 8px; }
+.lb-me { background: var(--accent-subtle); }
+.lb-me .lb-rank, .lb-me .lb-score, .lb-me .lb-name { color: var(--accent-text); }
+.lb-status.is-error { background: var(--danger-subtle); color: var(--danger-text); padding: 8px 12px; border-radius: 8px; }
+.lb-status.is-warn { background: var(--info-subtle); padding: 8px 12px; border-radius: 8px; }
+.lb-rank, .lb-score { font-family: var(--font-mono); }
+.lb-row { min-height: 44px; border-radius: 8px; padding: 12px; gap: 16px; }
+@media (max-width: 1100px) { .lb-body { padding: 16px; } .lb-topbar { padding: 16px 16px 0; } }

@@ -470,8 +470,7 @@ function restoreProgress(entries) {
   }
 }
 
-function createBackupCard() {
-  const card = make('section', 'settings-card');
+function backupRow() {
   const status = make('span', 'settings-status');
   status.setAttribute('role', 'status');
   const file = make('input', 'hidden');
@@ -495,9 +494,8 @@ function createBackupCard() {
       status.textContent = t('Yedek yüklenemedi: kayıt yazılamadı. Eski ilerlemen korundu.');
     }
   });
-  const row = make('div', 'settings-actions');
-  row.append(
-    actionButton(t('Yedek indir'), 'duo-cyan', () => {
+  return settingRow(t('Yedek dosyası'), t('İlerlemeni bir dosyaya kaydet veya başka bilgisayara taşı.'),
+    actionButton(t('Yedek indir'), 'duo-ghost', () => {
       flushStudyTime();
       const entries = Object.keys(localStorage).filter((key) => !DEVICE_ONLY_KEYS.includes(key)).map((key) => [key, localStorage.getItem(key)]);
       const link = document.createElement('a');
@@ -510,12 +508,6 @@ function createBackupCard() {
     file,
     status,
   );
-  card.append(
-    make('h3', '', t('İlerleme yedeği')),
-    make('p', '', t('İlerlemeni bir dosyaya kaydet veya başka bilgisayara taşı.')),
-    row,
-  );
-  return card;
 }
 
 // ---------- Detaylı anlatım (guide) ----------
@@ -775,10 +767,53 @@ function renderAbout() {
 }
 document.getElementById('about-mail').addEventListener('click', () => window.pyquestAPI.openContact());
 
+// ---------- Ayar ekranı yapı taşları (panel, satır, anahtar, seçim düğmeleri) ----------
+function settingsPanel(title, extraClass = '') {
+  const panel = make('section', `set-panel${extraClass ? ` ${extraClass}` : ''}`);
+  panel.appendChild(make('h3', 'set-panel-title', title));
+  return panel;
+}
+
+function settingRow(title, caption, ...controls) {
+  const row = make('div', 'set-row');
+  const text = make('div', 'set-row-text');
+  text.appendChild(make('span', 'set-row-title', title));
+  // caption: metin ya da hazır bir öğe (ör. sonradan dolan durum yazısı).
+  if (caption) text.appendChild(typeof caption === 'string' ? make('span', 'set-row-caption', caption) : caption);
+  const side = make('div', 'set-row-control');
+  side.append(...controls);
+  row.append(text, side);
+  return row;
+}
+
+function settingToggle(label, isOn, onToggle) {
+  const button = make('button', 'set-toggle');
+  button.type = 'button';
+  button.setAttribute('role', 'switch');
+  button.setAttribute('aria-label', label);
+  const draw = () => button.setAttribute('aria-checked', String(Boolean(isOn())));
+  button.addEventListener('click', () => {
+    onToggle();
+    draw();
+  });
+  draw();
+  return button;
+}
+
+function segmentedButtons(label, options, current, onPick) {
+  const group = make('div', 'set-segmented');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', label);
+  options.forEach(([value, text]) => {
+    const button = actionButton(text, value === current ? 'duo-cyan' : 'duo-ghost', () => onPick(value));
+    button.setAttribute('aria-pressed', String(value === current));
+    group.appendChild(button);
+  });
+  return group;
+}
+
 // ---------- Tema ve ses ayarları ----------
-function createThemeCard() {
-  const card = make('section', 'settings-card');
-  card.append(make('h3', '', t('Tema')), make('p', '', t('Koyu ya da açık görünümü seç.')));
+function themePicker() {
   const grid = make('div', 'theme-grid');
   grid.setAttribute('role', 'group');
   grid.setAttribute('aria-label', t('Tema'));
@@ -787,55 +822,40 @@ function createThemeCard() {
     const button = make('button', 'theme-card');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(theme.id === current));
-    const [bg, surface, accent, line] = theme.swatch;
+    // Önizleme kendi temasının renklerini gösterir (diğer temayı da göstermesi gerekir).
+    const [bg, surface, accent] = theme.swatch;
     const preview = make('span', 'theme-preview');
     preview.style.background = bg;
-    preview.innerHTML = `<i style="left:8px;top:8px;bottom:8px;width:22%;background:${surface}"></i>`
-      + `<i style="left:30%;right:8px;top:8px;height:14px;background:${surface}"></i>`
-      + `<i style="left:30%;top:28px;width:34%;height:8px;background:${accent}"></i>`
-      + `<i style="left:30%;top:42px;width:22%;height:8px;background:${line}"></i>`;
-    button.append(preview, make('strong', '', LANG === 'en' ? theme.en : theme.name), make('small', '', LANG === 'en' ? theme.enDesc : theme.desc));
+    preview.innerHTML = `<i style="left:6px;top:6px;bottom:6px;width:22%;background:${surface}"></i>`
+      + `<i style="left:calc(22% + 12px);right:6px;top:8px;height:6px;border-radius:999px;background:${accent}"></i>`;
+    const text = make('span', 'theme-card-text');
+    text.append(make('strong', '', LANG === 'en' ? theme.en : theme.name), make('small', '', LANG === 'en' ? theme.enDesc : theme.desc));
+    button.append(preview, text, make('span', 'set-badge accent theme-selected', t('Seçili')));
     button.addEventListener('click', () => {
       applyTheme(theme.id);
       grid.querySelectorAll('.theme-card').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
     });
     grid.appendChild(button);
   });
-  card.appendChild(grid);
-  return card;
+  return grid;
 }
 
-function createSoundCard() {
-  const card = make('section', 'settings-card');
-  card.append(make('h3', '', t('Ses ve efektler')), make('p', '', t('Kod yazarken klavye sesi ve doğru cevap efektleri.')));
-
-  const volumeRow = make('div', 'range-row');
-  const volumeLabel = make('label', '', t('Ses seviyesi'));
-  volumeLabel.htmlFor = 'sfx-volume';
+function soundRows() {
   const volume = make('input');
   volume.type = 'range';
   volume.id = 'sfx-volume';
   volume.min = '0';
   volume.max = '100';
   volume.value = String(Math.round(SoundFX.getVolume() * 100));
+  volume.setAttribute('aria-label', t('Ses seviyesi'));
   volume.addEventListener('input', () => SoundFX.setVolume(Number(volume.value) / 100));
   volume.addEventListener('change', () => SoundFX.click());
-  volumeRow.append(volumeLabel, volume);
 
-  const typingRow = make('div', 'range-row');
-  const typingToggle = actionButton('', 'duo-ghost', () => {
-    SoundFX.setTyping(!SoundFX.isTyping());
-    drawTyping();
-  });
-  const drawTyping = () => {
-    typingToggle.textContent = t(SoundFX.isTyping() ? 'Klavye sesini kapat' : 'Klavye sesini aç');
-    typingToggle.setAttribute('aria-pressed', String(SoundFX.isTyping()));
-  };
-  drawTyping();
-  const keyboardLabel = make('label', '', t('Klavye türü'));
-  keyboardLabel.htmlFor = 'keyboard-select';
+  const typing = settingToggle(t('Klavye sesi'), () => SoundFX.isTyping(), () => SoundFX.setTyping(!SoundFX.isTyping()));
+
   const keyboard = make('select', 'theme-select');
   keyboard.id = 'keyboard-select';
+  keyboard.setAttribute('aria-label', t('Klavye türü'));
   const names = { mechanical: t('Mekanik'), soft: t('Yumuşak'), typewriter: t('Daktilo') };
   keyboard.innerHTML = SoundFX.keyboards.map((name) => `<option value="${name}">${names[name]}</option>`).join('');
   keyboard.value = SoundFX.getKeyboard();
@@ -846,8 +866,10 @@ function createSoundCard() {
   tryArea.placeholder = t('Buraya yazıp dene…');
   tryArea.setAttribute('aria-label', t('Klavye sesini dene'));
   tryArea.addEventListener('keydown', (event) => SoundFX.keyFromEvent(event));
-  typingRow.append(typingToggle, keyboardLabel, keyboard, tryArea);
 
-  card.append(volumeRow, typingRow);
-  return card;
+  return [
+    settingRow(t('Ses seviyesi'), '', volume),
+    settingRow(t('Klavye sesi'), t('Kod yazarken tuş sesi çalar.'), typing),
+    settingRow(t('Klavye türü'), '', keyboard, tryArea),
+  ];
 }

@@ -81,6 +81,18 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Sunucudaki dersler': 'Lessons on server',
   'Yenilen patron': 'Bosses defeated',
   'Arkadaş kodu': 'Friend code',
+  'Profili düzenle': 'Edit profile',
+  'Toplam {n} dersten': 'Out of {n} lessons',
+  'En uzun seri': 'Longest streak',
+  'Şu anki seri: {n} gün': 'Current streak: {n} days',
+  'Çalışma geçmişi': 'Study history',
+  'Son 12 hafta': 'Last 12 weeks',
+  'Az': 'Less',
+  'Çok': 'More',
+  'Rozetler': 'Badges',
+  'Başarımlar': 'Achievements',
+  '{a} / {b} açıldı': '{a} / {b} unlocked',
+  'Açıldı': 'Unlocked',
 });
 
 (function attachProfile(root, factory) {
@@ -571,43 +583,34 @@ if (typeof EN === 'object') Object.assign(EN, {
   }
 
   function achievementsSection() {
-    const box = el('section', 'pqp-section dash-card pqp-achievements');
+    const box = el('section', 'pqp-panel pqp-ach-panel');
     const lessonBadges = typeof BADGES !== 'undefined' ? BADGES : [];
-    const badgeChip = (b) => ({ title: lang() === 'en' && b.en ? b.en.title : b.title, html: Icn() ? Icn().badgeIcon(b.id, 22) : '', glyph: b.icon });
-    // achievements.js varsa ders rozetlerini de içeren tek kaynak odur ([{ id, date }]); yoksa yalnız BADGES.
-    let ids = null;
-    try { ids = root.PyQuestAchievements?.unlocked?.() || null; } catch (_) { ids = null; }
-    const chips = [];
-    if (Array.isArray(ids)) {
-      const defs = root.PyQuestAchievements.DEFS || [];
-      ids.forEach((a) => {
-        const id = a && typeof a === 'object' ? a.id : a;
-        const badge = lessonBadges.find((b) => b.id === id);
-        const def = defs.find((d) => d.id === id);
-        if (badge) chips.push(badgeChip(badge));
-        else if (def) chips.push({ title: tr(def.title), html: icon(def.icon, 16), glyph: '' });
-      });
-    } else if (typeof completedIds !== 'undefined') {
-      lessonBadges.filter((b) => { try { return b.check(completedIds); } catch (_) { return false; } }).forEach((b) => chips.push(badgeChip(b)));
+    let all = null;
+    try { all = root.PyQuestAchievements?.all?.() || null; } catch (_) { all = null; }
+    // achievements.js yoksa yalnız ders rozetleri.
+    if (!Array.isArray(all)) {
+      all = lessonBadges.map((b) => ({ id: b.id, kind: 'lesson', icon: '', title: b.title, desc: b.desc || '',
+        unlocked: typeof completedIds !== 'undefined' && (() => { try { return !!b.check(completedIds); } catch (_) { return false; } })() }));
     }
-    const head = el('div', 'pqp-section-head');
-    head.append(el('h3', 'pqp-card-title', tr('Kazanılan başarımlar')), el('span', 'pqp-hint', String(chips.length)));
+    all = all.filter((a) => a.unlocked).concat(all.filter((a) => !a.unlocked));
+    const open = all.filter((a) => a.unlocked).length;
+    const head = el('div', 'pqp-panel-head');
+    head.append(el('h3', '', tr('Başarımlar')), el('span', 'pqp-caption', tr('{a} / {b} açıldı', { a: open, b: all.length })));
     box.appendChild(head);
-    if (!chips.length) {
+    if (!all.length) {
       box.appendChild(el('p', 'pqp-empty', tr('İlk dersini bitirince ilk başarımın burada parlayacak.')));
       return box;
     }
-    const list = el('ul', 'pqp-ach-list');
-    chips.forEach((chip) => {
-      const li = el('li', 'pqp-ach');
+    const grid = el('ul', 'pqp-ach-grid');
+    all.forEach((a) => {
+      const li = el('li', `pqp-ach-tile ${a.unlocked ? 'is-open' : 'is-locked'}`);
       const ico = el('span', 'pqp-ach-icon');
       ico.setAttribute('aria-hidden', 'true');
-      if (chip.html) ico.innerHTML = chip.html; // Icons.badgeIcon: uygulamanın kendi SVG'si
-      else ico.textContent = chip.glyph || '';
-      li.append(ico, el('span', 'pqp-ach-name', chip.title));
-      list.appendChild(li);
+      ico.innerHTML = a.kind === 'lesson' ? (Icn() ? Icn().badgeIcon(a.id, 20) : '') : icon(a.icon, 20); // Icons: uygulamanın kendi SVG'si
+      li.append(ico, el('strong', 'pqp-ach-name', a.title), el('p', 'pqp-caption', a.desc), pill(a.unlocked ? 'success' : 'neutral', tr(a.unlocked ? 'Açıldı' : 'Kilitli')));
+      grid.appendChild(li);
     });
-    box.appendChild(list);
+    box.appendChild(grid);
     return box;
   }
 
@@ -705,23 +708,19 @@ if (typeof EN === 'object') Object.assign(EN, {
     return box;
   }
 
+  const pill = (tone, text) => el('span', `pqp-pill pqp-pill-${tone}`, text);
+
   function hero() {
     const xp = currentXp();
     const level = levelOf(xp);
     const rest = xp % XP_PER_LEVEL;
-    const card = el('section', 'pqp-hero');
+    const card = el('section', 'pqp-id');
     card.setAttribute('aria-label', tr('Profil'));
 
-    // XP halkası: avatarın çevresinde seviye ilerlemesi (dekoratif; erişilebilir değer aşağıdaki çubukta).
-    const ring = el('div', 'pqp-hero-ring');
-    ring.style.setProperty('--pqp-progress', `${(rest / XP_PER_LEVEL) * 100}%`);
-    const avatar = el('div', 'pqp-hero-avatar');
-    drawAvatar(avatar, 104);
-    const levelBadge = el('span', 'pqp-level-badge', String(level));
-    levelBadge.setAttribute('aria-hidden', 'true');
-    ring.append(avatar, levelBadge);
+    const avatar = el('div', 'pqp-id-avatar');
+    drawAvatar(avatar, 72);
 
-    const main = el('div', 'pqp-hero-main');
+    const main = el('div', 'pqp-id-main');
     const form = el('form', 'pqp-name-form');
     const label = el('label', 'sr-only pqp-sr', tr('Profil adı'));
     label.htmlFor = 'pqp-name-input';
@@ -737,58 +736,138 @@ if (typeof EN === 'object') Object.assign(EN, {
       input.value = profileName();
       announce(tr('Ad kaydedildi.'));
       avatar.textContent = '';
-      drawAvatar(avatar, 104);
+      drawAvatar(avatar, 72);
     });
 
-    const titleSlot = el('div', 'pqp-hero-title');
+    const hub = hubView();
+    const badges = el('div', 'pqp-id-badges');
+    badges.appendChild(pill('accent', tr('Seviye {n}', { n: level })));
+    if (hub && hub.league) badges.appendChild(pill('reward', tr('{name} Ligi', { name: lang() === 'en' ? hub.league.en : hub.league.tr })));
     const titleEl = titleNode(equipped('title'));
-    if (titleEl) titleSlot.appendChild(titleEl);
+    if (titleEl) { const slot = el('span', 'pqp-hero-title'); slot.appendChild(titleEl); badges.appendChild(slot); }
+    const nameRow = el('div', 'pqp-id-namerow');
+    nameRow.append(form, badges);
+    main.appendChild(nameRow);
 
-    const lvl = el('div', 'pqp-level');
-    lvl.append(el('strong', '', tr('Seviye {n}', { n: level })), el('span', '', tr('Sonraki seviyeye {n} XP', { n: XP_PER_LEVEL - rest })));
-    const bar = el('div', 'xp-bar-bg pqp-xp-bar');
+    if (hub && hub.friendCode) {
+      const meta = el('p', 'pqp-caption', `${tr('Arkadaş kodu')} `);
+      meta.appendChild(el('code', 'pqp-mono', hub.friendCode));
+      main.appendChild(meta);
+    }
+
+    const bar = el('div', 'pqp-xp-bar');
     bar.setAttribute('role', 'progressbar');
     bar.setAttribute('aria-label', tr('{n} XP', { n: xp }));
     bar.setAttribute('aria-valuemin', '0');
     bar.setAttribute('aria-valuemax', String(XP_PER_LEVEL));
     bar.setAttribute('aria-valuenow', String(rest));
-    const fill = el('div', 'xp-bar-fill');
+    const fill = el('div', 'pqp-xp-fill');
     fill.style.width = `${(rest / XP_PER_LEVEL) * 100}%`;
     bar.appendChild(fill);
+    main.append(bar, el('p', 'pqp-caption pqp-mono', `${fmtNum(rest)} / ${fmtNum(XP_PER_LEVEL)} XP · ${tr('Sonraki seviyeye {n} XP', { n: XP_PER_LEVEL - rest })}`));
 
-    const stats = el('dl', 'pqp-stats');
-    [[tr('PyCoin'), fmtNum(Eco() ? Eco().coins() : 0)], [tr('Toplam XP'), fmtNum(xp)]]
-      .forEach(([term, value]) => { const row = el('div'); row.append(el('dt', '', term), el('dd', '', value)); stats.appendChild(row); });
-    const coin = el('span', 'pq-coin');
-    coin.setAttribute('aria-hidden', 'true');
-    stats.querySelector('dd').prepend(coin, ' ');
+    const edit = el('button', 'pqp-btn', tr('Profili düzenle'));
+    edit.type = 'button';
+    edit.dataset.pqpId = 'edit-name';
+    edit.addEventListener('click', () => { input.focus(); input.select(); });
 
-    main.append(form, titleSlot, lvl, bar, stats);
+    card.append(avatar, main, edit);
+    return card;
+  }
 
-    const show = el('div', 'pqp-showcase');
-    show.appendChild(el('h3', '', tr('Vitrin')));
-    const shelf = el('ul', 'pqp-shelf');
+  // Dört özet kart; veri olmayan alt yazı çizilmez.
+  function statCards() {
+    const xp = currentXp();
+    const done = typeof completedIds !== 'undefined' && completedIds instanceof Set ? completedIds.size : 0;
+    const total = typeof LESSONS !== 'undefined' && Array.isArray(LESSONS) ? LESSONS.length : 0;
+    const streak = typeof getStreak === 'function' ? getStreak() : 0;
+    let best = 0;
+    try { best = Number(root.PyQuestAchievements?.bestStreak?.()) || 0; } catch (_) { best = 0; }
+    best = Math.max(best, streak);
+    const cards = [
+      [tr('Toplam XP'), fmtNum(xp), ''],
+      [tr('Tamamlanan ders'), fmtNum(done), total ? tr('Toplam {n} dersten', { n: total }) : ''],
+      [tr('En uzun seri'), tr('{n} gün', { n: best }), tr('Şu anki seri: {n} gün', { n: streak })],
+      [tr('PyCoin'), fmtNum(Eco() ? Eco().coins() : 0), '', 'reward'],
+    ];
+    const row = el('dl', 'pqp-stat-row');
+    cards.forEach(([term, value, cap, tone]) => {
+      const c = el('div', 'pqp-stat');
+      const dd = el('dd', `pqp-stat-value${tone ? ` is-${tone}` : ''}`, value);
+      c.append(el('dt', 'pqp-overline', term), dd);
+      if (cap) c.appendChild(el('dd', 'pqp-caption', cap));
+      row.appendChild(c);
+    });
+    return row;
+  }
+
+  // Son 12 hafta: pyquest_activity_v1 ({ 'YYYY-AA-GG': xp }); hiç etkinlik yoksa panel çizilmez.
+  function heatmapPanel() {
+    let map = {};
+    try { map = JSON.parse(root.localStorage.getItem('pyquest_activity_v1')) || {}; } catch (_) { map = {}; }
+    if (typeof map !== 'object') map = {};
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(today);
+    start.setDate(start.getDate() - ((today.getDay() + 6) % 7) - 77); // pazartesi başlar, 12 hafta
+    const days = [];
+    let max = 0;
+    for (let i = 0; i < 84; i += 1) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const v = d <= today ? Math.max(0, Number(map[key]) || 0) : null;
+      if (v > max) max = v;
+      days.push([key, v]);
+    }
+    if (!max) return null;
+    const box = el('section', 'pqp-panel');
+    const head = el('div', 'pqp-panel-head');
+    head.append(el('h3', '', tr('Çalışma geçmişi')), el('span', 'pqp-caption', tr('Son 12 hafta')));
+    const grid = el('div', 'pqp-heat');
+    grid.setAttribute('role', 'img');
+    grid.setAttribute('aria-label', tr('Çalışma geçmişi'));
+    days.forEach(([key, v]) => {
+      const lvl = v === null ? -1 : v === 0 ? 0 : Math.min(3, Math.ceil((v / max) * 3));
+      const cell = el('span', `pqp-heat-cell${lvl < 0 ? ' is-future' : ` lvl-${lvl}`}`);
+      if (lvl >= 0) cell.title = `${key} · ${fmtNum(v)} XP`;
+      grid.appendChild(cell);
+    });
+    const legend = el('div', 'pqp-heat-legend pqp-caption');
+    legend.appendChild(el('span', '', tr('Az')));
+    [0, 1, 2, 3].forEach((n) => legend.appendChild(el('span', `pqp-heat-cell lvl-${n}`)));
+    legend.appendChild(el('span', '', tr('Çok')));
+    box.append(head, grid, legend);
+    return box;
+  }
+
+  // Kazanılan rozetler: vitrindeki özel rozetler + açılan ders rozetleri.
+  function badgesPanel() {
+    const list = el('ul', 'pqp-badge-list');
     readShowcase().forEach((id) => {
-      const li = el('li', 'pqp-shelf-special');
       const item = getItem(id);
-      li.title = nameOf(item);
+      if (!item) return;
+      const li = el('li', 'pqp-pill pqp-pill-neutral');
       li.appendChild(Cos() && typeof Cos().badgeChip === 'function' ? Cos().badgeChip(id) : itemPreview(item));
-      shelf.appendChild(li);
+      li.appendChild(el('span', '', nameOf(item)));
+      list.appendChild(li);
     });
     if (typeof BADGES !== 'undefined' && typeof completedIds !== 'undefined') {
       BADGES.filter((b) => { try { return b.check(completedIds); } catch (_) { return false; } }).forEach((b) => {
-        const li = el('li', 'pqp-shelf-badge');
-        li.title = b.title;
-        li.setAttribute('aria-label', b.title);
-        li.innerHTML = Icn() ? Icn().badgeIcon(b.id, 20) : esc(b.icon || '');
-        shelf.appendChild(li);
+        const li = el('li', 'pqp-pill pqp-pill-accent');
+        const ico = el('span', 'pqp-pill-icon');
+        ico.setAttribute('aria-hidden', 'true');
+        ico.innerHTML = Icn() ? Icn().badgeIcon(b.id, 16) : esc(b.icon || ''); // Icons.badgeIcon: uygulamanın kendi SVG'si
+        li.append(ico, el('span', '', lang() === 'en' && b.en ? b.en.title : b.title));
+        list.appendChild(li);
       });
     }
-    if (!shelf.children.length) show.appendChild(el('p', 'pqp-empty', tr('Henüz sergilenecek rozet yok.')));
-    else show.appendChild(shelf);
-
-    card.append(ring, main, show);
-    return card;
+    if (!list.children.length) return null;
+    const box = el('section', 'pqp-panel');
+    const head = el('div', 'pqp-panel-head');
+    head.appendChild(el('h3', '', tr('Rozetler')));
+    box.append(head, list);
+    return box;
   }
 
   // ---------- Paylaşılabilir profil kartı (1200x630 PNG) ----------
@@ -1062,14 +1141,17 @@ if (typeof EN === 'object') Object.assign(EN, {
     liveRegion = el('p', 'pqp-sr');
     liveRegion.setAttribute('role', 'status');
     liveRegion.setAttribute('aria-live', 'polite');
-    body.append(liveRegion, hero());
+    const side = el('div', 'pqp-side');
+    [heatmapPanel(), badgesPanel()].forEach((p) => { if (p) side.appendChild(p); });
+    const cols = el('div', 'pqp-cols');
+    cols.appendChild(achievementsSection());
+    if (side.children.length) cols.appendChild(side);
+    body.append(liveRegion, hero(), statCards(), cols);
     const hub = hubSection();
     if (hub) body.appendChild(hub);
     if (!Cat()) body.appendChild(el('p', 'pqp-notice', tr('Kozmetik kataloğu yüklenemedi; yalnızca temel profil gösteriliyor.')));
     else {
-      const overview = el('div', 'pqp-overview');
-      overview.append(recentSection(), achievementsSection());
-      body.append(statsSection(), overview, rewardsSection(), slotSection('avatar', tr('Avatar'), tr('Baş harf')), slotSection('frame', tr('Çerçeveler'), tr('Çerçeve yok')),
+      body.append(statsSection(), recentSection(), rewardsSection(), slotSection('avatar', tr('Avatar'), tr('Baş harf')), slotSection('frame', tr('Çerçeveler'), tr('Çerçeve yok')),
         slotSection('title', tr('Unvanlar'), tr('Unvan yok')), showcaseSection());
     }
     host.append(top, body);

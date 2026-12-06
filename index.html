@@ -20,6 +20,9 @@
   <link rel="stylesheet" href="levelup.css" />
   <link rel="stylesheet" href="learnstats.css" />
   <link rel="stylesheet" href="path.css" />
+  <link rel="stylesheet" href="lesson.css" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-viewport">Ana içeriğe geç</a>
@@ -62,7 +65,6 @@
         <img class="brand-logo" src="icon.png" alt="" />
         <div class="brand-text">
           <h1>PyQuest</h1>
-          <span class="brand-sub">Python Akademisi</span>
         </div>
         <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Kenar çubuğunu daralt" aria-expanded="true" title="Kenar çubuğunu daralt">
           <span class="btn-ico" data-icon="chevLeft" data-size="16" aria-hidden="true"></span>
@@ -132,25 +134,17 @@
 
       <div class="rail-footer">
         <div class="hud-card" aria-label="İlerleme Özeti">
-          <div class="hud-row">
-            <span class="hud-label"><span class="hud-ico flame" data-icon="flame" data-size="14"></span> <span class="hud-name">Seri</span></span>
-            <strong id="hud-streak">0 Gün</strong>
+          <div class="hud-level-row">
+            <span class="hud-level-name"><span>Seviye</span> <strong id="hud-level">1</strong></span>
+            <span class="xp-meta" id="hud-xp-next">0 / 200 XP</span>
           </div>
-          <div class="hud-row" id="xp-target">
-            <span class="hud-label"><span class="hud-ico gem" data-icon="gem" data-size="14"></span> <span class="hud-name">XP</span></span>
-            <strong id="hud-xp">0</strong>
-          </div>
-          <div class="hud-row">
-            <span class="hud-label"><span class="hud-ico grad" data-icon="grad" data-size="14"></span> <span class="hud-name">Seviye</span></span>
-            <strong id="hud-level">1</strong>
-          </div>
-          <div class="hud-row">
-            <span class="hud-label"><span class="hud-ico pq-coin" aria-hidden="true"></span> <span class="hud-name">PyCoin</span></span>
-            <strong id="hud-coins">0</strong>
-          </div>
-          <div class="xp-meta"><span id="hud-xp-next">Sonraki seviyeye 200 XP</span></div>
-          <div class="xp-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" id="hud-xp-progressbar">
+          <div class="xp-bar-bg" role="progressbar" aria-label="Sonraki seviye" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" id="hud-xp-progressbar">
             <div class="xp-bar-fill" id="hud-xp-bar"></div>
+          </div>
+          <div class="hud-stats">
+            <div class="hud-stat"><strong id="hud-streak">0 Gün</strong><span class="hud-name">Seri</span></div>
+            <div class="hud-stat" id="xp-target"><strong id="hud-xp">0</strong><span class="hud-name">XP</span></div>
+            <div class="hud-stat hud-stat-coin"><strong id="hud-coins">0</strong><span class="hud-name">PyCoin</span></div>
           </div>
         </div>
 
@@ -183,12 +177,12 @@
 
       <!-- VIEW: DASHBOARD -->
       <section class="view active" id="view-dashboard" aria-label="Dashboard">
-        <header class="path-topbar">
-          <div>
-            <h2>Genel Bakış</h2>
-            <p id="dashboard-greeting">İlerleme ve çalışma hedeflerin</p>
+        <header class="dash-head">
+          <div class="dash-head-copy">
+            <h1 id="dashboard-greeting">Genel Bakış</h1>
+            <p id="dashboard-subtitle">İlerleme ve çalışma hedeflerin</p>
           </div>
-          <div class="path-stats">
+          <div class="dash-head-actions" id="dashboard-actions">
             <button class="duo-btn duo-ghost small-btn" id="cmd-trigger" title="Komut paleti (Ctrl+K)" aria-label="Ders ve ekran ara, Ctrl+K" aria-haspopup="dialog" aria-expanded="false">
               <span class="btn-ico" data-icon="search" data-size="14" aria-hidden="true"></span>
               <span>Ara</span>
@@ -196,7 +190,7 @@
             </button>
           </div>
         </header>
-        <div class="dashboard-grid" id="dashboard-grid"></div>
+        <div class="dash-body" id="dashboard-grid"></div>
       </section>
 
       <!-- VIEW: SKILL PATH -->
@@ -287,21 +281,26 @@
             <span class="btn-ico" data-icon="arrowLeft" data-size="14"></span>
             <span>Geri</span>
           </button>
-          <div class="lesson-progress-wrap">
-            <div class="lesson-progress-track">
-              <div class="lesson-progress-fill" id="lesson-step-bar"></div>
-            </div>
-            <span class="step-label" id="lesson-step-label">Adım 1/3</span>
+          <div class="lesson-head-title">
+            <span class="lesson-overline" id="lesson-chapter-badge">Bölüm</span>
+            <h2 id="lesson-title">Ders Başlığı</h2>
           </div>
-          <div class="lesson-hud-mini">
-            <span class="badge-pill" id="lesson-chapter-badge">Beginner</span>
-            <span class="xp-pill" id="lesson-xp-pill">+50 XP</span>
+          <div class="lesson-head-side">
+            <div class="lesson-progress-wrap">
+              <span class="step-label" id="lesson-step-label">Adım 1/3</span>
+              <div class="lesson-progress-track">
+                <div class="lesson-progress-fill" id="lesson-step-bar"></div>
+              </div>
+            </div>
+            <span class="lesson-badge reward" id="lesson-xp-pill">+50 XP</span>
           </div>
         </header>
         <div class="studio-grid">
-          <!-- Left: Theory + Quiz -->
-          <div class="studio-left">
-            <h2 id="lesson-title">Ders Başlığı</h2>
+          <!-- Left: Açıklama + alıştırma -->
+          <div class="studio-left lesson-panel">
+            <div class="lesson-panel-head">
+              <h3 class="lesson-panel-title">Açıklama</h3>
+            </div>
             <div class="step-tabs" role="tablist" aria-label="Ders adımları">
               <button type="button" role="tab" id="step-tab-learn" data-lesson-step="learn" aria-selected="true" aria-controls="lesson-meta lesson-desc lesson-guide" tabindex="0">1. Öğren</button>
               <button type="button" role="tab" id="step-tab-practice" data-lesson-step="practice" aria-selected="false" aria-controls="exercise-host" tabindex="-1">2. Alıştır</button>
@@ -336,13 +335,12 @@
             <button class="duo-btn duo-cyan" id="to-practice" type="button">Alıştırmaya geç</button>
             <div id="exercise-host" role="tabpanel" aria-labelledby="step-tab-practice"></div>
           </div>
-          <!-- Right: Code Editor + Terminal -->
+          <!-- Right: görev (editör) + çıktı -->
           <div class="studio-right" id="lesson-code-panel" role="tabpanel" aria-labelledby="step-tab-code">
+            <div class="ide-box">
+            <section class="lesson-panel lesson-task-panel">
             <div class="task-banner">
-              <div class="task-title">
-                <span class="btn-ico" data-icon="target" data-size="14"></span>
-                <span>Kodlama Görevi</span>
-              </div>
+              <h3 class="task-title">Kodlama Görevi</h3>
               <p id="lesson-task"></p>
               <p class="task-criteria" id="lesson-criteria"></p>
               <div class="task-helpers">
@@ -360,42 +358,39 @@
               </div>
               <pre class="hint-box hidden" id="hint-box"></pre>
             </div>
-            <div class="ide-box">
-              <div class="ide-toolbar">
-                <div class="ide-tabs">
-                  <span class="ide-tab active">
-                    <span class="btn-ico" data-icon="fileCode" data-size="14"></span>
-                    <span id="lesson-filename">main.py</span>
-                  </span>
-                  <span class="ide-shortcut">Ctrl+Enter → Çalıştır</span>
-                  <span class="ide-shortcut tab-hint" id="lesson-editor-hint" aria-live="polite">Esc, sonra Tab → editörden çık</span>
+              <div class="lesson-editor">
+                <div class="ide-toolbar">
+                  <span class="ide-tab active"><span id="lesson-filename">main.py</span></span>
+                  <span class="ide-runtime" id="lesson-runtime">Python · Pyodide</span>
                 </div>
-                <div class="ide-btns">
-                  <button class="duo-btn duo-ghost small-btn" id="copy-lesson-code" type="button">Kodu kopyala</button>
-                  <button class="duo-btn duo-ghost small-btn" id="reset-code">
-                    <span class="btn-ico" data-icon="replay" data-size="12" aria-hidden="true"></span>
-                    <span>Sıfırla</span>
-                  </button>
-                  <button class="duo-btn duo-cyan small-btn" id="run-code">
-                    <span class="btn-ico" data-icon="play" data-size="12" aria-hidden="true"></span>
-                    <span>Çalıştır</span>
-                  </button>
+                <div class="editor-wrap">
+                  <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
+                  <div class="code-surface">
+                    <pre class="code-highlight" id="code-highlight" aria-hidden="true"></pre>
+                    <textarea id="code-editor" spellcheck="false" aria-label="Kod editörü" aria-describedby="lesson-editor-hint"></textarea>
+                  </div>
                 </div>
               </div>
-              <div class="editor-wrap">
-                <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
-                <div class="code-surface">
-                  <pre class="code-highlight" id="code-highlight" aria-hidden="true"></pre>
-                  <textarea id="code-editor" spellcheck="false" aria-label="Kod editörü" aria-describedby="lesson-editor-hint"></textarea>
-                </div>
+              <div class="lesson-actions">
+                <button class="duo-btn duo-cyan" id="run-code">
+                  <span class="btn-ico" data-icon="play" data-size="12" aria-hidden="true"></span>
+                  <span>Çalıştır</span>
+                </button>
+                <button class="duo-btn duo-ghost lesson-ghost" id="reset-code">
+                  <span class="btn-ico" data-icon="replay" data-size="12" aria-hidden="true"></span>
+                  <span>Sıfırla</span>
+                </button>
+                <button class="duo-btn duo-ghost lesson-ghost" id="copy-lesson-code" type="button">Kodu kopyala</button>
+                <span class="lesson-actions-spacer"></span>
+                <span class="ide-shortcut tab-hint" id="lesson-editor-hint" aria-live="polite">Esc, sonra Tab → editörden çık</span>
+                <span class="ide-shortcut lesson-kbd">Ctrl + Enter</span>
               </div>
+              <p class="execution-note">Yalnızca anladığın veya güvendiğin kodu çalıştır.</p>
+            </section>
               <div class="editor-terminal-splitter" id="lesson-terminal-splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="120" aria-valuemax="360" aria-valuenow="180" aria-label="Terminal panelinin yüksekliğini ayarla"></div>
-              <div class="terminal-box">
+              <section class="lesson-panel terminal-box">
                 <div class="terminal-head">
-                  <span class="head-title">
-                    <span class="btn-ico" data-icon="terminal" data-size="12"></span>
-                    <span>TERMINAL</span>
-                  </span>
+                  <h3 class="head-title">Çıktı</h3>
                   <span class="term-status" id="term-status" aria-live="polite">Hazır</span>
                 </div>
                 <div class="terminal-body">
@@ -413,20 +408,25 @@
                     </div>
                   </div>
                 </div>
-              </div>
-              <p class="execution-note">Yalnızca anladığın veya güvendiğin kodu çalıştır.</p>
+              </section>
             </div>
             <div class="victory-bar hidden" id="victory-bar">
               <div>
                 <strong>Tebrikler, görev tamam!</strong>
                 <span id="victory-msg">Görevi başarıyla tamamladın!</span>
               </div>
-              <button class="duo-btn duo-cyan small-btn" id="next-lesson-btn">
-                <span>Sonraki Ders</span>
-                <span class="btn-ico" data-icon="arrowRight" data-size="14"></span>
-              </button>
             </div>
           </div>
+        </div>
+        <div class="lesson-footer">
+          <button class="duo-btn duo-ghost" id="prev-lesson-btn" type="button">
+            <span class="btn-ico" data-icon="arrowLeft" data-size="14"></span>
+            <span>Önceki ders</span>
+          </button>
+          <button class="duo-btn duo-cyan" id="next-lesson-btn" type="button">
+            <span>Sonraki ders</span>
+            <span class="btn-ico" data-icon="arrowRight" data-size="14"></span>
+          </button>
         </div>
       </section>
 
@@ -646,13 +646,13 @@ for i in range(1, 6):
 
       <!-- VIEW: SETTINGS -->
       <section class="view" id="view-settings" aria-label="Ayarlar">
-        <header class="path-topbar">
-          <div>
+        <div class="settings-page">
+          <header class="settings-head">
             <h2>Ayarlar</h2>
-            <p>Uygulama tercihlerini yönet</p>
-          </div>
-        </header>
-        <div class="settings-scroll" id="settings-scroll"></div>
+            <p>Görünüm, dil, ses ve verilerin. Değişiklikler anında kaydedilir.</p>
+          </header>
+          <div class="settings-scroll" id="settings-scroll"></div>
+        </div>
       </section>
 
     </main>

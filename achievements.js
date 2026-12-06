@@ -508,9 +508,16 @@ if (typeof EN === 'object') Object.assign(EN, {
     if (lastGrid && lastGrid.isConnected && lastGrid.offsetParent !== null) render(lastGrid);
   }
 
+  // Profil ekranı için: tüm başarımlar (kilitli dahil) ve kaydedilmiş en uzun seri.
+  function all() {
+    const { data, items } = list();
+    return items.map((a) => ({ id: a.id, kind: a.kind, icon: a.kind === 'lesson' ? '' : a.def.icon, title: nameOf(a), desc: descOf(a), unlocked: !!data.unlocked[a.id] }));
+  }
+  function bestStreak() { return list().data.best.streak || 0; }
+
   return {
     KEY, DEFS, COINS, LESSON_BADGES, RARITIES,
-    init, render, unlocked, counts, check,
+    init, render, unlocked, counts, check, all, bestStreak,
     normalize, recordEvent, evaluate, unlockNew, rewardFor, isNight, dateKey,
   };
 });
