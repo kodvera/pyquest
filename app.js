@@ -451,7 +451,12 @@ function createJourneyItem(lesson, localIdx, globalIdx, activeIdx, chapterTitle)
   if (isCurrent) meta.insertAdjacentHTML('beforeend', `<span class="journey-cta">${t('Başla')} ${Icons.svg('arrowRight', 14)}</span>`);
 
   card.append(icon, body, meta);
-  wrap.append(rail, card);
+  // Kartın karşı sütununda soluk büyük ders numarası (yalnız görsel)
+  const ghost = document.createElement('span');
+  ghost.className = 'journey-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.textContent = String(lesson.number).padStart(2, '0');
+  wrap.append(rail, card, ghost);
   return wrap;
 }
 
@@ -558,6 +563,11 @@ function renderPath() {
     const banner = document.createElement('section');
     banner.className = `chapter-banner chapter-hero${chPct === 100 ? ' complete' : ''}`;
     banner.style.setProperty('--chapter-accent', ch.color);
+    banner.dataset.n = String(chIdx + 1).padStart(2, '0');
+    const segments = chLessons.map((l) => {
+      const state = completedIds.has(l.id) ? 'done' : LESSONS.indexOf(l) === activeIdx ? 'current' : '';
+      return `<span class="${state}"></span>`;
+    }).join('');
     banner.innerHTML = `
       <div class="chapter-hero-copy">
         <div class="chapter-kicker-row">
@@ -573,12 +583,9 @@ function renderPath() {
         </div>
       </div>
       <div class="chapter-ring" role="img" aria-label="${t('Bölüm ilerlemesi yüzde {n}', { n: chPct })}">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <circle class="ring-track" cx="32" cy="32" r="27" />
-          <circle class="ring-fill" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${chPct} 100" />
-        </svg>
         <strong>${chPct}%</strong>
-      </div>`;
+      </div>
+      <div class="chapter-segments" aria-hidden="true">${segments}</div>`;
     pathContainer.appendChild(banner);
     banners.set(ch.id, banner);
 
