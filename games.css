@@ -115,7 +115,7 @@
 .game-stat.is-low .game-stat-value { color: var(--accent-danger); }
 .game-stat.is-hot { border-color: var(--accent-warning); }
 .game-stat.is-hot .game-stat-value { color: var(--accent-warning); }
-.game-track { height: 4px; border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }
+.game-track { height: 6px; border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }
 .game-track-fill { display: block; height: 100%; background: var(--accent-primary); transform-origin: left; transform: scaleX(0); transition: transform var(--dur-slow) var(--ease-out); }
 
 .game-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-surface); min-width: 0; }

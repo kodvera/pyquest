@@ -1,50 +1,45 @@
 /* ==========================================================================
-   PyQuest design system v5: "Karne"
-   A Turkish school report card at night: ink cover and paper. Progress is
-   official, ruled and earned. Ink surfaces in clear steps (rail < page <
-   sheet < raised), hairline rules instead of shadows, ballpoint-blue ink for
-   selection, primary action and progress.
-   Signature: the stamp (mühür), a double-ring crimson ink stamp pressed onto
-   finished things only. No side bars, no glow.
+   PyQuest design system v6: "Linear Precision x Premium Developer Experience"
+   Calm, precise, dense. Flat 1px-bordered surfaces in clear tonal steps
+   (sunken < canvas < surface < raised < hover); shadows only on floating
+   layers (menus, modals, toasts). One indigo accent for actions, selection
+   and progress; gold is reserved for rewards (XP, PyCoin, streak).
+   Inter for UI, JetBrains Mono for code. 4px grid.
    Two appearances only: dark (default) and light.
    ========================================================================== */
 :root {
-  /* 1. PRIMITIVES: eleven-step ink ramp, the only tonal source */
-  --ink-0: #07090D; --ink-1: #0B0E14; --ink-2: #10141C; --ink-3: #161B25;
-  --ink-4: #1E2430; --ink-5: #272E3B; --ink-6: #343C4B; --ink-7: #4A5262;
-  --ink-8: #6E747F; --ink-9: #A9A59C; --ink-10: #ECE8DF;
-  /* legacy primitive names, mapped onto the ramp */
-  --raw-ink-950: var(--ink-1); --raw-ink-925: #0D1016; --raw-ink-900: var(--ink-2);
-  --raw-ink-800: var(--ink-3); --raw-ink-700: var(--ink-4); --raw-ink-600: var(--ink-5);
-  --raw-text-100: #ECE8DF; --raw-text-300: #A9A59C; --raw-text-500: #8C887F;
-  --raw-accent: #6F9BF2; --raw-accent-hover: #8DB1F6; --raw-accent-ink: #0B1530;
-  --raw-green-500: #4FB286; --raw-amber-500: #D6A24A; --raw-red-500: #E5534B;
+  /* 1. PRIMITIVES: gray ramp, the only tonal source */
+  --gray-0: #08090A; --gray-50: #0D0E10; --gray-100: #121316; --gray-150: #17181C;
+  --gray-200: #1C1E23; --gray-300: #26282F; --gray-400: #343741; --gray-500: #555A68;
+  --gray-600: #7A7F8E; --gray-700: #9BA0AE; --gray-800: #C3C6D0; --gray-900: #E6E8ED;
+  --gray-950: #F7F8FA; --gray-1000: #FFFFFF;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 40px;
   --space-9: 48px; --space-10: 64px;
 
-  /* tag 4, control 6, card 8, panel/modal 10; pill only for tiny counters */
-  --radius-xs: 4px; --radius-sm: 4px; --radius-md: 6px;
-  --radius-lg: 8px; --radius-xl: 10px; --radius-full: 9999px;
+  /* control 8, card/panel 12, modal 16, badge pill */
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px;
+  --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
 
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif;
-  --font-display: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'JetBrains Mono', monospace;
+  --font-sans: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
 
-  /* Type scale ~1.2: 12 / 13 / 14 / 15 / 17 / 20 / 24 / 28; weights 400 / 600 (500 for in-between states) */
+  /* Type scale: 11 overline / 12 label / 13 small / 14 body / 16 H3 / 20 H2 / 24 H1 / 28 stat / 32 display */
   --text-xs: 12px;
   --text-sm: 13px;
   --text-base: 14px;
-  --text-md: 15px;
-  --text-lg: 17px;
+  --text-md: 16px;
+  --text-lg: 16px;
   --text-xl: 20px;
   --text-page: 24px;
   --text-2xl: 28px;
+  --text-display: 32px;
   --leading-tight: 1.25;
-  --leading-normal: 1.55;
-  --leading-relaxed: 1.65;
-  --tracking-display: -0.01em;  /* 24px and up only */
+  --leading-normal: 1.43;
+  --leading-relaxed: 1.6;
+  --tracking-display: -0.015em;  /* 20px and up */
   --weight-regular: 400; --weight-medium: 500; --weight-strong: 600;
 
   /* Motion: 150-220ms, one curve, transform / opacity / colour only */
@@ -52,111 +47,126 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* 2. SEMANTIC */
-  --bg-deep: var(--ink-1);      /* rail */
-  --bg-app: var(--ink-2);       /* page */
-  --bg-surface: var(--ink-3);   /* sheet / card */
-  --bg-elevated: var(--ink-4);  /* input, active row */
-  --bg-hover: var(--ink-5);
-  --bg-terminal: #0D1016;
-  --bg-input: var(--ink-4);
+  /* 2. SEMANTIC (dark) */
+  --bg-deep: var(--gray-50);       /* sunken: sidebar, code wells, inputs */
+  --bg-app: var(--gray-0);         /* canvas */
+  --bg-surface: var(--gray-100);   /* cards, panels */
+  --bg-elevated: var(--gray-150);  /* raised: secondary buttons, active row */
+  --bg-hover: var(--gray-200);
+  --bg-terminal: var(--gray-50);
+  --bg-input: var(--gray-50);
 
-  --text-primary: #ECE8DF;
-  --text-secondary: #A9A59C;
-  --text-muted: #928E85;
+  --text-primary: #F7F8FA;
+  --text-secondary: #9BA0AE;
+  --text-muted: #7A7F8E;
 
-  /* Rules: hairlines at 7 / 10 / 16% of paper-white */
-  --border-subtle: rgba(236, 232, 223, 0.07);
-  --border-default: rgba(236, 232, 223, 0.10);
-  --border-strong: rgba(236, 232, 223, 0.16);
-  --focus-ring: #8DB1F6;
-  /* No top light, no card shadow on ink: hairlines carry the structure. Never "none": used inside shadow lists. */
+  --border-subtle: #1C1E23;
+  --border-default: #26282F;
+  --border-strong: #343741;
+  --focus-ring: #8B93F0;
+  --ring: 0 0 0 3px rgba(139, 147, 240, 0.55);
+  /* Never "none": used inside shadow lists. Cards stay flat. */
   --highlight-top: 0 0 0 transparent;
   --shadow-card: 0 0 0 transparent;
 
-  /* Ballpoint-blue ink */
-  --accent-primary: #6F9BF2;
-  --accent-primary-hover: #8DB1F6;
-  --accent-ink: #0B1530;
+  /* Accent: actions, selection, progress */
+  --accent-primary: #6E78E8;
+  --accent-primary-hover: #8B93F0;
+  --accent-subtle: #1E2150;
+  --accent-text: #A9AFF5;
+  --accent-ink: #FFFFFF;
   --accent-blue: var(--accent-primary);
   --accent-blue-hover: var(--accent-primary-hover);
-  --accent-rgb: 111, 155, 242;
-  --accent-success: #4FB286;
-  --accent-success-light: #4FB286;
-  --accent-warning: #D6A24A;
-  --accent-danger: #E5534B;
-  --danger-text: #F08A84;
-  --coin: #D6A24A;
+  --accent-rgb: 110, 120, 232;
+  /* Status tones */
+  --accent-success: #4CC38A;
+  --accent-success-light: #4CC38A;
+  --success-subtle: #0E2A1E;
+  --accent-warning: #F0C24B;      /* reward: XP, PyCoin, streak */
+  --reward-subtle: #33270A;
+  --accent-danger: #F0716B;
+  --danger-subtle: #33120F;
+  --danger-text: #F0716B;
+  --accent-info: #5AA9F0;
+  --info-subtle: #0E2438;
+  --coin: #F0C24B;
 
-  /* Stamp crimson: the stamp only */
-  --stamp: #C2453B;
-  /* Mask: two concentric rings with tiny ink gaps + a drawn tick; no text */
-  --stamp-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23000'%3E%3Ccircle cx='32' cy='32' r='29' stroke-width='3' stroke-dasharray='41 1.5 27 2 46 1.2 33 2 29'/%3E%3Ccircle cx='32' cy='32' r='23' stroke-width='1.5' stroke-dasharray='33 1.5 44 1 39 2 25'/%3E%3Cpath d='M21 33.5l7.5 7.5L43.5 24' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Completion mark (replaces the retired stamp): success check badge */
+  --stamp: var(--accent-success);
+  --stamp-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000'%3E%3Ccircle cx='12' cy='12' r='10' stroke-width='2'/%3E%3Cpath d='M7.5 12.5l3 3 6-6.5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  /* Primary action: paper-white with ink text */
-  --btn-primary-bg: #ECE8DF;
-  --btn-primary-bg-hover: #FFFFFF;
-  --btn-primary-text: #10141C;
+  /* Primary action: accent fill, white text */
+  --btn-primary-bg: #5A63D6;        /* white label on #6E78E8 is 3.8:1; darker fill passes AA */
+  --btn-primary-bg-hover: #5058C8;
+  --btn-primary-text: #FFFFFF;
 
-  /* The old signature is retired: side bars are banned. */
   --current-line: none;
 
-  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --scrim: rgba(7, 9, 13, 0.66);
+  /* Elevation: floating layers only */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-pop: var(--shadow-3);
+  --scrim: rgba(8, 9, 10, 0.66);
   --reward-glow: 0 0 0 1px var(--border-strong);
 
-  --rarity-common: #9baec4; --rarity-rare: #6f9cf2; --rarity-epic: #a48cf0; --rarity-legendary: #d9a84e;
-  --syn-kw: #b4a7f5; --syn-fn: #7fb3f0; --syn-str: #8fcf9c; --syn-num: #e0b872; --syn-cmt: #8a8f99;
+  --rarity-common: #9baec4; --rarity-rare: #6e78e8; --rarity-epic: #a48cf0; --rarity-legendary: #f0c24b;
+  --syn-kw: #b4a7f5; --syn-fn: #7fb3f0; --syn-str: #8fcf9c; --syn-num: #e0b872; --syn-cmt: #7a7f8e;
 
   /* 3. COMPONENT */
-  --sidebar-width: 248px;
+  --sidebar-width: 240px;
   --sidebar-collapsed: 64px;
   --topbar-height: 60px;
   --page-head-height: 76px;
   --btn-height: 36px;
-  --btn-height-sm: 32px;
+  --btn-height-sm: 28px;
   --node-size: 48px;
   --prose-width: 70ch;
 }
 
-/* Light: karne paper. Same structure; only tokens change. */
+/* Light: same structure; only tokens change. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-deep: #EEEBE3;
-  --bg-app: #F6F4EE;
+  --bg-deep: #E6E8ED;
+  --bg-app: #F7F8FA;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F0EDE6;
-  --bg-hover: #E8E4DB;
-  --bg-terminal: #FAF9F6;
+  --bg-elevated: #FFFFFF;
+  --bg-hover: #E6E8ED;
+  --bg-terminal: #F7F8FA;
   --bg-input: #FFFFFF;
-  --text-primary: #191C23;
-  --text-secondary: #4A4D55;
-  --text-muted: #65676E;
-  --border-subtle: rgba(25, 28, 35, 0.08);
-  --border-default: rgba(25, 28, 35, 0.12);
-  --border-strong: rgba(25, 28, 35, 0.18);
-  --focus-ring: #2350C4;
-  --highlight-top: 0 0 0 transparent;
-  --shadow-card: 0 1px 2px rgba(25, 28, 35, 0.05);
-  --accent-primary: #2350C4;
-  --accent-primary-hover: #1B3FA0;
-  --accent-ink: #FFFFFF;
-  --accent-blue: #2350C4;
-  --accent-blue-hover: #1B3FA0;
-  --accent-rgb: 35, 80, 196;
-  --accent-success: #1F7A4F;
-  --accent-success-light: #1F7A4F;
-  --accent-warning: #8F6210;
-  --accent-danger: #C2362F;
-  --danger-text: #C2362F;
-  --coin: #C29234;
-  --stamp: #A9352C;
-  --btn-primary-bg: #191C23;
-  --btn-primary-bg-hover: #2E323B;
-  --btn-primary-text: #FFFFFF;
-  --shadow-pop: 0 8px 24px rgba(25, 28, 35, 0.12);
-  --scrim: rgba(25, 28, 35, 0.32);
-  --rarity-common: #526780; --rarity-rare: #2350C4; --rarity-epic: #6d3fd6; --rarity-legendary: #8a5a05;
+  --text-primary: #08090A;
+  --text-secondary: #555A68;
+  --text-muted: #5F6474;       /* #7A7F8E fails AA on canvas and rail; darkened */
+  --border-subtle: #E6E8ED;
+  --border-default: #C3C6D0;
+  --border-strong: #9BA0AE;
+  --focus-ring: #5A63D6;
+  --ring: 0 0 0 3px rgba(90, 99, 214, 0.40);
+  --accent-primary: #5A63D6;
+  --accent-primary-hover: #484FB5;
+  --accent-subtle: #E8EAFD;
+  --accent-text: #5A63D6;
+  --accent-blue: #5A63D6;
+  --accent-blue-hover: #484FB5;
+  --accent-rgb: 90, 99, 214;
+  --accent-success: #1F8A59;
+  --accent-success-light: #1F8A59;
+  --success-subtle: #D8F2E5;
+  --accent-warning: #9A6F0B;
+  --reward-subtle: #FBF0D3;
+  --accent-danger: #C93B35;
+  --danger-subtle: #FADCDA;
+  --danger-text: #C93B35;
+  --accent-info: #2F7FCB;
+  --info-subtle: #D9EAFA;
+  --coin: #9A6F0B;
+  --btn-primary-bg: #5A63D6;
+  --btn-primary-bg-hover: #484FB5;
+  --shadow-1: 0 1px 2px rgba(8, 9, 10, 0.08);
+  --shadow-2: 0 4px 12px rgba(8, 9, 10, 0.10), 0 1px 2px rgba(8, 9, 10, 0.08);
+  --shadow-3: 0 16px 40px rgba(8, 9, 10, 0.16), 0 2px 6px rgba(8, 9, 10, 0.10);
+  --scrim: rgba(8, 9, 10, 0.32);
+  --rarity-common: #526780; --rarity-rare: #5A63D6; --rarity-epic: #6d3fd6; --rarity-legendary: #8a5a05;
   --syn-kw: #6e52bd; --syn-fn: #1f55b8; --syn-str: #2f7a3d; --syn-num: #8a5606; --syn-cmt: #6A6C73;
 }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -183,10 +193,10 @@
     color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
-/* The stamp (signature). Pressed once with a short scale-down and settle. */
+/* Completion mark: eased in once (scale + fade). */
 @keyframes pq-stamp-in {
-  from { transform: rotate(-8deg) scale(1.35); opacity: 0; }
-  to { transform: rotate(-8deg) scale(1); opacity: 0.9; }
+  from { transform: scale(1.35); opacity: 0; }
+  to { transform: scale(1); opacity: 0.9; }
 }
 
 /* Browser surfaces */
@@ -360,9 +370,9 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 }
 .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; color: var(--text-muted); }
 .nav-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
-/* Active: raised tint + full hairline + ink-blue icon. No side bar. */
-.nav-btn.active { background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-strong); font-weight: var(--weight-medium); }
-.nav-btn.active .nav-icon { color: var(--accent-primary); }
+/* Active: hover tint + primary text + accent-text icon. No side bar. */
+.nav-btn.active { background: var(--bg-hover); color: var(--text-primary); border-color: transparent; font-weight: var(--weight-medium); }
+.nav-btn.active .nav-icon { color: var(--accent-text); }
 .nav-btn.active::before { content: none; }
 .nav-btn:focus-visible { outline-offset: -2px; }
 
@@ -377,7 +387,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 .rail-footer { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); }
 
 .hud-card {
-  background: transparent;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
@@ -393,7 +403,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 .hud-name { white-space: nowrap; }
 .xp-meta { font-size: var(--text-xs); color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
 
-.xp-bar-bg { height: 4px; background: var(--bg-hover); border-radius: var(--radius-full); overflow: hidden; }
+.xp-bar-bg { height: 6px; background: var(--bg-hover); border-radius: var(--radius-full); overflow: hidden; }
 .xp-bar-fill, .xp-bar-fill.daily-fill {
   height: 100%; width: 0%;
   background: var(--accent-primary);
@@ -529,11 +539,11 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 .duo-ghost:hover { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text-primary); }
 .duo-ghost:disabled:hover { background: var(--bg-elevated); border-color: var(--border-default); }
 
-.danger-action, .duo-btn.danger-action { color: var(--danger-text); border-color: color-mix(in srgb, var(--danger-text) 35%, transparent); }
-.danger-action:hover:not(:disabled) { color: var(--danger-text); border-color: var(--danger-text); background: var(--bg-hover); }
+.danger-action, .duo-btn.danger-action { color: var(--danger-text); background: var(--danger-subtle); border-color: color-mix(in srgb, var(--danger-text) 40%, transparent); }
+.danger-action:hover:not(:disabled) { color: var(--danger-text); border-color: var(--danger-text); background: var(--danger-subtle); }
 
 .duo-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.duo-btn:disabled, .duo-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; }
+.duo-btn:disabled, .duo-btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; transform: none; }
 /* Loading: label keeps its width, a spinner sits on top (a real live indicator). */
 .duo-btn.is-loading, .duo-btn[aria-busy="true"] { position: relative; color: transparent !important; pointer-events: none; }
 .duo-btn.is-loading::after, .duo-btn[aria-busy="true"]::after {
@@ -648,7 +658,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 }
 
 .chapter-progress-row { display: flex; align-items: center; gap: var(--space-3); }
-.chapter-progress-track { flex: 1; height: 4px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-hover); }
+.chapter-progress-track { flex: 1; height: 6px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-hover); }
 .chapter-progress-fill { height: 100%; border-radius: inherit; background: var(--chapter-accent, var(--accent-primary)); transition: width var(--dur-mid) var(--ease-out); }
 .chapter-progress-text { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
@@ -768,7 +778,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
   box-shadow: none;
   transition: var(--transition-ui);
 }
-.journey-card:hover { background: var(--bg-elevated); border-color: var(--border-default); }
+.journey-card:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
 .journey-card:active { transform: var(--press); }
 .journey-icon {
   width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center;
@@ -813,7 +823,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 .exam-card.passed { border-style: solid; border-color: color-mix(in srgb, var(--accent-success) 45%, transparent); }
 .exam-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: grid; place-items: center; color: var(--text-secondary); background: var(--bg-elevated); }
 .exam-card.passed .exam-icon { color: var(--accent-success); }
-.exam-progress { height: 4px; margin-bottom: var(--space-4); border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }
+.exam-progress { height: 6px; margin-bottom: var(--space-4); border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }
 .exam-progress div { height: 100%; background: var(--accent-primary); transition: width var(--dur-slow) var(--ease-out); }
 .exam-result { align-items: center; text-align: center; }
 .exam-result .chapter-ring { width: 112px; height: 112px; }
@@ -822,7 +832,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 /* ========================= LESSON STUDIO ========================= */
 .lesson-topbar { padding: 0 var(--space-5); }
 .lesson-progress-wrap { flex: 1; display: flex; align-items: center; gap: var(--space-3); }
-.lesson-progress-track { flex: 1; height: 4px; background: var(--bg-hover); border-radius: var(--radius-full); overflow: hidden; }
+.lesson-progress-track { flex: 1; height: 6px; background: var(--bg-hover); border-radius: var(--radius-full); overflow: hidden; }
 .lesson-progress-fill {
   height: 100%; width: 33%;
   background: var(--accent-primary);
@@ -833,9 +843,9 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 
 .lesson-hud-mini { display: flex; gap: var(--space-2); }
 .badge-pill {
-  padding: 2px var(--space-2); border-radius: var(--radius-sm);
+  padding: 2px var(--space-2); border-radius: var(--radius-full);
   font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums;
-  background: transparent; color: var(--text-secondary); border: 1px solid var(--border-default);
+  background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-default);
 }
 
 .studio-grid { flex: 1; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); overflow: hidden; }
@@ -1200,7 +1210,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
   display: flex; flex-direction: column; gap: var(--card-inner-gap);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
-.dash-card:hover { border-color: var(--border-default); transform: none; }
+.dash-card:hover { border-color: var(--border-strong); transform: none; }
 .dash-card.span-2 { grid-column: span 2; }
 .dash-card.span-3 { grid-column: span 3; }
 
@@ -1259,7 +1269,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
   border-radius: var(--radius-lg); padding: var(--space-4);
   cursor: pointer; transition: var(--transition-ui);
 }
-.resume-card:hover { background: var(--bg-elevated); border-color: var(--border-default); }
+.resume-card:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
 .resume-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .resume-ico {
   width: 44px; height: 44px; border-radius: var(--radius-md);
@@ -1275,8 +1285,8 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 .chapter-progress-name { color: var(--text-secondary); font-size: var(--text-meta); }
 .chapter-progress-count { color: var(--text-muted); font-size: var(--text-xs); text-align: right; font-variant-numeric: tabular-nums; }
 .course-progress-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) 0; color: var(--text-secondary); font-size: var(--text-meta); }
-.course-progress-row .xp-bar-bg { grid-column: 1 / -1; height: 4px; }
-.goal-progress-track { height: 4px; margin-top: var(--space-1); overflow: hidden; border-radius: var(--radius-full); background: var(--bg-hover); }
+.course-progress-row .xp-bar-bg { grid-column: 1 / -1; height: 6px; }
+.goal-progress-track { height: 6px; margin-top: var(--space-1); overflow: hidden; border-radius: var(--radius-full); background: var(--bg-hover); }
 .goal-progress-track > div { height: 100%; border-radius: inherit; background: var(--accent-primary); transition: width var(--dur-mid) var(--ease-out); }
 
 /* Dashboard composition (CSS only; DOM order: continue, 4 stats, daily goal, quests, week, chapters).
@@ -1410,7 +1420,7 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
   opacity: 0; animation: kFadeIn var(--dur-mid) var(--ease-out) forwards;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
-.badge-card:hover { border-color: var(--border-default); transform: none; }
+.badge-card:hover { border-color: var(--border-strong); transform: none; }
 .badge-card.locked { opacity: .6; }
 .badge-card.unlocked { border-color: var(--border-default); box-shadow: none; }
 
@@ -1530,12 +1540,12 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 .celebrate-card { width: min(420px, 92vw); padding: var(--space-7) var(--space-6) var(--space-6); text-align: center; border-radius: var(--radius-xl); border: 1px solid var(--border-default); background: var(--bg-surface); box-shadow: var(--shadow-pop); animation: celebrateIn var(--dur-slow) var(--ease-out); }
 @keyframes celebrateIn { from { transform: translateY(8px); opacity: 0; } }
 .celebrate-ring { position: relative; width: 88px; height: 88px; margin: 0 auto var(--space-4); display: grid; place-items: center; color: transparent; background: none; box-shadow: none; }
-/* The stamp replaces the trophy: pressed once when the dialog opens. */
+/* Success check mark replaces the trophy: eased in when the dialog opens. */
 .celebrate-ring > * { visibility: hidden; }
 .celebrate-ring::after {
   content: ''; position: absolute; inset: 0;
   background: var(--stamp); -webkit-mask: var(--stamp-mark) center / contain no-repeat; mask: var(--stamp-mark) center / contain no-repeat;
-  transform: rotate(-8deg); opacity: 0.9;
+  opacity: 0.9;
   animation: pq-stamp-in var(--dur-mid) var(--ease-out) 120ms both;
 }
 @keyframes ringPulse { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1647,3 +1657,10 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
   .celebrate-ring::after { animation: none; }
 }
 :root.reduce-motion .celebrate-ring::after { animation: none; }
+
+/* Inputs: accent border + focus ring; error = danger border */
+:is(.settings-row input, .theme-select, .input-row input, .command-dialog input, .lb-input):focus,
+:is(.settings-row input, .theme-select, .input-row input, .command-dialog input, .lb-input):focus-visible {
+  outline: none; border-color: var(--accent-primary); box-shadow: var(--ring);
+}
+:is(input, textarea, select)[aria-invalid="true"], :is(input, textarea, select).is-invalid { border-color: var(--accent-danger); }

@@ -40,7 +40,7 @@
 .ach-card.is-unlocked::after {
   content: ''; position: absolute; right: 12px; bottom: 12px; width: 22px; height: 22px; pointer-events: none;
   background: var(--stamp); -webkit-mask: var(--stamp-mark) center/contain no-repeat; mask: var(--stamp-mark) center/contain no-repeat;
-  transform: rotate(-8deg); opacity: .9;
+  opacity: .9;
 }
 /* Nadirlik rengi temaya bağlı token'dan (açık temada koyulaşır); JS'in satır içi hex'i yerine. */
 :is(.ach-card, .ach-detail).rarity-common { --ach-rarity: var(--rarity-common) !important; }

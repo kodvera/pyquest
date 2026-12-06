@@ -59,7 +59,7 @@
 .chapter-done-badge::before {
   content: ''; flex: none; width: 22px; height: 22px;
   background: var(--stamp); -webkit-mask: var(--stamp-mark) center / contain no-repeat; mask: var(--stamp-mark) center / contain no-repeat;
-  transform: rotate(-8deg); opacity: 0.9;
+  opacity: 0.9;
 }
 /* Bölüm yeni tamamlandı: tek seferlik çizgi vurgusu, parıltı yok. */
 .chapter-hero.just-completed { animation: pathChapterDone 1.2s var(--ease-out); }
@@ -98,7 +98,7 @@
 .journey-item.done .journey-card::after {
   content: ''; position: absolute; top: var(--space-2); right: var(--space-3); width: 28px; height: 28px; pointer-events: none;
   background: var(--stamp); -webkit-mask: var(--stamp-mark) center / contain no-repeat; mask: var(--stamp-mark) center / contain no-repeat;
-  transform: rotate(-8deg); opacity: 0.9;
+  opacity: 0.9;
 }
 .journey-item.done .journey-dot { color: var(--bg-deep); background: var(--accent-success); border-color: transparent; box-shadow: none; }
 .journey-item.done .journey-icon { color: var(--accent-success); background: var(--bg-elevated); border-color: var(--border-default); }
@@ -171,7 +171,7 @@
   grid-area: lvl; align-self: end; margin: 0 0 2px 44px; line-height: 16px; text-align: left; pointer-events: none;
 }
 /* Parçalı XP çubuğu */
-.hud-card .xp-bar-bg { height: 5px; border-radius: 2px; }
+.hud-card .xp-bar-bg { height: 6px; border-radius: var(--radius-full); }
 .hud-card .xp-bar-fill { border-radius: 2px; background: repeating-linear-gradient(90deg, var(--accent-primary) 0 10px, transparent 10px 12px); }
 /* Seri / XP / PyCoin: değer üstte, ad altta */
 .app-shell:not(.sidebar-collapsed) .hud-card .hud-row:not(:nth-child(3)) { flex-direction: column-reverse; justify-content: center; gap: 0; text-align: center; }
@@ -243,12 +243,12 @@
 .journey-card:hover { transform: translateY(-2px); }
 .journey-card:active { transform: translateY(0) scale(0.99); }
 .journey-item.current .journey-card {
-  border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14), 0 16px 32px -20px rgba(0, 0, 0, 0.6);
+  border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
 }
 .journey-item.current .journey-body strong { font-size: var(--text-lg); }
 .journey-item:not(.done) .journey-xp { color: var(--coin); border-color: color-mix(in srgb, var(--coin) 35%, transparent); }
 .journey-item.done .journey-card::after { transition: transform var(--dur-mid) var(--ease-out); }
-.journey-item.done .journey-card:hover::after { transform: rotate(-2deg) scale(1.08); }
+.journey-item.done .journey-card:hover::after { transform: scale(1.08); }
 .journey-item.done .journey-card { background: transparent; }
 @container (max-width: 640px) {
   .journey-item { grid-template-columns: 56px minmax(0, 1fr); }
@@ -277,7 +277,7 @@
 .path-sidebar .side-meta { font-family: var(--font-mono); }
 /* Günlük hedef: onluk çentikli çubuk */
 .path-sidebar .xp-bar-bg {
-  height: 8px; border-radius: 2px;
+  height: 6px; border-radius: var(--radius-full);
   background: repeating-linear-gradient(90deg, var(--bg-hover) 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
 }
 .path-sidebar .daily-fill { border-radius: 2px; background: var(--coin); }

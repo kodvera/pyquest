@@ -36,7 +36,7 @@
 .quest-card.is-done::after {
   content: ''; position: absolute; top: 14px; right: 16px; width: 26px; height: 26px; pointer-events: none;
   background: var(--stamp); -webkit-mask: var(--stamp-mark) center/contain no-repeat; mask: var(--stamp-mark) center/contain no-repeat;
-  transform: rotate(-8deg); opacity: .9;
+  opacity: .9;
 }
 .quest-card-head { display: flex; align-items: flex-start; gap: var(--space-3); }
 .quest-icon { display: inline-flex; flex: none; color: var(--text-secondary); }

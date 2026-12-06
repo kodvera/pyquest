@@ -1,162 +1,32 @@
 ---
 name: PyQuest
-description: Karne, a school report card at night. Ruled ink sheets, hairlines, one ballpoint-blue accent and a crimson stamp for what is earned.
+description: "Linear Precision x Premium Developer Experience". Flat 1px-bordered dark surfaces, one indigo accent, gold only for rewards, Inter + JetBrains Mono, 4px grid. Replaces the retired Karne (ink and paper) language.
+tokens: styles.css (:root and :root[data-theme="light"]) is the source of truth
 colors:
-  ink-0: "#07090D"
-  ink-1-rail: "#0B0E14"
-  ink-2-page: "#10141C"
-  ink-3-sheet: "#161B25"
-  ink-4-raised: "#1E2430"
-  ink-5-hover: "#272E3B"
-  ink-6: "#343C4B"
-  ink-7: "#4A5262"
-  ink-8: "#6E747F"
-  paper-text: "#ECE8DF"
-  paper-text-secondary: "#A9A59C"
-  paper-text-muted: "#928E85"
-  ballpoint-blue: "#6F9BF2"
-  ballpoint-blue-hover: "#8DB1F6"
-  ballpoint-ink: "#0B1530"
-  stamp-crimson: "#C2453B"
-  success: "#4FB286"
-  warning-coin: "#D6A24A"
-  danger: "#E5534B"
-  danger-text: "#F08A84"
-  karne-paper-page: "#F6F4EE"
-  karne-paper-sheet: "#FFFFFF"
-  karne-paper-rail: "#EEEBE3"
-  karne-paper-raised: "#F0EDE6"
-  karne-paper-hover: "#E8E4DB"
-  karne-ink-text: "#191C23"
-  karne-ink-text-secondary: "#4A4D55"
-  karne-ink-text-muted: "#65676E"
-  ballpoint-blue-light: "#2350C4"
-  ballpoint-blue-light-hover: "#1B3FA0"
-  stamp-crimson-light: "#A9352C"
-  success-light: "#1F7A4F"
-  warning-light: "#8F6210"
-  danger-light: "#C2362F"
-typography:
-  page-title:
-    fontFamily: "Segoe UI Variable Display, Segoe UI Variable, Segoe UI, system-ui, sans-serif"
-    fontSize: "24px"
-    fontWeight: 600
-    lineHeight: 1.25
-    letterSpacing: "-0.01em"
-  hero-title:
-    fontFamily: "Segoe UI Variable Display, Segoe UI Variable, Segoe UI, system-ui, sans-serif"
-    fontSize: "28px"
-    fontWeight: 600
-    lineHeight: 1.25
-    letterSpacing: "-0.01em"
-  title:
-    fontFamily: "Segoe UI Variable Display, Segoe UI Variable, Segoe UI, system-ui, sans-serif"
-    fontSize: "20px"
-    fontWeight: 600
-    lineHeight: 1.25
-  section:
-    fontFamily: "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Inter, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 600
-    lineHeight: 1.55
-  body:
-    fontFamily: "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Inter, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: 1.55
-  lesson-prose:
-    fontFamily: "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Inter, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 400
-    lineHeight: 1.65
-  meta:
-    fontFamily: "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Inter, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: 1.55
-  caption:
-    fontFamily: "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Inter, system-ui, sans-serif"
-    fontSize: "12px"
-    fontWeight: 400
-    lineHeight: 1.55
-  code:
-    fontFamily: "Cascadia Code, Cascadia Mono, Consolas, JetBrains Mono, monospace"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: 1.55
-rounded:
-  xs: "4px"
-  md: "6px"
-  lg: "8px"
-  xl: "10px"
-  full: "9999px"
-spacing:
-  1: "4px"
-  2: "8px"
-  3: "12px"
-  4: "16px"
-  5: "20px"
-  6: "24px"
-  7: "32px"
-  8: "40px"
-  9: "48px"
-  10: "64px"
-components:
-  button-primary:
-    backgroundColor: "{colors.paper-text}"
-    textColor: "{colors.ink-2-page}"
-    rounded: "{rounded.md}"
-    height: "36px"
-    padding: "0 16px"
-  button-primary-hero:
-    backgroundColor: "{colors.paper-text}"
-    textColor: "{colors.ink-2-page}"
-    rounded: "{rounded.md}"
-    height: "40px"
-    padding: "0 20px"
-  button-secondary:
-    backgroundColor: "{colors.ink-4-raised}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.md}"
-    height: "36px"
-    padding: "0 16px"
-  nav-item:
-    textColor: "{colors.paper-text-secondary}"
-    rounded: "{rounded.md}"
-    height: "32px"
-    padding: "0 8px"
-  nav-item-active:
-    backgroundColor: "{colors.ink-4-raised}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.md}"
-    height: "32px"
-  sheet:
-    backgroundColor: "{colors.ink-3-sheet}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.lg}"
-    padding: "20px"
-  sheet-hero:
-    backgroundColor: "{colors.ink-3-sheet}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.xl}"
-    padding: "32px"
-  tab-group:
-    backgroundColor: "{colors.ink-3-sheet}"
-    rounded: "{rounded.lg}"
-    padding: "3px"
-  tab-active:
-    backgroundColor: "{colors.ink-4-raised}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.md}"
-    height: "32px"
-    padding: "0 12px"
-  input:
-    backgroundColor: "{colors.ink-4-raised}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.md}"
-    height: "32px"
-    padding: "0 12px"
+  canvas: "#08090A"
+  sunken: "#0D0E10"
+  surface: "#121316"
+  raised: "#17181C"
+  hover: "#1C1E23"
+  border-subtle: "#1C1E23"
+  border-default: "#26282F"
+  border-strong: "#343741"
+  text-primary: "#F7F8FA"
+  text-secondary: "#9BA0AE"
+  text-muted: "#7A7F8E"
+  accent: "#6E78E8"
+  accent-hover: "#8B93F0"
+  accent-subtle: "#1E2150"
+  accent-text: "#A9AFF5"
+  reward: "#F0C24B"
+  success: "#4CC38A"
+  danger: "#F0716B"
+  info: "#5AA9F0"
+radius: "control 8, card 12, modal 16, badge 999"
+elevation: "shadows only on floating layers (menus, modals, toasts); cards flat with 1px borders"
 ---
+
+> Note: the sections below still describe the retired Karne language (ink and paper, crimson stamp, hairlines). The tokens above and styles.css supersede them; the completion stamp is now a neutral success check mark.
 
 # Design System: PyQuest
 

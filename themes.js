@@ -4,12 +4,12 @@ const THEMES = [
   {
     id: 'dark', name: 'Koyu', en: 'Dark',
     desc: 'Grafit yüzeyler, gece çalışmaya uygun', enDesc: 'Graphite surfaces, easy at night',
-    swatch: ['#0b0e14', '#1e2430', '#6f9bf2', '#272e3b'],
+    swatch: ['#08090a', '#17181c', '#6e78e8', '#26282f'],
   },
   {
     id: 'light', name: 'Açık', en: 'Light',
     desc: 'Beyaz yüzeyler, gündüz için', enDesc: 'White surfaces for daytime',
-    swatch: ['#eeebe3', '#ffffff', '#2350c4', '#e8e4db'],
+    swatch: ['#f7f8fa', '#ffffff', '#5a63d6', '#e6e8ed'],
   },
 ];
 

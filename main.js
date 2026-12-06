@@ -38,7 +38,7 @@ function createWindow() {
     height: 860,
     minWidth: 900,
     minHeight: 620,
-    backgroundColor: '#0b1220',
+    backgroundColor: '#08090A',
     title: 'PyQuest — Python Öğrenme Alanı',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
