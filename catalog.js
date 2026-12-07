@@ -225,7 +225,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       else if (item.slot === 'frame') box.appendChild(sceneAvatar({ avatar: worn('avatar') || 'avatar-python', frame: item.id }));
       else if (item.slot === 'title') {
         box.appendChild(PyQuestCosmetics.titleBadge(item.id));
-        // Dar sahnede (≤72px) yazı yerine etiket simgesi gösterilir (shop.css @container).
+        // Büyük amblem; dar sahnede (≤72px) yalnız o kalır (shop.css @container).
         const icons = typeof Icons !== 'undefined' ? Icons : root.Icons;
         const tag = el('span', 'cos-pv-icon');
         tag.innerHTML = root.PyQuestTitleIcons?.svg(item.id, 20) || icons?.svg?.('tag', 20) || '';

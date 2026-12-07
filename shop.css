@@ -238,17 +238,10 @@
 }
 .cos-scene .cos-medal { width: 56cqi; height: 56cqi; font-size: 28cqi; border-width: max(1px, 1.5cqi); }
 /* Unvan: sahneden taşmaz; uzun ad iki satıra kayar, gerekirse kırpılır. */
-.cos-scene .cos-title {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  max-width: 86cqi; box-sizing: border-box; padding: .35em .8em; border-radius: 4px;
-  font-size: clamp(10px, 10.5cqi, 16px); line-height: 1.25; white-space: normal; text-align: center; overflow-wrap: anywhere;
-}
-.cos-scene .cos-pv-icon { display: none; color: var(--cos-rarity); }
-@container (max-width: 72px) {
-  .cos-scene .cos-title { display: none; }
-  .cos-scene .cos-pv-icon { display: grid; place-items: center; }
-  .cos-scene .cos-pv-icon svg { width: 46cqi; height: 46cqi; }
-}
+/* Unvan sahnesi yalnız amblemi gösterir; ad kartta ayrıca yazar. */
+.cos-scene .cos-title { display: none; }
+.cos-scene .cos-pv-icon { display: grid; place-items: center; color: var(--cos-rarity); }
+.cos-scene .cos-pv-icon svg { width: 48cqi; height: 48cqi; stroke-width: 1.3; }
 /* ==========================================================================
    Ortak ödül sunumu (mağaza satın alma/sandık, seviye atlama, profil ödül yolu)
    Kısa ölçek+opaklık girişi; --reward-glow yalnız bu anda yanar ve söner (≤1.2 sn).
