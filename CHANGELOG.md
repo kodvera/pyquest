@@ -31,6 +31,12 @@ Büyük güncelleme: PyQuest artık kurulum dosyasıyla kurulur ve kendini uygul
 
 - Profildeki emoji avatarlar.
 
+### Fixed
+
+- Kayıt deposu silinir ya da bozulursa ilerleme kayboluyordu; artık son sağlam yedekten geri gelir.
+- Yanlışlıkla yapılan sıfırlama ya da yedekten yükleme geri alınamıyordu; artık öncesinde otomatik yedek var.
+- Yayından önceki denemelerde bulunup giderildi: profil fotoğrafı düğmesinin görünmemesi, kapanışta yedeğin yazılmaması, güncellemeden sonra uygulamanın yeniden açılmaması, kaldırınca geride 119 MB kurulum kopyası kalması, kaldırmanın dolu bir klasördeki başka dosyaları silebilmesi.
+
 ### Known issues
 
 - Kurulum dosyası henüz imzalı değil; Windows SmartScreen uyarı gösterebilir.
