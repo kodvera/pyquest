@@ -53,8 +53,8 @@ if (typeof EN === 'object') Object.assign(EN, {
     ['matrix', 'Matrix Yeşili', 'Matrix Green', 'Yeşil karakter yağmuru.', 'A rain of green characters.', 0, 'rare', 'level', 10],
     ['gold', 'Altın Çerçeve', 'Gold Frame', 'Parlak ve gösterişli.', 'Shiny and showy.', 450, 'epic', 'shop'],
     ['fire', 'Ateş Çemberi', 'Ring of Fire', 'Kodun alev alıyor.', 'Your code is on fire.', 500, 'epic', 'shop'],
-    ['rainbow', 'Gökkuşağı Girdabı', 'Rainbow Swirl', 'Dönen renk çemberi.', 'A spinning ring of colour.', 1000, 'legendary', 'shop'],
-    ['galaxy', 'Yıldızlı Galaksi', 'Starry Galaxy', 'Avatarın bir galaksinin ortasında.', 'Your avatar at the heart of a galaxy.', 1200, 'legendary', 'shop'],
+    ['rainbow', 'Gökkuşağı Girdabı', 'Rainbow Swirl', 'Dönen renk çemberi.', 'A spinning ring of colour.', 25000, 'legendary', 'shop'],
+    ['galaxy', 'Yıldızlı Galaksi', 'Starry Galaxy', 'Avatarın bir galaksinin ortasında.', 'Your avatar at the heart of a galaxy.', 25000, 'legendary', 'shop'],
     ['glitch', 'Glitch', 'Glitch', 'Sistemde bir hata var... ama havalı.', 'Something is broken... in a cool way.', 0, 'legendary', 'quest'],
   ];
   const BADGES = [ // lig rozetlerinin simgesi yok: amblemi PyQuestLeagueEmblem çizer

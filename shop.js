@@ -78,7 +78,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Envanterin boş.': 'Your inventory is empty.',
   'Mağazadan eşya alınca burada görünür.': 'Items you buy in the store show up here.',
   'Mağazaya git': 'Go to the store',
-  'Sınırlı sürümler sandıktan çıkmaz.': 'Limited editions never drop from the chest.',
+  'Çerçeveler ve sınırlı sürümler sandıktan çıkmaz.': 'Frames and limited editions never drop from the chest.',
   'Seviye ödülü, satın alınamaz': 'Level reward, cannot be bought',
 });
 
@@ -162,9 +162,9 @@ if (typeof EN === 'object') Object.assign(EN, {
     };
   }
 
-  // Sandığa girebilir: satışta, sınırlı değil, ağırlığı olan bir nadirlikte. (Seviye/görev eşyaları satışta değildir.)
+  // Sandığa girebilir: satışta, çerçeve değil (pahalı çerçeveler ucuza çıkmasın), sınırlı değil, ağırlığı olan bir nadirlikte. (Seviye/görev eşyaları satışta değildir.)
   function chestEligible(item, now = new Date()) {
-    return isForSale(item, now) && !isLimited(item) && CHEST_WEIGHTS[item.rarity || 'common'] > 0;
+    return isForSale(item, now) && item.slot !== 'frame' && !isLimited(item) && CHEST_WEIGHTS[item.rarity || 'common'] > 0;
   }
 
   function chestPool(items, owns, now = new Date()) {
@@ -750,7 +750,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     head.append(h, cost);
     const row = make('div', 'shop-chest-row');
     const text = make('div', 'shop-chest-text');
-    text.appendChild(make('p', 'shop-desc', `${t('Sahip olmadığın satılık eşyalardan biri çıkar. Aynı eşya asla iki kez düşmez.')} ${t('Sınırlı sürümler sandıktan çıkmaz.')}`));
+    text.appendChild(make('p', 'shop-desc', `${t('Sahip olmadığın satılık eşyalardan biri çıkar. Aynı eşya asla iki kez düşmez.')} ${t('Çerçeveler ve sınırlı sürümler sandıktan çıkmaz.')}`));
     row.append(chestArt(), text);
     box.append(head, row);
     const pool = chestPool(shopItems(), eco.owns);

@@ -22,9 +22,9 @@ const plain = Cat.ITEMS.find((i) => i.slot === 'frame' && i.animationType === 'c
 test.beforeEach(() => { data.clear(); delete globalThis.PyQuestApp; });
 
 test('purchase: success charges the catalog price once and records the acquisition date', () => {
-  E.addCoins(5000);
+  E.addCoins(99999);
   assert.equal(E.buy(plain.id, plain.price, NOW), true);
-  assert.equal(E.coins(), 5000 - plain.price);
+  assert.equal(E.coins(), 99999 - plain.price);
   assert.ok(E.owns(plain.id));
   assert.equal(E.acquiredAt(plain.id), NOW.toISOString());
 });
@@ -38,27 +38,27 @@ test('purchase: insufficient balance changes nothing', () => {
 });
 
 test('purchase: duplicate, wrong, low, fractional and negative prices are rejected', () => {
-  E.addCoins(5000);
+  E.addCoins(99999);
   for (const price of [plain.price - 1, 1, 0, -plain.price, plain.price + 1, plain.price + 0.5, 'abc', NaN]) {
     assert.equal(E.buy(plain.id, price, NOW), false, String(price));
   }
-  assert.equal(E.coins(), 5000);
+  assert.equal(E.coins(), 99999);
   assert.equal(E.buy(plain.id, plain.price, NOW), true);
   assert.equal(E.buy(plain.id, plain.price, NOW), false, 'already owned');
-  assert.equal(E.coins(), 5000 - plain.price);
+  assert.equal(E.coins(), 99999 - plain.price);
 });
 
 test('purchase: deal item sells only at the deal price that day', () => {
-  E.addCoins(5000);
+  E.addCoins(99999);
   const discounted = shop.discountedPrice(deal.price);
   assert.notEqual(discounted, deal.price);
   assert.equal(E.buy(deal.id, deal.price, NOW), false, 'full price is not the valid price today');
   assert.equal(E.buy(deal.id, discounted, NOW), true);
-  assert.equal(E.coins(), 5000 - discounted);
+  assert.equal(E.coins(), 99999 - discounted);
 });
 
 test('purchase: unknown ids, level frames, quest items and expired limited editions are not sold', () => {
-  E.addCoins(9999);
+  E.addCoins(99999);
   assert.equal(E.buy('frame-does-not-exist', 100, NOW), false);
   const levelFrames = Cat.ITEMS.filter((i) => i.slot === 'frame' && i.source === 'level' && i.animationType === 'canvas');
   assert.equal(levelFrames.length, 5);
@@ -75,7 +75,7 @@ test('purchase: unknown ids, level frames, quest items and expired limited editi
 });
 
 test('purchase is atomic: a failed storage write rolls everything back', () => {
-  E.addCoins(5000);
+  E.addCoins(99999);
   const setItem = globalThis.localStorage.setItem;
   globalThis.localStorage.setItem = (key, value) => { if (key === E.KEYS.acquired) throw new Error('quota'); setItem(key, value); };
   try {
@@ -83,23 +83,22 @@ test('purchase is atomic: a failed storage write rolls everything back', () => {
   } finally {
     globalThis.localStorage.setItem = setItem;
   }
-  assert.equal(E.coins(), 5000);
+  assert.equal(E.coins(), 99999);
   assert.equal(E.owns(plain.id), false);
   assert.equal(data.get(E.KEYS.acquired), undefined);
 });
 
-test('chest: never gives limited, level or off-sale items; charges the chest price atomically', () => {
+test('chest: never gives frames, limited, level or off-sale items; charges the chest price atomically', () => {
   const pool = shop.chestPool(Cat.ITEMS, () => false, NOW);
   assert.ok(pool.length > 0);
   pool.forEach((item) => {
     assert.ok(Cat.onSale(item, NOW), item.id);
     assert.notEqual(item.rarity, 'limited', item.id);
+    assert.notEqual(item.slot, 'frame', item.id);
     assert.ok(!item.availableUntil && item.source === 'shop', item.id);
   });
   const odds = shop.chestOdds(pool);
   assert.ok(!odds.some((o) => o.rarity === 'limited'));
-  const mythic = odds.find((o) => o.rarity === 'mythic');
-  assert.ok(mythic && mythic.percent > 0 && mythic.percent <= 1, 'mythic is very rare');
   assert.equal(Math.round(odds.reduce((s, o) => s + o.percent, 0)), 100);
   // Gösterilen olasılık gerçek çekilişle aynı ağırlıkları kullanır.
   const counts = {};
@@ -111,6 +110,7 @@ test('chest: never gives limited, level or off-sale items; charges the chest pri
   E.addCoins(shop.CHEST_PRICE);
   const limited = Cat.ITEMS.find((i) => i.rarity === 'limited');
   assert.equal(E.openChest(limited.id, NOW), false, 'limited never from chest');
+  assert.equal(E.openChest(plain.id, NOW), false, 'shop frame never from chest');
   assert.equal(E.openChest('frame-diamond-halo', NOW), false, 'level frame never from chest');
   assert.equal(E.openChest(pool[0].id, NOW), true);
   assert.equal(E.coins(), 0);
@@ -126,7 +126,7 @@ test('equip: slot must match, item must be owned; free only for default or reach
   assert.equal(E.equip('avatar', 'frame-porcelain', true), false, 'wrong slot');
   assert.equal(E.equip('avatar', 'avatar-python', true), true, 'default item');
   assert.equal(E.equip('frame', 'frame-made-up', true), false, 'unknown id');
-  E.addCoins(5000);
+  E.addCoins(99999);
   E.buy(plain.id, plain.price, NOW);
   assert.equal(E.equip('avatar', plain.id), false, 'owned but wrong slot');
   assert.equal(E.equip('frame', plain.id), true);

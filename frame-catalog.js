@@ -6,7 +6,8 @@
   else root.PyQuestFrameData = api;
 })(globalThis, () => {
   // Fiyatlar tek yerden ayarlanır; satırdaki `price` bunu ezer.
-  const PRICES = { common: 100, uncommon: 200, rare: 400, epic: 750, legendary: 1200, mythic: 2000, limited: 1500 };
+  // Ölçü: tüm dersler+sınavlar+patronlar bir kez ~23.000 PyCoin, sonrası günde birkaç yüz; mitik aylar sürmeli.
+  const PRICES = { common: 1500, uncommon: 3000, rare: 6000, epic: 12000, legendary: 25000, mythic: 50000, limited: 20000 };
   const LIMITED_UNTIL = '2027-02-28';
 
   const CATEGORIES = {
@@ -66,7 +67,7 @@
     ['pumpkin-night', 'Balkabağı Gecesi', 'Pumpkin Night', 'Gülen balkabakları, yarasalar ve mor sis.', 'Grinning pumpkins, bats and violet fog.', 'seasonal', 'epic'],
     ['snowfall', 'Kar Küresi', 'Snow Globe', 'Kar yığını, yağan taneler ve çam dalları.', 'Snow banks, falling flakes and pine sprigs.', 'seasonal', 'limited', { until: LIMITED_UNTIL, isNew: true }],
     ['new-year', 'Yeni Yıl Ateşi', 'New Year Sparks', 'Çevrende patlayan havai fişekler.', 'Fireworks bursting around you.', 'seasonal', 'limited', { until: LIMITED_UNTIL, featured: true, isNew: true }],
-    ['aurora', 'Kuzey Işıkları', 'Aurora', 'Yeşil ve mor ışık perdeleri dalgalanır.', 'Green and violet light curtains rippling.', 'seasonal', 'limited', { until: LIMITED_UNTIL, price: 1800, isNew: true }],
+    ['aurora', 'Kuzey Işıkları', 'Aurora', 'Yeşil ve mor ışık perdeleri dalgalanır.', 'Green and violet light curtains rippling.', 'seasonal', 'limited', { until: LIMITED_UNTIL, price: 25000, isNew: true }],
 
     ['emerald-aura', 'Zümrüt Aura', 'Emerald Aura', 'Sarmaşık yaprakları ve yanıp sönen ateş böcekleri.', 'Vine leaves and blinking fireflies.', 'nature', 'uncommon'],
     ['ocean-tide', 'Okyanus Gelgiti', 'Ocean Tide', 'Dönen dalga katmanları ve yükselen baloncuklar.', 'Rolling wave layers with rising bubbles.', 'nature', 'rare'],

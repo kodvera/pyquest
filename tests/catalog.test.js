@@ -42,11 +42,15 @@ test('each slot has the expected amount of content', () => {
 test('prices fit the source and the economy ranges', () => {
   Catalog.ITEMS.forEach((item) => {
     assert.ok(Number.isInteger(item.price), item.id);
-    if (item.source === 'shop') assert.ok(item.price >= 50 && item.price <= 2000, `${item.id}: ${item.price}`);
+    if (item.source === 'shop') assert.ok(item.price >= 50 && item.price <= (item.slot === 'frame' ? 50000 : 2000), `${item.id}: ${item.price}`);
     else assert.equal(item.price, 0, item.id);
     if (item.source === 'level') assert.ok(Number.isInteger(item.unlockLevel) && item.unlockLevel >= 2, item.id);
     if (item.rarity === 'legendary' && item.source === 'shop') assert.ok(item.price >= 800, item.id);
     if (item.rarity === 'mythic' && item.source === 'shop') assert.ok(item.price >= 1500, item.id);
+    // Hareketli çerçeveler kısa sürede alınamasın.
+    if (item.source === 'shop' && (item.animationType === 'canvas' || ['frame-rainbow', 'frame-galaxy'].includes(item.id))) {
+      assert.ok(item.price >= { common: 1500, uncommon: 3000, rare: 6000, epic: 12000, legendary: 25000, mythic: 50000, limited: 20000 }[item.rarity], item.id);
+    }
   });
 });
 
