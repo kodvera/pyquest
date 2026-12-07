@@ -1,0 +1,50 @@
+# Windows kurulum dosyası
+
+`PyQuest-Setup.exe`, electron-builder + NSIS ile üretilir. Windows 10/11 64 bit içindir. Node.js ve Python kurmak gerekmez.
+
+## Komutlar
+
+| Komut | Ne yapar |
+| --- | --- |
+| `npm ci` | Bağımlılıkları kurar |
+| `npm start` | Geliştirme: kaynaktan çalıştırır |
+| `npm run dist:dir` | Kurulumsuz üretim paketi: `dist/win-unpacked/` |
+| `npm run dist` | Kurulum dosyası: `dist/PyQuest-Setup.exe` |
+| `npm run smoke` | `dist/win-unpacked` paketini geçici profille açıp dener |
+| `npm run pack` | Eski klasör paketi (`PyQuest-App`), değişmedi |
+
+Kurulu bir kopyayı denemek için: `node scripts/smoke.js "<kurulum klasörü>\PyQuest.exe"`.
+
+İlk derleme Electron ve NSIS'i GitHub'dan indirir. Electron indirilemiyorsa eldeki kopya kullanılabilir (PowerShell'de tırnaklar gerekli):
+
+```powershell
+npm run dist -- "-c.electronDist=F:\pyquest\node_modules\electron\dist"
+```
+
+## Kararlar
+
+- **PyInstaller yok.** Ayrı bir Python sunucusu yoktur; Python, Pyodide (WASM) ile Electron'un kendi alt sürecinde çalışır ve pakete girer.
+- **`asar: false`.** Python süreci Node izin modeliyle yalnız `py-runner.js` ve `pyodide` klasörünü okur. Dosyalar diskte açık durunca bu yollar geliştirmedekiyle aynı kalır. electron-builder bu yüzden uyarı yazar.
+- **`runAsNode` sigortası açık kalır**; kod çalıştırıcılar `ELECTRON_RUN_AS_NODE` ile başlar. `NODE_OPTIONS` ve `--inspect` kapalıdır. Geliştirici araçları paketli uygulamada kapalıdır.
+- **`appId` (`com.kodvera.pyquest`) değiştirilmez**: Windows güncellemeyi ve kaldırmayı bununla eşler.
+
+## Kullanıcı verisi
+
+İlerleme, XP, ayarlar ve sıralama kimliği `%APPDATA%\pyquest` içindeki localStorage'dadır; kurulum klasöründe veri yoktur. Güncelleme ve kaldırma bu klasöre dokunmaz (`deleteAppDataOnUninstall: false`). Zip sürümü de aynı klasörü kullanır. `package.json` içindeki `name` değişirse klasör de değişir ve ilerleme kaybolmuş görünür.
+
+## Yayın
+
+1. `npm version <x.y.z> --no-git-tag-version`, `CHANGELOG.md` güncellemesi, commit.
+2. [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+3. `git tag v<x.y.z>` ve etiketi gönder. `.github/workflows/release.yml` test eder, derler, paketi dener ve **taslak** sürüm açar.
+4. Taslakta yalnız SHA-256 satırı vardır: `CHANGELOG.md` bölümünü ekle, kontrol et ve GitHub'da yayınla.
+
+## Otomatik güncelleme (kapalı)
+
+Uygulamada güncelleme kodu yoktur; `electron-updater` kurulu değildir. Derleme, ileride gereken `latest.yml`, `.blockmap` ve `app-update.yml` dosyalarını şimdiden üretir. Açmadan önce:
+
+1. Kod imzalama sertifikası al. İmzasız güncellemede yayıncı doğrulanamaz.
+2. En az bir sürümü bu iş akışıyla yayınla. `latest.yml` her sürümde bulunmalı.
+3. `electron-updater` bağımlılığını ekle; yalnız `app.isPackaged` iken ana süreçte denetle, indirmeden önce kullanıcıya sor.
+4. README'deki "varsayılan olarak veri gönderilmez" metnini güncelle; denetim GitHub'a istek atar.
+5. Eski sürümden yenisine güncellemeyi gerçek kurulumla dene.

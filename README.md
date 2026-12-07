@@ -34,7 +34,7 @@ By default PyQuest sends no data anywhere. The World Leaderboard is opt-in: `lea
 
 ### Download (Windows)
 
-Get the latest zip from [Releases](https://github.com/kodvera/pyquest/releases/latest), extract it and open `PyQuest.exe`. The app is not code-signed yet, so Windows SmartScreen may warn you: choose **More info → Run anyway**. Each release lists the SHA-256 checksum of the zip.
+Download `PyQuest-Setup.exe` from [Releases](https://github.com/kodvera/pyquest/releases/latest) and run it (releases up to 1.1.0 are a zip: extract it and open `PyQuest.exe`). Windows 10/11 64-bit; nothing else to install, and uninstalling keeps your progress. The app is not code-signed yet, so Windows SmartScreen may warn you: choose **More info → Run anyway**. Each release lists the SHA-256 checksum of the download.
 
 ### Run from source
 
@@ -168,7 +168,7 @@ Uygulamayı kullanmak için Python kurmak gerekmez.
 
 ### İndir
 
-En son sürümü [Releases](https://github.com/kodvera/pyquest/releases/latest) sayfasından indir: zip'i çıkar, PyQuest.exe'yi aç. Python kurmana gerek yok. Windows SmartScreen imzasız uygulama uyarısı verebilir: Ek bilgi → Yine de çalıştır.
+En son sürümü [Releases](https://github.com/kodvera/pyquest/releases/latest) sayfasından indir: `PyQuest-Setup.exe` dosyasını çalıştır (1.1.0 ve öncesi zip'tir: çıkar, PyQuest.exe'yi aç). Windows 10/11 64 bit; Python kurmana gerek yok. Kaldırınca ilerlemen silinmez. Windows SmartScreen imzasız uygulama uyarısı verebilir: Ek bilgi → Yine de çalıştır.
 
 ### Kaynaktan çalıştır
 
@@ -178,17 +178,20 @@ npm start     # uygulamayı başlatır
 npm test      # testleri çalıştırır (node --test)
 ```
 
-`npm test` (226 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
+`npm test` (262 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
 
 Sürüm notları [CHANGELOG.md](CHANGELOG.md), yayın öncesi kontrol listesi [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) dosyasındadır.
 
 ### Windows paketi
 
 ```bash
-npm run pack
+npm run dist   # dist/PyQuest-Setup.exe
+npm run smoke  # üretilen paketi açıp dener
 ```
 
-Paket `PyQuest-App` klasörüne çıkar, gömülü Python'ı içerir ve masaüstüne kısayol koyar. Var olan `PyQuest-App` klasörü varsayılan olarak korunur ve paketleme durur. Yedek aldıktan sonra bilerek değiştirmek için `npm run pack -- --replace-existing` kullan; bu seçenek mevcut klasörü silip yeniden oluşturur.
+Ayrıntılar ve yayın adımları: [docs/INSTALLER.md](docs/INSTALLER.md).
+
+Kurulumsuz klasör paketi için `npm run pack`: paket `PyQuest-App` klasörüne çıkar, gömülü Python'ı içerir ve masaüstüne kısayol koyar. Var olan `PyQuest-App` klasörü varsayılan olarak korunur ve paketleme durur. Yedek aldıktan sonra bilerek değiştirmek için `npm run pack -- --replace-existing` kullan; bu seçenek mevcut klasörü silip yeniden oluşturur.
 
 ## Güvenlik notu
 
@@ -229,7 +232,9 @@ leaderboard.js       İsteğe bağlı Dünya Sıralaması
 leaderboard-config.js
                      Sıralama sunucusu ayarı (adres ve herkese açık anahtar)
 server/              Supabase şeması ve kurulum rehberi (KURULUM.md)
-build-exe.js         Windows paketleme betiği (npm run pack)
+build-exe.js         Kurulumsuz klasör paketi (npm run pack)
+scripts/smoke.js
+                     Paketlenmiş uygulamayı açıp deneyen betik (npm run smoke)
 docs/                Yayın kontrol listesi ve ekran görüntüsü listesi
 design-system/       Tasarım belirteçleri (tokens)
 tests/               node --test testleri

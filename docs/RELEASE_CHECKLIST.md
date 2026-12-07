@@ -37,15 +37,16 @@ Her sürümden önce sırayla işaretle. Bir madde başarısızsa yayına çıkm
 
 ## 5. Paketleme
 
-- [ ] `npm run pack` hatasız bitti. Var olan `PyQuest-App` klasörü korunuyorsa önce yedeğini al; `--replace-existing` yalnızca bilerek kullanılır.
+- [ ] `npm run dist` ve `npm run smoke` hatasız bitti ([INSTALLER.md](INSTALLER.md)); etiket gönderilince `release.yml` bunları kendisi yapar.
 - [ ] `build-exe.js` içindeki `appFiles` listesi tüm yeni `.js`/`.css` dosyalarını içeriyor (yeni dosya eklendiyse kontrol et; `tests/build.test.js` de bakar).
-- [ ] Paket klasörü zip'lendi; zip adı sürümü içeriyor (ör. `PyQuest-1.0.0-win-x64.zip`).
+- [ ] `dist/` içinde `PyQuest-Setup.exe`, `PyQuest-Setup.exe.blockmap` ve `latest.yml` var.
 
 ## 6. Temiz makinede deneme
 
 Node.js, Python ve önceki PyQuest kurulu olmayan bir Windows 10/11 makinesinde (veya yeni bir Windows kullanıcı hesabında):
 
-- [ ] Zip'i çıkar, `PyQuest.exe` açılıyor (SmartScreen uyarısı beklenir: Ek bilgi → Yine de çalıştır).
+- [ ] `PyQuest-Setup.exe` kuruluyor (SmartScreen uyarısı beklenir: Ek bilgi → Yine de çalıştır); klasör seçimi, iki kısayol ve açılış çalışıyor.
+- [ ] Önceki sürümün üzerine kurulunca ve kaldırıp yeniden kurunca ilerleme duruyor.
 - [ ] İlk derste Python kodu çalışıyor (gömülü Pyodide).
 - [ ] Türkçe/İngilizce geçişi tüm yeni ekranlarda çalışıyor: Günlük Görevler, Mağaza, Profil, Başarımlar, Mini Oyunlar, Patron Savaşları, İstatistikler, Sıralama.
 - [ ] Mağazadan bir eşya al, kuşan; uygulamayı kapatıp aç, eşya ve PyCoin yerinde.
@@ -68,12 +69,12 @@ Node.js, Python ve önceki PyQuest kurulu olmayan bir Windows 10/11 makinesinde 
 
 - [ ] Etiket: `v1.0.0` (sürüm numarasıyla aynı). Not: GitHub'da daha büyük numaralı eski `v3.0.x` etiketleri var; yayında "Set as the latest release" işaretli olmalı.
 - [ ] Sürüm notu `CHANGELOG.md`'deki 1.0.0 bölümünden alındı; `npm test` sonucu ve sıralamanın açık/kapalı olduğu yazıldı.
-- [ ] Zip yüklendi ve SHA-256 değeri nota eklendi:
+- [ ] Taslak sürümde `PyQuest-Setup.exe`, `.blockmap`, `latest.yml` ve `SHA256SUMS.txt` var; SHA-256 değeri notta:
 
   ```powershell
-  Get-FileHash .\PyQuest-1.0.0-win-x64.zip -Algorithm SHA256
+  Get-FileHash .\PyQuest-Setup.exe -Algorithm SHA256
   ```
 
-- [ ] Yüklenen zip indirilip SHA-256 tekrar hesaplandı, notla aynı.
+- [ ] Yüklenen kurulum dosyası indirilip SHA-256 tekrar hesaplandı, notla aynı.
 - [ ] Önceki sürümler (3.0.1 vb.) ve varlıkları silinmedi.
 - [ ] README'deki "Releases" bağlantısı yeni sürümü açıyor.

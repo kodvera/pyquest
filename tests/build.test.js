@@ -52,3 +52,16 @@ test('every packaged file exists, including local modules the app requires', () 
   }
   assert.deepEqual([...new Set(needed)].filter((file) => !copied.has(file)), []);
 });
+
+test('the installer packages everything the zip package does and keeps user data', () => {
+  const { build } = JSON.parse(read('package.json'));
+  const matches = (file, pattern) => path.posix.matchesGlob(file, pattern);
+  const included = (file) => file === 'package.json' // electron-builder always adds it
+    || (build.files.some((pattern) => !pattern.startsWith('!') && matches(file, pattern))
+      && !build.files.some((pattern) => pattern.startsWith('!') && matches(file, pattern.slice(1))));
+  const appFiles = [...packagedFiles()].filter((file) => !file.startsWith('node_modules/'));
+  assert.deepEqual(appFiles.filter((file) => !included(file)), []);
+  assert.equal(included('build-exe.js'), false);
+  assert.equal(build.nsis.deleteAppDataOnUninstall, false);
+  assert.ok(read('main.js').includes(`setAppUserModelId('${build.appId}')`));
+});

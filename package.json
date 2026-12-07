@@ -16,12 +16,72 @@
   "scripts": {
     "start": "electron .",
     "pack": "node build-exe.js",
+    "dist:dir": "electron-builder --win dir --x64 --publish never",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "smoke": "node scripts/smoke.js dist/win-unpacked/PyQuest.exe",
     "test": "node --test"
   },
   "devDependencies": {
-    "electron": "^45.5.0"
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
     "pyodide": "314.0.8"
+  },
+  "build": {
+    "appId": "com.kodvera.pyquest",
+    "productName": "PyQuest",
+    "asar": false,
+    "npmRebuild": false,
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "files": [
+      "*.js",
+      "*.css",
+      "index.html",
+      "icon.*",
+      "LICENSE",
+      "assets/leagues/**/*",
+      "!build-exe.js",
+      "!node_modules/@types",
+      "!node_modules/pyodide/*.{html,map,ts}"
+    ],
+    "electronFuses": {
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false
+    },
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "PyQuest-Setup.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PyQuest",
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "tr_TR",
+        "en_US"
+      ]
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "kodvera",
+      "repo": "pyquest",
+      "releaseType": "draft"
+    }
   }
 }

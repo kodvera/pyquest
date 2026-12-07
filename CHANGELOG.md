@@ -7,11 +7,13 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ### Added
 
+- **Windows kurulum dosyası** (`PyQuest-Setup.exe`): klasör seçimi, masaüstü ve Başlat menüsü kısayolları, kaldırıcı. Node.js ya da Python kurmak gerekmez; güncelleme ve kaldırma ilerlemeni silmez.
 - **Unvan koleksiyonu**: 75 unvan, her biri özgün SVG amblemli; 6 kategori ve 7 nadirlik. İlerlemene göre açılır; arama, filtre, kuşanma ve ayrıntı ekranı. Kuşanılan unvan profilde ve sıralamada amblemiyle görünür.
 - **Lig amblemleri**: emoji lig simgelerinin yerine her lig için özgün metalik SVG amblem (Bronz'dan Büyük Usta'ya 7 lig ve yakında gelecek Fatih). Sıralama, Ligim, Arkadaşlar, profil ve lig rozetlerinde aynı amblem; Ligim kartında sonraki lig ve basamak çizgisi, lig yükselince geçiş animasyonu. Lig kuralları değişmedi.
 
 ### Changed
 
+- Paketli uygulamada geliştirici araçları kapalı.
 - **Hareketli çerçeveler artık uzun vadeli hedef**: mağaza fiyatları 1.500 ile 50.000 PyCoin arası (önceden 100 ile 2.000). Çerçeveler Sürpriz Sandık'tan çıkmaz. Sahip olduğun çerçeveler sende kalır.
 
 ## [1.1.0] - 2026-12-02

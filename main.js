@@ -33,6 +33,7 @@ let spare = null;
 const activeRuns = new Map(); // runId -> { sendInput, stop }
 
 function createWindow() {
+  app.setAppUserModelId('com.kodvera.pyquest'); // package.json build.appId ile aynı olmalı: sabitlenen kısayol pencereyle eşleşir
   mainWindow = new BrowserWindow({
     width: 1360,
     height: 860,
@@ -45,6 +46,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      devTools: !app.isPackaged,
     },
   });
 
