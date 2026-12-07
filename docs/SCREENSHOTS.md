@@ -1,12 +1,12 @@
 # Güncellenecek ekran görüntüleri
 
-Tüm görüntüler `assets/screenshots/` altında, **JPG**, aynı pencere boyutunda (mevcut görüntülerle aynı genişlik) alınır. Görüntülerde gerçek ad, e-posta, gerçek takma ad veya sunucu anahtarı bulunmaz; profil adı olarak örnek bir ad (ör. "Deniz") kullan. Dil Türkçe, aksi belirtilmedikçe tema varsayılan **Aurora**.
+Tüm görüntüler `assets/screenshots/` altında, **JPG**, 1360x860 pencere boyutunda alınır. Görüntülerde gerçek ad, e-posta, gerçek takma ad veya sunucu anahtarı bulunmaz; profil adı olarak örnek bir ad (ör. "Deniz") kullan. Türkçe görüntüler bu klasörde, aynı adlı İngilizceleri `en/` altındadır. `acik-tema` dışında görünüm **Koyu**. Ayarlar ekranının Hakkında bölümü gerçek ad içerir, görüntüsü kullanılmaz.
 
 Örnek veri için yeni bir Windows kullanıcı hesabında ya da ayrı bir profilde birkaç ders bitir, birkaç alıştırma çöz; gerçek ilerlemeni kullanma.
 
-## Güncel görüntüler (1.0.0)
+## Güncel görüntüler (2.0.0)
 
-README'de kullanılan ve 1.0.0 ile yeniden alınan dosyalar: `ogrenme-yolu`, `genel-bakis`, `ders-ogren`, `kodla-gorev-tamam`, `acik-tema`, `gunluk-gorevler`, `magaza`, `profil`, `mini-oyunlar`, `patron-savaslari` (hepsi `.jpg`).
+README'de kullanılan dosyalar (hepsi `.jpg`, Türkçe ve İngilizce): `genel-bakis`, `ogrenme-yolu`, `ders-ogren`, `kodla-gorev-tamam`, `magaza`, `unvanlar`, `profil`, `istatistikler`, `gunluk-gorevler`, `mini-oyunlar`, `acik-tema`.
 
 ## İsteğe bağlı ek görüntüler
 
@@ -16,10 +16,7 @@ README'de kullanılan ve 1.0.0 ile yeniden alınan dosyalar: `ogrenme-yolu`, `ge
 | `basarimlar.jpg` | Başarımlar | Kazanılmış ve kilitli başarımlar karışık; nadirlik renkleri ve ilerleme çubukları görünür. |
 | `mini-oyun-cikti-ustasi.jpg` | Mini Oyunlar → Çıktı Ustası | Bir soru ekranda, kombo sayacı görünür. |
 | `patron-final.jpg` | Patron savaşı → Final saldırısı | Patron canı çubuğu, oyuncu canları ve kod düzenleyici görünür. |
-| `ogrenme-istatistikleri.jpg` | İstatistikler | Öğrenme istatistikleri kartları dolu: 7 günlük süre grafiği, doğru cevap oranı, güçlü/zayıf konular. |
-| `zumrut-tema.jpg` | Öğrenme yolu | **Zümrüt** teması. |
 | `dunya-siralamasi.jpg` | Sıralama | Sunucu yapılandırılmamışsa "Sunucu henüz yapılandırılmadı" ekranı. Sunucu kuruluysa yalnızca **test** oyuncularıyla dolu liste; gerçek kullanıcı takma adı içermez. |
-| `english-ui.jpg` | Mağaza veya Profil | Arayüz dili **English**. |
 
 ## Sonra
 

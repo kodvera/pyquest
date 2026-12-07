@@ -2,11 +2,13 @@
 
 # PyQuest
 
+**[Türkçe](#özellikler)** · **[English](#english)** · [İndir / Download](https://github.com/kodvera/pyquest/releases/latest) · [Değişiklikler / Changelog](CHANGELOG.md)
+
 [![Tests](https://github.com/kodvera/pyquest/actions/workflows/test.yml/badge.svg)](https://github.com/kodvera/pyquest/actions/workflows/test.yml)
 
 PyQuest, Python'u sıfırdan profesyonel seviyeye öğreten bir Electron masaüstü kodlama akademisidir. 19 bölümde 122 Python dersi ve 2 bölümde 12 JavaScript dersi içerir; arayüz ve dersler Türkçe ve İngilizcedir. Python kodu uygulamaya gömülü Pyodide (Python 3.14) ile çalışır, ayrıca Python kurmak gerekmez. Günlük görevler, PyCoin mağazası, mini oyunlar ve patron savaşları öğrenmeyi oyunlaştırır.
 
-![PyQuest öğrenme yolu: Python Temelleri bölümünün ders kartları ve günlük hedef paneli](assets/screenshots/ogrenme-yolu.jpg)
+![PyQuest Genel Bakış ekranı / PyQuest overview screen](assets/screenshots/genel-bakis.jpg)
 
 ## English
 
@@ -24,9 +26,44 @@ Many beginners watch hours of video tutorials but get stuck the moment they writ
 - **Python built in**: code runs on bundled [Pyodide](https://pyodide.org/) (Python 3.14), so learners do not need to install Python, and it works offline
 - **Motivation and memory**: XP, levels, streaks, chapter exams and a spaced-repetition review queue
 - **Gamified practice**: daily quests, a PyCoin shop (Deal of the Day, Mystery Chest), profile customisation (avatar, frame, title) with a level reward track, an achievements gallery, 5 mini games, boss battles, per-topic learning statistics and the Competitive Hub (weekly leagues, opt-in)
+- **New in 2.0**: 44 animated avatar frames, 75 titles with original emblems, league emblems, an optional profile photo, a Windows installer, in-app updates and automatic local backups
 - **New design (2.0)**: a calm greyscale interface with one indigo accent, in a dark and a light appearance
 - **Private by default**: no account and no telemetry. Progress stays on the device and can be exported as a backup file. The network is used only for update checks on GitHub and the optional World Leaderboard (see below)
 - **Accessible**: keyboard navigation, visible focus, reduced-motion support, text contrast of at least 4.5:1 in both the dark and the light appearance
+
+### Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/genel-bakis.jpg"><img src="assets/screenshots/en/genel-bakis.jpg" alt="Overview: Your next lesson, XP, streak and today's quests" /></a><br /><b>Overview</b><br />Your next lesson, XP, streak and today's quests</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/ogrenme-yolu.jpg"><img src="assets/screenshots/en/ogrenme-yolu.jpg" alt="Learning Path: A lesson map that moves chapter by chapter" /></a><br /><b>Learning Path</b><br />A lesson map that moves chapter by chapter</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/ders-ogren.jpg"><img src="assets/screenshots/en/ders-ogren.jpg" alt="Lesson: Learn: Short explanations with runnable examples" /></a><br /><b>Lesson: Learn</b><br />Short explanations with runnable examples</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/kodla-gorev-tamam.jpg"><img src="assets/screenshots/en/kodla-gorev-tamam.jpg" alt="Lesson: Code: Write real code and get instant feedback" /></a><br /><b>Lesson: Code</b><br />Write real code and get instant feedback</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/magaza.jpg"><img src="assets/screenshots/en/magaza.jpg" alt="Cosmetic Store: Animated avatar frames and the Deal of the Day" /></a><br /><b>Cosmetic Store</b><br />Animated avatar frames and the Deal of the Day</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/unvanlar.jpg"><img src="assets/screenshots/en/unvanlar.jpg" alt="Title Collection: 75 titles, each with its own emblem" /></a><br /><b>Title Collection</b><br />75 titles, each with its own emblem</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/profil.jpg"><img src="assets/screenshots/en/profil.jpg" alt="Profile: Frame, title, achievements and study history" /></a><br /><b>Profile</b><br />Frame, title, achievements and study history</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/istatistikler.jpg"><img src="assets/screenshots/en/istatistikler.jpg" alt="Statistics: Weekly XP and learning path progress" /></a><br /><b>Statistics</b><br />Weekly XP and learning path progress</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/gunluk-gorevler.jpg"><img src="assets/screenshots/en/gunluk-gorevler.jpg" alt="Daily Quests: New quests every day with XP and PyCoin rewards" /></a><br /><b>Daily Quests</b><br />New quests every day with XP and PyCoin rewards</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/en/mini-oyunlar.jpg"><img src="assets/screenshots/en/mini-oyunlar.jpg" alt="Mini Games: Five short games, three difficulty levels" /></a><br /><b>Mini Games</b><br />Five short games, three difficulty levels</td>
+  </tr>
+</table>
+
+<details>
+<summary>Light appearance</summary>
+
+![Light appearance: The same screen in light colours](assets/screenshots/en/acik-tema.jpg)
+
+</details>
+
+Taken from version 2.0.0 with sample data.
 
 ### Privacy and the World Leaderboard
 
@@ -80,6 +117,7 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 - Ders yolu araması, Ctrl+K komut paleti ve kaldığın derse devam
 - Kod düzenleyici: satır numarası, Python renklendirmesi, otomatik girinti, Ctrl+Enter ile çalıştırma, Ctrl+S ile kaydetme
 - Playground: kod parçaları ve son 12 çalıştırma yerel geçmişte tutulur
+- **2.0 ile gelenler**: 44 hareketli avatar çerçevesi, özgün amblemli 75 unvan, lig amblemleri, isteğe bağlı profil fotoğrafı, Windows kurulum dosyası, uygulama içinden güncelleme ve otomatik yerel yedek
 - **Yeni tasarım** (2.0): gri ölçek ve tek indigo vurgu; koyu ve açık görünüm Ayarlar'dan seçilir
 - Daraltılabilir kenar çubuğu ve cihazda saklanan profil adı
 - Kod yazarken klavye sesi (Mekanik, Yumuşak, Daktilo), ses seviyesi ayarı ve doğru cevap efektleri
@@ -101,25 +139,37 @@ Uygulama varsayılan olarak hiçbir yere kişisel veri göndermez. Kurulu uygula
 
 ## Ekran görüntüleri
 
-![Genel bakış ekranı: kaldığın ders, XP, günlük hedef ve günün görevleri](assets/screenshots/genel-bakis.jpg)
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/genel-bakis.jpg"><img src="assets/screenshots/genel-bakis.jpg" alt="Genel Bakış: Kaldığın ders, XP, seri ve günün görevleri" /></a><br /><b>Genel Bakış</b><br />Kaldığın ders, XP, seri ve günün görevleri</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/ogrenme-yolu.jpg"><img src="assets/screenshots/ogrenme-yolu.jpg" alt="Öğrenme Yolu: Bölüm bölüm ilerleyen ders haritası" /></a><br /><b>Öğrenme Yolu</b><br />Bölüm bölüm ilerleyen ders haritası</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/ders-ogren.jpg"><img src="assets/screenshots/ders-ogren.jpg" alt="Ders: Öğren: Kısa anlatım ve çalıştırılabilir örnekler" /></a><br /><b>Ders: Öğren</b><br />Kısa anlatım ve çalıştırılabilir örnekler</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/kodla-gorev-tamam.jpg"><img src="assets/screenshots/kodla-gorev-tamam.jpg" alt="Ders: Kodla: Gerçek kod yaz, sonucu anında gör" /></a><br /><b>Ders: Kodla</b><br />Gerçek kod yaz, sonucu anında gör</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/magaza.jpg"><img src="assets/screenshots/magaza.jpg" alt="Kozmetik Mağazası: Hareketli avatar çerçeveleri ve Günün Fırsatı" /></a><br /><b>Kozmetik Mağazası</b><br />Hareketli avatar çerçeveleri ve Günün Fırsatı</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/unvanlar.jpg"><img src="assets/screenshots/unvanlar.jpg" alt="Unvan Koleksiyonu: Özgün amblemli 75 unvan" /></a><br /><b>Unvan Koleksiyonu</b><br />Özgün amblemli 75 unvan</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/profil.jpg"><img src="assets/screenshots/profil.jpg" alt="Profil: Çerçeve, unvan, başarımlar ve çalışma geçmişi" /></a><br /><b>Profil</b><br />Çerçeve, unvan, başarımlar ve çalışma geçmişi</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/istatistikler.jpg"><img src="assets/screenshots/istatistikler.jpg" alt="İstatistikler: Haftalık XP ve öğrenme yolu ilerlemesi" /></a><br /><b>İstatistikler</b><br />Haftalık XP ve öğrenme yolu ilerlemesi</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="assets/screenshots/gunluk-gorevler.jpg"><img src="assets/screenshots/gunluk-gorevler.jpg" alt="Günlük Görevler: Her gün yeni görevler, XP ve PyCoin ödülleri" /></a><br /><b>Günlük Görevler</b><br />Her gün yeni görevler, XP ve PyCoin ödülleri</td>
+    <td width="50%" valign="top"><a href="assets/screenshots/mini-oyunlar.jpg"><img src="assets/screenshots/mini-oyunlar.jpg" alt="Mini Oyunlar: Beş kısa oyun, üç zorluk" /></a><br /><b>Mini Oyunlar</b><br />Beş kısa oyun, üç zorluk</td>
+  </tr>
+</table>
 
-![Ders ekranı, Öğren adımı: dersin hedefleri ve çalıştırılabilir örnekler](assets/screenshots/ders-ogren.jpg)
+<details>
+<summary>Açık görünüm</summary>
 
-![Ders ekranı, Kodla adımı: kod çalıştırıldı, terminalde "Görev Tamam" görünüyor](assets/screenshots/kodla-gorev-tamam.jpg)
+![Açık görünüm: Aynı ekran, açık renklerle](assets/screenshots/acik-tema.jpg)
 
-![Açık görünüm ile öğrenme yolu](assets/screenshots/acik-tema.jpg)
+</details>
 
-![Günlük görevler: ilerleme çubukları, XP ve PyCoin ödülleri, görev serisi](assets/screenshots/gunluk-gorevler.jpg)
-
-![Mağaza: PyCoin bakiyesi, Günün Fırsatı, Sürpriz Sandık ve eşya kartları](assets/screenshots/magaza.jpg)
-
-![Profil: avatar, çerçeve, unvan, rozet vitrini ve öğrenme istatistikleri](assets/screenshots/profil.jpg)
-
-![Mini oyunlar: beş oyun kartı ve zorluk seçimi](assets/screenshots/mini-oyunlar.jpg)
-
-![Patron savaşları: açılmış ve kilitli patronlar ile ödülleri](assets/screenshots/patron-savaslari.jpg)
-
-Görüntüler 1.1.0 sürümünden, örnek verilerle alınmıştır.
+Görüntüler 2.0.0 sürümünden, örnek verilerle alınmıştır.
 
 ## Müfredat
 
