@@ -487,6 +487,10 @@ function backupRow() {
       file.value = '';
     }
     if (!window.confirm(t('Yedekteki kayıtlar bu cihazdaki ilerlemenin yerine geçsin mi?'))) return;
+    if (window.pyquestAPI?.backupNow?.('yukleme') === false) {
+      status.textContent = t('Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.');
+      return;
+    }
     try {
       restoreProgress(entries);
       window.location.reload();

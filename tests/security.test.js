@@ -35,7 +35,7 @@ const electron = stub({
     quit: () => undefined,
   }),
   BrowserWindow: class { constructor() { return stub({ webContents }); } },
-  ipcMain: { handle: (name, handler) => handlers.set(name, handler) },
+  ipcMain: { on: () => undefined, handle: (name, handler) => handlers.set(name, handler) },
 });
 // Pencere açılınca hazır bekleyen Python süreci gerçekten başlamasın diye spawn izlenir.
 let fakeSpawn = false;

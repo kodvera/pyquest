@@ -1,7 +1,8 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 const { fileURLToPath } = require('url');
+const { createBackups } = require(path.join(__dirname, 'backup.js'));
 
 const MAX_OUTPUT_CHARS = 200_000;
 const MAX_CODE_CHARS = 100_000;
@@ -268,6 +269,60 @@ function handle(channel, listener) {
     return listener(event, ...args);
   });
 }
+
+// ---------- Kullanıcı verisi ----------
+let backupStore;
+const backupDir = () => path.join(app.getPath('userData'), 'backups');
+const backups = () => (backupStore ||= createBackups({
+  dir: backupDir(),
+  version: require(path.join(__dirname, 'package.json')).version,
+  // Windows hesabına bağlı şifre (DPAPI). Kullanılamıyorsa sıralama kimliği yedeğe hiç yazılmaz.
+  encrypt: (text) => (safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(text).toString('base64') : null),
+  decrypt: (text) => safeStorage.decryptString(Buffer.from(text, 'base64')),
+}));
+
+// Eşzamanlı kanallar: sayfa betikleri kayıtlara dokunmadan önce ve pencere kapanırken yanıt beklenir.
+function handleSync(channel, listener) {
+  ipcMain.on(channel, (event, ...args) => {
+    // İlk atama yanıtı gönderir: yalnız bir kez ve her durumda atanır, yanıtsız kalan sendSync sayfayı dondurur.
+    event.returnValue = isAppPage(event.senderFrame?.url) ? listener(...args) : null;
+  });
+}
+
+handleSync('data-open', (entries, savedVersion) => {
+  try {
+    return { version: require(path.join(__dirname, 'package.json')).version, restore: backups().open(entries, savedVersion) };
+  } catch (error) {
+    console.error(error);
+    const english = entries.some(([key, value]) => key === 'pyquest_lang_v1' && value === 'en');
+    const choice = dialog.showMessageBoxSync({
+      type: 'warning',
+      title: 'PyQuest',
+      message: english ? 'Your progress could not be backed up or restored.' : 'İlerlemen yedeklenemedi ya da yedekten geri yüklenemedi.',
+      detail: `${backupDir()}\n${error.message}\n\n${english ? 'Nothing was changed. Free some disk space or check this folder, then open PyQuest again.' : 'Hiçbir kayıt değiştirilmedi. Diskte yer aç ya da bu klasörü kontrol et, sonra PyQuest’i yeniden aç.'}`,
+      buttons: english ? ['Quit', 'Open anyway'] : ['Kapat', 'Yine de aç'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+    if (choice === 0) app.exit(1);
+    return null; // sürüm işareti yazılmaz, sonraki açılışta yeniden denenir
+  }
+});
+handleSync('data-save', (entries, reason) => {
+  if (!['kapanis', 'sifirlama', 'yukleme'].includes(reason)) return false;
+  try {
+    backups().save(entries, reason);
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+});
+handleSync('data-restore-failed', (message) => {
+  dialog.showErrorBox('PyQuest', `Yedek geri yüklenemedi / Restore failed: ${message}\n${backupDir()}`);
+  app.exit(1);
+});
 
 handle('python-status', () => ({ available: true, command: 'gömülü', version: PYTHON_VERSION }));
 // Only the fixed support address can be opened, never a URL sent by the page.

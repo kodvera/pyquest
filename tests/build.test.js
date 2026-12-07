@@ -53,6 +53,13 @@ test('every packaged file exists, including local modules the app requires', () 
   assert.deepEqual([...new Set(needed)].filter((file) => !copied.has(file)), []);
 });
 
+test('the user data folder stays %APPDATA%/pyquest', () => {
+  // Electron klasör adını üst düzey productName'den, yoksa name'den alır; değişirse ilerleme kaybolmuş görünür.
+  const { name, productName } = JSON.parse(read('package.json'));
+  assert.deepEqual([name, productName], ['pyquest', undefined]);
+  assert.doesNotMatch(read('main.js'), /setPath\(|app\.setName|app\.name\s*=/);
+});
+
 test('the installer packages everything the zip package does and keeps user data', () => {
   const { build } = JSON.parse(read('package.json'));
   const matches = (file, pattern) => path.posix.matchesGlob(file, pattern);

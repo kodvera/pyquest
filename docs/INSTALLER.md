@@ -36,7 +36,24 @@ npm run dist -- "-c.electronDist=F:\pyquest\node_modules\electron\dist"
 
 ## Kullanıcı verisi
 
-İlerleme, XP, ayarlar ve sıralama kimliği `%APPDATA%\pyquest` içindeki localStorage'dadır; kurulum klasöründe veri yoktur. Güncelleme ve kaldırma bu klasöre dokunmaz (`deleteAppDataOnUninstall: false`). Zip sürümü de aynı klasörü kullanır. `package.json` içindeki `name` değişirse klasör de değişir ve ilerleme kaybolmuş görünür.
+İlerleme, XP, ayarlar ve sıralama kimliği `%APPDATA%\pyquest` içindeki localStorage'dadır; kurulum klasöründe veri yoktur. Güncelleme ve kaldırma bu klasöre dokunmaz (`deleteAppDataOnUninstall: false`). Zip sürümü de aynı klasörü kullanır. `package.json` içindeki `name` değişirse ya da üst düzey `productName` eklenirse klasör de değişir ve ilerleme kaybolmuş görünür; `tests/build.test.js` bunu denetler.
+
+### Otomatik yedekler (`backup.js`)
+
+Yedekler `%APPDATA%\pyquest\backups` içindedir: `<sıra>-<tarih>-<neden>.json`.
+
+| Neden | Ne zaman | Kaç tane kalır |
+| --- | --- | --- |
+| `guncelleme` | Kayıtları en son başka bir sürüm açtıysa, sayfa betikleri çalışmadan önce | 3 |
+| `sifirlama`, `yukleme` | İlerlemeyi sıfırlama ve yedekten yükleme öncesi; yedek alınamazsa işlem yapılmaz | 3'er |
+| `kapanis` | Pencere kapanırken ve açıkken 10 dakikada bir, süre sayaçları dışında bir kayıt değiştiyse | Günde 1, son 7 kullanım günü |
+
+- En yüksek XP'li yedek hiç silinmez. Bozuk dosyalar sayılmaz ve silinmez.
+- Yedek, localStorage içeriğinin kopyasıdır; açık LevelDB dosyaları kopyalanmaz. Dosya geçici adla yazılır, SHA-256 ile doğrulanır, sonra adını alır.
+- **Kendiliğinden kurtarma:** depoda sürüm işareti (`pyquest-data-version`) ve ilerleme yoksa en yeni sağlam yedek geri yüklenir. İlerleme varsa yedek asla üstüne yazılmaz.
+- **Elle kurtarma:** Ayarlar > Yedekten yükle ile bu klasörden bir dosya seç.
+- Sıralama kimliği yedekte yalnız Windows hesabına bağlı şifreyle (`safeStorage`) durur; elle yüklemede geri gelmez.
+- **Her şeyi silmek:** uygulamayı kaldır, sonra `%APPDATA%\pyquest` klasörünü elle sil. Kaldırıcı bunu kendiliğinden yapmaz.
 
 ## Yayın
 

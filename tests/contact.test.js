@@ -15,7 +15,7 @@ function loadMain(pkg) {
   const electron = {
     app: { whenReady: () => ({ then: () => undefined }), on: () => undefined, quit: () => undefined, requestSingleInstanceLock: () => true, getVersion: () => '0.0.0' },
     BrowserWindow: class BrowserWindow {},
-    ipcMain: { handle: (name, handler) => handlers.set(name, handler) },
+    ipcMain: { on: () => undefined, handle: (name, handler) => handlers.set(name, handler) },
     shell: { openExternal: async (url) => { opened.push(url); } },
   };
   const fakeFs = {

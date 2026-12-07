@@ -8,7 +8,7 @@ const handlers = new Map();
 const electron = {
   app: { whenReady: () => ({ then: () => undefined }), on: () => undefined, quit: () => undefined, requestSingleInstanceLock: () => true },
   BrowserWindow: class BrowserWindow {},
-  ipcMain: { handle: (name, handler) => handlers.set(name, handler) },
+  ipcMain: { on: () => undefined, handle: (name, handler) => handlers.set(name, handler) },
 };
 const mainSource = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
 vm.runInNewContext(mainSource, {

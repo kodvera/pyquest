@@ -283,7 +283,7 @@
 
   return {
     REQUIRED, missingRequirements, testsFor, explainError, buildExercises, examQuestions, xpFor,
-    nextReview, dueLessons, addDays, buildBackup, parseBackup, stripCode,
+    nextReview, dueLessons, addDays, buildBackup, parseBackup, DEVICE_ONLY, stripCode,
     errorMessages: ERRORS.map(([, message]) => message),
   };
 });

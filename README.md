@@ -89,7 +89,7 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 
 ### Yerel ilerleme
 
-Tüm ilerleme (PyCoin, eşyalar, görevler ve başarımlar dahil) bu cihazda saklanır; hesap açmak gerekmez. Ders taslakları ve Playground kodu otomatik kaydedilir. Arayüz verileri `pyquest_*_v1` anahtarlarında tutulur; var olan ders, XP, seri ve hedef kayıtları güncellemelerde sıfırlanmaz. İlerlemeyi sıfırlama seçeneği uygulama içinde onay ister.
+Tüm ilerleme (PyCoin, eşyalar, görevler ve başarımlar dahil) bu cihazda saklanır; hesap açmak gerekmez. Ders taslakları ve Playground kodu otomatik kaydedilir. Arayüz verileri `pyquest_*_v1` anahtarlarında tutulur; var olan ders, XP, seri ve hedef kayıtları güncellemelerde sıfırlanmaz. İlerlemeyi sıfırlama seçeneği uygulama içinde onay ister. Otomatik yedekler aynı cihazda, `%APPDATA%/pyquest/backups` klasöründe durur ve Ayarlar > Yedekten yükle ile açılabilir.
 
 Sıralama kimliği ve gizli anahtarı yalnızca bu cihazda kalır: dışa aktarılan yedeğe yazılmaz ve yedek geri yüklenirken değişmez.
 

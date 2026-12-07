@@ -1770,7 +1770,8 @@ function renderSettings() {
   right.appendChild(data);
 
   const resetButton = actionButton(t('İlerlemeyi sıfırla'), 'duo-ghost danger-action', () => {
-    if (!window.confirm(t('Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Bu işlem geri alınamaz.'))) return;
+    if (!window.confirm(t('Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Önce bu cihaza otomatik bir yedek alınır.'))) return;
+    if (window.pyquestAPI?.backupNow?.('sifirlama') === false) { window.alert(t('Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.')); return; }
     ['pyquest_done', 'pyquest_xp', 'pyquest_streak', 'pyquest_last_date', 'pyquest_daily_date', 'pyquest_daily_xp', 'pyquest_activity_v1', 'pyquest_activity_start_v1', 'pyquest_study_seconds_v1', 'pyquest_last_lesson_id', STUDY_KEY, REVIEW_KEY, EXAM_KEY,
       ...Object.values(PyQuestEconomy.KEYS), 'pyquest_quests_v1', 'pyquest_quest_streak_v1', 'pyquest_profile_showcase_v1',
       'pyquest_bosses_v1', 'pyquest_hub_queue_v1', 'pyquest_path_seen_v1', 'pyquest_learnstats_v1', 'pyquest_games_v1', 'pyquest_achievements_v1', 'pyquest_profile_recent_v1']
@@ -1944,6 +1945,7 @@ Icons.hydrate();
 updateSoundBtn();
 const themeRefund = PyQuestEconomy.removeThemeItems();
 if (themeRefund > 0) Animator.showToast(t('Temalar kaldırıldı; satın aldığın temalar için {n} PyCoin iade edildi.', { n: themeRefund }), 'info', 'info');
+if (window.pyquestAPI?.restoredFrom) Animator.showToast(t('Kayıtların okunamadı; {date} tarihli otomatik yedek geri yüklendi.', { date: new Date(window.pyquestAPI.restoredFrom).toLocaleString(LANG) }), 'info', 'info');
 updateHUD();
 saveProfileName(getProfileName());
 openLesson(currentLessonIdx);

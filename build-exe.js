@@ -35,6 +35,7 @@ const appFiles = [
   'package.json',
   'main.js',
   'preload.js',
+  'backup.js',
   'py-runner.js',
   'practice.js',
   'study.js',
