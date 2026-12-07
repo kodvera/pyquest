@@ -71,7 +71,9 @@ async function open() {
   step('açılış (PATH içinde Node ve Python yok)');
   const version = require('../package.json').version;
   assert.equal(await app.evaluate('pyquestAPI.getVersion()'), version);
-  step(`sürüm ${version}`);
+  await app.evaluate("switchView('settings')");
+  await waitFor('Ayarlar > Hakkında sürümü', () => app.evaluate(`[...document.querySelectorAll('#view-settings .set-value')].some((el) => el.textContent === '${version}')`), 5_000);
+  step(`sürüm ${version}, Ayarlar > Hakkında`);
   const python = await app.evaluate("pyquestAPI.runPython('import sys; print(sys.version_info[:2], \"ğüş\")')");
   assert.equal(python.stdout, '(3, 14) ğüş', python.stderr);
   step('gömülü Python');

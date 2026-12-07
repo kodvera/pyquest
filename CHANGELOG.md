@@ -7,16 +7,28 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ### Added
 
-- **Windows kurulum dosyası** (`PyQuest-Setup.exe`): klasör seçimi, isteğe bağlı masaüstü kısayolu, Başlat menüsü kısayolu, kaldırıcı. Node.js ya da Python kurmak gerekmez; güncelleme ve kaldırma ilerlemeni silmez.
+- **Kozmetik mağazası ve hareketli avatar çerçeveleri**: 44 çerçeve, 7 nadirlik, envanter ve çerçeve animasyonu ayarı.
+- **Profil fotoğrafı**: isteğe bağlı, kendi fotoğrafını yükle ya da kaldır.
+- Ayarlar > Hakkında bölümünde uygulama adı ve telif bilgisi.
+- **Windows kurulum dosyası** (`PyQuest-Setup-<sürüm>.exe`): klasör seçimi, isteğe bağlı masaüstü kısayolu, Başlat menüsü kısayolu, kaldırıcı. Node.js ya da Python kurmak gerekmez; güncelleme ve kaldırma ilerlemeni silmez.
 - **Otomatik yerel yedek**: güncelleme, sıfırlama ve yedekten yükleme öncesinde ve değişiklik olan günlerde kapanışta. Kayıt deposu bozulursa ilerleme son sağlam yedekten kendiliğinden geri gelir.
 - **Unvan koleksiyonu**: 75 unvan, her biri özgün SVG amblemli; 6 kategori ve 7 nadirlik. İlerlemene göre açılır; arama, filtre, kuşanma ve ayrıntı ekranı. Kuşanılan unvan profilde ve sıralamada amblemiyle görünür.
 - **Lig amblemleri**: emoji lig simgelerinin yerine her lig için özgün metalik SVG amblem (Bronz'dan Büyük Usta'ya 7 lig ve yakında gelecek Fatih). Sıralama, Ligim, Arkadaşlar, profil ve lig rozetlerinde aynı amblem; Ligim kartında sonraki lig ve basamak çizgisi, lig yükselince geçiş animasyonu. Lig kuralları değişmedi.
 
 ### Changed
 
+- **Yeni tasarım dili** (Karne yerine): gri ölçek ve indigo vurgu; kenar çubuğu, Genel Bakış, Öğrenme Yolu, Ders, Ayarlar, Sıralama ve Profil ekranları yeniden düzenlendi.
 - İlerlemeyi sıfırlama ve yedekten yükleme önce otomatik yedek alır; yedek alınamazsa hiçbir kayıt değişmez.
 - Paketli uygulamada geliştirici araçları kapalı.
 - **Hareketli çerçeveler artık uzun vadeli hedef**: mağaza fiyatları 1.500 ile 50.000 PyCoin arası (önceden 100 ile 2.000). Çerçeveler Sürpriz Sandık'tan çıkmaz. Sahip olduğun çerçeveler sende kalır.
+
+### Removed
+
+- Profildeki emoji avatarlar.
+
+### Known issues
+
+- Kurulum dosyası henüz imzalı değil; Windows SmartScreen uyarı gösterebilir.
 
 ## [1.1.0] - 2026-12-02
 

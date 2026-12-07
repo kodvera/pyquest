@@ -34,7 +34,7 @@ By default PyQuest sends no data anywhere. The World Leaderboard is opt-in: `lea
 
 ### Download (Windows)
 
-Download `PyQuest-Setup.exe` from [Releases](https://github.com/kodvera/pyquest/releases/latest) and run it (releases up to 1.1.0 are a zip: extract it and open `PyQuest.exe`). Windows 10/11 64-bit; nothing else to install, and uninstalling keeps your progress. The app is not code-signed yet, so Windows SmartScreen may warn you: choose **More info → Run anyway**. Each release lists the SHA-256 checksum of the download.
+Download `PyQuest-Setup-<version>.exe` from [Releases](https://github.com/kodvera/pyquest/releases/latest) and run it (releases up to 1.1.0 are a zip: extract it and open `PyQuest.exe`). Windows 10/11 64-bit; nothing else to install, and uninstalling keeps your progress. The app is not code-signed yet, so Windows SmartScreen may warn you: choose **More info → Run anyway**. Each release lists the SHA-256 checksum of the download.
 
 ### Run from source
 
@@ -43,7 +43,7 @@ Requires Node.js 22.15 or newer.
 ```bash
 npm ci
 npm start   # launch the app
-npm test    # 229 tests: lesson solutions, sandbox, storage, build, gamification
+npm test    # 277 tests: lesson solutions, sandbox, storage, build, gamification
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
@@ -168,7 +168,7 @@ Uygulamayı kullanmak için Python kurmak gerekmez.
 
 ### İndir
 
-En son sürümü [Releases](https://github.com/kodvera/pyquest/releases/latest) sayfasından indir: `PyQuest-Setup.exe` dosyasını çalıştır (1.1.0 ve öncesi zip'tir: çıkar, PyQuest.exe'yi aç). Windows 10/11 64 bit; Python kurmana gerek yok. Kaldırınca ilerlemen silinmez. Windows SmartScreen imzasız uygulama uyarısı verebilir: Ek bilgi → Yine de çalıştır.
+En son sürümü [Releases](https://github.com/kodvera/pyquest/releases/latest) sayfasından indir: `PyQuest-Setup-<sürüm>.exe` dosyasını çalıştır (1.1.0 ve öncesi zip'tir: çıkar, PyQuest.exe'yi aç). Windows 10/11 64 bit; Python kurmana gerek yok. Kaldırınca ilerlemen silinmez. Windows SmartScreen imzasız uygulama uyarısı verebilir: Ek bilgi → Yine de çalıştır.
 
 ### Kaynaktan çalıştır
 
@@ -178,14 +178,14 @@ npm start     # uygulamayı başlatır
 npm test      # testleri çalıştırır (node --test)
 ```
 
-`npm test` (262 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
+`npm test` (277 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
 
 Sürüm notları [CHANGELOG.md](CHANGELOG.md), yayın öncesi kontrol listesi [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) dosyasındadır.
 
 ### Windows paketi
 
 ```bash
-npm run dist   # dist/PyQuest-Setup.exe
+npm run dist   # dist/PyQuest-Setup-<sürüm>.exe
 npm run smoke  # üretilen paketi açıp dener
 ```
 
