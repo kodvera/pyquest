@@ -24,7 +24,7 @@ Many beginners watch hours of video tutorials but get stuck the moment they writ
 - **Python built in**: code runs on bundled [Pyodide](https://pyodide.org/) (Python 3.14), so learners do not need to install Python, and it works offline
 - **Motivation and memory**: XP, levels, streaks, chapter exams and a spaced-repetition review queue
 - **Gamified practice**: daily quests, a PyCoin shop (Deal of the Day, Mystery Chest), profile customisation (avatar, frame, title) with a level reward track, an achievements gallery, 5 mini games, boss battles, per-topic learning statistics and the Competitive Hub (weekly leagues, opt-in)
-- **"Report card" design (1.1)**: an ink-and-paper interface with ruled sheets and a grade-column layout; finished lessons, chapters, achievements and quests get a red ink stamp. No glow, no gradients, one dark and one light appearance
+- **New design (2.0)**: a calm greyscale interface with one indigo accent, in a dark and a light appearance
 - **Private by default**: no account and no telemetry. Progress stays on the device and can be exported as a backup file. The network is used only for update checks on GitHub and the optional World Leaderboard (see below)
 - **Accessible**: keyboard navigation, visible focus, reduced-motion support, text contrast of at least 4.5:1 in both the dark and the light appearance
 
@@ -43,7 +43,7 @@ Requires Node.js 22.15 or newer.
 ```bash
 npm ci
 npm start   # launch the app
-npm test    # 277 tests: lesson solutions, sandbox, storage, build, gamification
+npm test    # 286 tests: lesson solutions, sandbox, storage, build, gamification
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
@@ -80,7 +80,7 @@ Bug reports and lesson ideas are welcome via [GitHub Issues](https://github.com/
 - Ders yolu araması, Ctrl+K komut paleti ve kaldığın derse devam
 - Kod düzenleyici: satır numarası, Python renklendirmesi, otomatik girinti, Ctrl+Enter ile çalıştırma, Ctrl+S ile kaydetme
 - Playground: kod parçaları ve son 12 çalıştırma yerel geçmişte tutulur
-- **Karne tasarımı** (1.1): mürekkep ve kâğıt; ince çizgili yapraklar, not sütunu gibi hizalı rakamlar, biten ders, bölüm, başarım ve görevlere kırmızı mürekkep mühür. Parlama ve renk geçişi yok; koyu ve açık görünüm Ayarlar'dan seçilir
+- **Yeni tasarım** (2.0): gri ölçek ve tek indigo vurgu; koyu ve açık görünüm Ayarlar'dan seçilir
 - Daraltılabilir kenar çubuğu ve cihazda saklanan profil adı
 - Kod yazarken klavye sesi (Mekanik, Yumuşak, Daktilo), ses seviyesi ayarı ve doğru cevap efektleri
 - Haftalık XP grafiği yalnızca bu sürümün kaydettiği veriyi gösterir; geçmiş günler uydurulmaz
@@ -178,7 +178,7 @@ npm start     # uygulamayı başlatır
 npm test      # testleri çalıştırır (node --test)
 ```
 
-`npm test` (277 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
+`npm test` (286 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
 
 Sürüm notları [CHANGELOG.md](CHANGELOG.md), yayın öncesi kontrol listesi [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) dosyasındadır.
 

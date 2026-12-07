@@ -5,6 +5,10 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-08
+
+Büyük güncelleme: PyQuest artık kurulum dosyasıyla kurulur ve kendini uygulama içinden güncelleyebilir. Yeni tasarım, unvanlar, lig amblemleri ve hareketli çerçeveler de bu sürümde. İlerlemen aynı kalır.
+
 ### Added
 
 - **Kozmetik mağazası ve hareketli avatar çerçeveleri**: 44 çerçeve, 7 nadirlik, envanter ve çerçeve animasyonu ayarı.
