@@ -63,5 +63,11 @@ test('the installer packages everything the zip package does and keeps user data
   assert.deepEqual(appFiles.filter((file) => !included(file)), []);
   assert.equal(included('build-exe.js'), false);
   assert.equal(build.nsis.deleteAppDataOnUninstall, false);
+  // build/installer.nsh owns the optional desktop shortcut; electron-builder must not add a second one.
+  assert.equal(build.nsis.createDesktopShortcut, false);
+  assert.match(read(build.nsis.include), /CreateShortCut "\$newDesktopLink"/);
+  assert.doesNotMatch(read(build.nsis.include), /\$APPDATA/);
+  // The uninstaller wipes its folder, so both the wizard and silent installs must check for foreign files.
+  assert.equal(read(build.nsis.include).match(/\$\{DirState\} \$INSTDIR/g).length, 2);
   assert.ok(read('main.js').includes(`setAppUserModelId('${build.appId}')`));
 });

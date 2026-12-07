@@ -28,6 +28,12 @@ npm run dist -- "-c.electronDist=F:\pyquest\node_modules\electron\dist"
 - **`runAsNode` sigortası açık kalır**; kod çalıştırıcılar `ELECTRON_RUN_AS_NODE` ile başlar. `NODE_OPTIONS` ve `--inspect` kapalıdır. Geliştirici araçları paketli uygulamada kapalıdır.
 - **`appId` (`com.kodvera.pyquest`) değiştirilmez**: Windows güncellemeyi ve kaldırmayı bununla eşler.
 
+## Kurulum sihirbazı (`build/installer.nsh`)
+
+- **Masaüstü kısayolu oluştur** kutusu varsayılan olarak işaretlidir. Kısayolu electron-builder değil bu dosya oluşturur ve siler (`createDesktopShortcut: false`). Sessiz kurulumda kapatmak için: `PyQuest-Setup.exe /S --no-desktop-shortcut`.
+- **Dolu klasör koruması.** Kaldırıcı kurulum klasörünü tümüyle siler. PyQuest'e ait olmayan dolu bir klasör seçilirse sihirbaz içinde `PyQuest` alt klasörü açar ve yolu gösterir; sessiz kurulum (`/S /D=...`) kurmadan çıkar (kod 2). Yarım kalmış bir kurulum da yabancı klasör sayılır: önce kalan dosyaları sil. Kurulum klasörüne sonradan koyulan dosyalar kaldırmada silinir.
+- Kaldırma, electron-builder'ın `%LOCALAPPDATA%\pyquest-updater` içine bıraktığı kurulum kopyasını da siler.
+
 ## Kullanıcı verisi
 
 İlerleme, XP, ayarlar ve sıralama kimliği `%APPDATA%\pyquest` içindeki localStorage'dadır; kurulum klasöründe veri yoktur. Güncelleme ve kaldırma bu klasöre dokunmaz (`deleteAppDataOnUninstall: false`). Zip sürümü de aynı klasörü kullanır. `package.json` içindeki `name` değişirse klasör de değişir ve ilerleme kaybolmuş görünür.
