@@ -315,8 +315,8 @@ if (typeof EN === 'object') Object.assign(EN, {
   }
 
   function questItems() {
-    const order = ['common', 'rare', 'epic', 'legendary'];
-    const items = root.PyQuestCatalog && Array.isArray(root.PyQuestCatalog.ITEMS) ? root.PyQuestCatalog.ITEMS : [];
+    const order = Object.keys((root.PyQuestCatalog && root.PyQuestCatalog.RARITY) || {}); // düşükten yükseğe, 7 nadirlik
+    const items =root.PyQuestCatalog && Array.isArray(root.PyQuestCatalog.ITEMS) ? root.PyQuestCatalog.ITEMS : [];
     // Rozet eşyaları başarımlara ayrıldı (achievements.js verir); seri ödülü olarak dağıtılmaz.
     return items.filter((i) => i && i.source === 'quest' && i.slot !== 'badge').sort((a, b) => order.indexOf(a.rarity) - order.indexOf(b.rarity));
   }

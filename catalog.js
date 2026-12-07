@@ -2,6 +2,7 @@
 // PyQuestCatalog veri + kurallar (node'da require edilebilir); PyQuestCosmetics yalnızca tarayıcıda DOM üretir.
 if (typeof EN === 'object') Object.assign(EN, {
   'Yaygın': 'Common', 'Nadir': 'Rare', 'Destansı': 'Epic', 'Efsanevi': 'Legendary',
+  'Sıra Dışı': 'Uncommon', 'Mitik': 'Mythic', 'Sınırlı': 'Limited',
   'Avatar: {name}': 'Avatar: {name}', '{avatar}, {frame} çerçeve': '{avatar}, {frame} frame',
   'Unvan: {name}': 'Title: {name}', 'Rozet: {name}': 'Badge: {name}',
 });
@@ -11,11 +12,16 @@ if (typeof EN === 'object') Object.assign(EN, {
   if (typeof module === 'object' && module.exports) module.exports = api;
   else { root.PyQuestCatalog = api.PyQuestCatalog; root.PyQuestCosmetics = api.PyQuestCosmetics; }
 })(globalThis, (root) => {
+  // Canvas çerçeveleri: tarayıcıda frame-catalog.js önce yüklenir, testlerde require edilir.
+  const FrameData = root.PyQuestFrameData || (typeof require === 'function' ? require('./frame-catalog.js') : null);
   const RARITY = {
     common: { name: 'Yaygın', en: 'Common', color: '#9baec4' },
+    uncommon: { name: 'Sıra Dışı', en: 'Uncommon', color: '#4cc38a' },
     rare: { name: 'Nadir', en: 'Rare', color: '#4d86f7' },
     epic: { name: 'Destansı', en: 'Epic', color: '#a78bfa' },
     legendary: { name: 'Efsanevi', en: 'Legendary', color: '#e5b968' },
+    mythic: { name: 'Mitik', en: 'Mythic', color: '#f0716b' },
+    limited: { name: 'Sınırlı', en: 'Limited', color: '#5ad1e6' },
   };
 
   // [id, glyph, ad, en, açıklama, enDesc, fiyat, nadirlik, kaynak, açılış seviyesi]
@@ -92,11 +98,13 @@ if (typeof EN === 'object') Object.assign(EN, {
     const item = { id: `${slot}-${id}`, slot, name, en, desc, enDesc, price, rarity, source };
     if (glyph) item.glyph = glyph;
     if (unlockLevel) item.unlockLevel = unlockLevel;
+    if (slot === 'frame') item.category = 'classic';
     return item;
   };
   const ITEMS = [
     ...AVATARS.map(make('avatar', true)),
     ...FRAMES.map(make('frame', false)),
+    ...(FrameData ? FrameData.items() : []),
     ...TITLES.map(make('title', false)),
     ...BADGES.map(make('badge', true)),
   ];
@@ -107,7 +115,15 @@ if (typeof EN === 'object') Object.assign(EN, {
 
   const PyQuestCatalog = {
     RARITY,
+    CATEGORIES: FrameData ? FrameData.CATEGORIES : {},
     ITEMS,
+    // Şu an mağazada satın alınabilir mi? (sınırlı sürümlerin son günü dahil)
+    onSale(item, now = new Date()) {
+      if (!item || item.source !== 'shop' || !(item.price > 0) || item.isAvailable === false) return false;
+      if (!item.availableUntil) return true;
+      const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      return day <= item.availableUntil;
+    },
     get: (id) => byId.get(id) || null,
     bySlot: (slot) => ITEMS.filter((item) => item.slot === slot),
     nameOf: (item) => (item ? (isEn() ? item.en : item.name) : ''),
@@ -131,14 +147,17 @@ if (typeof EN === 'object') Object.assign(EN, {
   };
   const rarityVar = (node, item) => node.style.setProperty('--cos-rarity', `var(--rarity-${item?.rarity || 'common'}, ${RARITY[item?.rarity || 'common'].color})`);
   // Animasyonlu çerçeveler sistem "hareketi azalt" istiyorsa durur.
-  const motionOff = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const motionOff = () => (globalThis.PyQuestFrames ? !globalThis.PyQuestFrames.motionEnabled()
+    : Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
 
-  function avatarNode({ avatar, frame, size = 40, initial } = {}) {
+  function avatarNode({ avatar, frame, size = 40, initial, frameMode = 'auto' } = {}) {
     const face = PyQuestCatalog.get(avatar);
     const ring = PyQuestCatalog.get(frame);
     const wrap = el('span', 'cos-avatar');
     wrap.style.setProperty('--cos-size', `${Number(size) || 40}px`);
-    if (ring && ring.slot === 'frame') {
+    const painted = Boolean(ring && ring.slot === 'frame' && globalThis.PyQuestFrames?.has(ring.id));
+    if (painted) wrap.classList.add('cos-fx', `cos-${ring.id}`);
+    else if (ring && ring.slot === 'frame') {
       wrap.classList.add('cos-framed', `cos-${ring.id}`);
       if (motionOff()) wrap.classList.add('cos-still');
     }
@@ -146,6 +165,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     const inner = el('span', face && face.glyph ? 'cos-avatar-face' : 'cos-avatar-face cos-avatar-initial', face && face.glyph ? face.glyph : fallback);
     inner.setAttribute('aria-hidden', 'true');
     wrap.appendChild(inner);
+    if (painted) globalThis.PyQuestFrames.mount(wrap, ring.id, { size: Number(size) || 40, mode: frameMode });
     const label = tr('Avatar: {name}', { name: face ? PyQuestCatalog.nameOf(face) : fallback });
     wrap.setAttribute('role', 'img');
     wrap.setAttribute('aria-label', ring ? tr('{avatar}, {frame} çerçeve', { avatar: label, frame: PyQuestCatalog.nameOf(ring) }) : label);
@@ -178,10 +198,20 @@ if (typeof EN === 'object') Object.assign(EN, {
       node.append(glyph, name);
       return node;
     },
+    // Izgara kartları çerçeveyi yalnız üzerine gelince/odaklanınca oynatır (frameMode 'hover').
+    bindFramePlay(node) {
+      const play = (on) => node.querySelectorAll('.pqf-canvas').forEach((canvas) => root.PyQuestFrames?.play(canvas, on));
+      node.addEventListener('pointerenter', () => play(true));
+      node.addEventListener('pointerleave', () => play(false));
+      node.addEventListener('focusin', () => play(true));
+      node.addEventListener('focusout', (event) => { if (!node.contains(event.relatedTarget)) play(false); });
+      return node;
+    },
     // Kart önizlemesi: dekoratiftir (aria-hidden); kart adı ayrıca yazmalı.
     // Tüm türler aynı kare sahnede (cos-scene; boyutu kabın genişliği belirler, stili shop.css'te).
     // Avatar kuşanılmış çerçeveyle, çerçeve kuşanılmış avatarla çizilir.
-    preview(item) {
+    // frameMode: ızgarada 'hover' (bindFramePlay ile), tek başına vitrinde 'auto'.
+    preview(item, { frameMode = 'hover' } = {}) {
       const box = el('div', `cos-preview cos-scene cos-preview-${item?.slot || 'empty'} cos-r-${item?.rarity || 'common'}`);
       box.setAttribute('aria-hidden', 'true');
       rarityVar(box, item);
@@ -189,11 +219,11 @@ if (typeof EN === 'object') Object.assign(EN, {
       const eco = typeof PyQuestEconomy !== 'undefined' ? PyQuestEconomy : root.PyQuestEconomy;
       const worn = (slot) => { try { return eco?.equipped?.(slot) || null; } catch (_) { return null; } };
       const sceneAvatar = (options) => {
-        const node = avatarNode({ ...options, size: 52 });
+        const node = avatarNode({ ...options, size: 52, frameMode });
         node.style.setProperty('--cos-size', '56cqi'); // sahneyle ölçeklenir
         return node;
       };
-      if (item.slot === 'avatar') box.appendChild(sceneAvatar({ avatar: item.id, frame: worn('frame') }));
+      if (item.slot === 'avatar') box.appendChild(sceneAvatar({ avatar: item.id }));
       else if (item.slot === 'frame') box.appendChild(sceneAvatar({ avatar: worn('avatar') || 'avatar-python', frame: item.id }));
       else if (item.slot === 'title') {
         box.appendChild(PyQuestCosmetics.titleBadge(item.id));

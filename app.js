@@ -1552,6 +1552,19 @@ function renderDashboard() {
   // Header: greeting, today's goal, streak badge and the two main actions.
   const greeting = document.getElementById('dashboard-greeting');
   if (greeting) greeting.textContent = dashboardGreeting(getProfileName());
+  // Kullanıcının avatarı (kuşanılan çerçeveyle) selamlamanın yanında; ortak bileşen PyQuestCosmetics.
+  const dashHead = document.querySelector('#view-dashboard .dash-head');
+  if (dashHead && window.PyQuestCosmetics && window.PyQuestEconomy) {
+    let face = dashHead.querySelector('.dash-avatar');
+    if (!face) {
+      face = dashEl('span', 'dash-avatar');
+      face.setAttribute('aria-hidden', 'true');
+      dashHead.prepend(face);
+    }
+    try {
+      PyQuestCosmetics.renderAvatar(face, { avatar: PyQuestEconomy.equipped('avatar'), frame: PyQuestEconomy.equipped('frame'), size: 48, initial: getProfileName(), frameMode: 'auto' });
+    } catch (_) { face.remove(); }
+  }
   const subtitle = document.getElementById('dashboard-subtitle');
   if (subtitle) {
     const parts = [daily >= goal ? t('Bugünkü hedef tamamlandı') : t('Günlük hedefe {n} XP kaldı', { n: goal - daily })];
@@ -1690,6 +1703,9 @@ function renderSettings() {
   look.append(
     make('span', 'set-caption', t('Tema')),
     themePicker(),
+    settingRow(t('Çerçeve animasyonları'),
+      PyQuestFrames.systemReduced() ? t('Windows animasyonları kapalı. Açarsan çerçeveler yine de oynar.') : t('Avatar çerçevelerinin hareketi.'),
+      settingToggle(t('Çerçeve animasyonları'), PyQuestFrames.motionEnabled, () => PyQuestFrames.setMotion(!PyQuestFrames.motionEnabled()))),
     settingRow(t('Dil'), t('Değişince uygulama yeniden yüklenir.'),
       segmentedButtons(t('Dil'), [['tr', 'Türkçe'], ['en', 'English']], LANG, setLanguage)),
   );

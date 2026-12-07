@@ -58,10 +58,11 @@
   93% { transform: translate(1.5px, -1px); }
   96% { transform: translate(-1px, 0); }
 }
-/* Sistem "hareketi azalt" ayarı ve uygulamanın "Hareketli sahneyi kapat" ayarı (cos-still) */
-@media (prefers-reduced-motion: reduce) {
-  .cos-framed::before { animation: none !important; }
-}
+/* cos-still: "Çerçeve animasyonları" kapalı (varsayılan sistem ayarını izler). Kullanıcı açtıysa
+   styles.css'teki genel hareket azaltma kuralı bu üç halkayı durdurmaz. */
+.cos-framed.cos-frame-rainbow:not(.cos-still)::before { animation: cos-spin 4s linear infinite !important; }
+.cos-framed.cos-frame-galaxy:not(.cos-still)::before { animation: cos-spin 14s linear infinite !important; }
+.cos-framed.cos-frame-glitch:not(.cos-still)::before { animation: cos-glitch 2.6s steps(1, end) infinite !important; }
 .cos-still::before { animation: none !important; }
 
 /* ---------- Unvan ve rozet ---------- */
@@ -84,6 +85,9 @@
 .cos-r-rare { --cos-rarity: var(--rarity-rare) !important; }
 .cos-r-epic { --cos-rarity: var(--rarity-epic) !important; }
 .cos-r-legendary { --cos-rarity: var(--rarity-legendary) !important; }
+.cos-r-uncommon { --cos-rarity: var(--rarity-uncommon) !important; }
+.cos-r-mythic { --cos-rarity: var(--rarity-mythic) !important; }
+.cos-r-limited { --cos-rarity: var(--rarity-limited) !important; }
 
 /* ---------- Mağaza / profil kartı önizlemesi ---------- */
 .cos-preview {

@@ -1,0 +1,6 @@
+/* Canvas çerçeveleri (frame-engine.js): tuval avatarın 1,5 katıdır, düzen boyutunu değiştirmez. */
+.cos-avatar.cos-fx .cos-avatar-face { border-color: transparent; }
+.pqf-canvas {
+  position: absolute; left: -25%; top: -25%; width: 150%; height: 150%;
+  max-width: none; pointer-events: none; z-index: 1;
+}

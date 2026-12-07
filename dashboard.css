@@ -51,6 +51,9 @@
 
 .dash-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .dash-head-copy { min-width: 0; }
+/* Selamlamanın yanındaki avatar (app.js); çerçeve tuvali avatarın %150'si, taşar ama yer kaplamaz. */
+.dash-avatar { display: inline-grid; flex: none; margin: 6px; }
+.dash-avatar ~ .dash-head-copy { margin-right: auto; }
 .dash-head h1 { font-size: 24px; line-height: 32px; font-weight: var(--weight-strong); letter-spacing: var(--tracking-display); color: var(--text-primary); }
 .dash-head p { margin-top: var(--space-1); font-size: var(--text-base); line-height: 20px; color: var(--text-secondary); }
 .dash-head-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }

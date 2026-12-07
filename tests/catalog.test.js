@@ -42,10 +42,11 @@ test('each slot has the expected amount of content', () => {
 test('prices fit the source and the economy ranges', () => {
   Catalog.ITEMS.forEach((item) => {
     assert.ok(Number.isInteger(item.price), item.id);
-    if (item.source === 'shop') assert.ok(item.price >= 50 && item.price <= 1500, `${item.id}: ${item.price}`);
+    if (item.source === 'shop') assert.ok(item.price >= 50 && item.price <= 2000, `${item.id}: ${item.price}`);
     else assert.equal(item.price, 0, item.id);
     if (item.source === 'level') assert.ok(Number.isInteger(item.unlockLevel) && item.unlockLevel >= 2, item.id);
     if (item.rarity === 'legendary' && item.source === 'shop') assert.ok(item.price >= 800, item.id);
+    if (item.rarity === 'mythic' && item.source === 'shop') assert.ok(item.price >= 1500, item.id);
   });
 });
 
@@ -60,7 +61,9 @@ test('only the dark and light themes remain; old theme ids fall back by mode', (
 
 test('frame colour blocks exist in cosmetics.css', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'cosmetics.css'), 'utf8');
-  Catalog.bySlot('frame').forEach((item) => assert.ok(css.includes(`.cos-${item.id}`), item.id));
+  // canvas çerçeveleri frames.test.js'te denetlenir
+  Catalog.bySlot('frame').filter((item) => item.animationType !== 'canvas')
+    .forEach((item) => assert.ok(css.includes(`.cos-${item.id}`), item.id));
 });
 
 test('isAvailable: default, level, owned and locked items', () => {

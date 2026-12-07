@@ -97,7 +97,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     const rarity = Cat() && Cat().RARITY && Cat().RARITY[item.rarity];
     const box = el('span', 'pql-reward-preview');
     // Ortak kare sahne; dar sahnede unvan kendiliğinden etiket simgesine döner (catalog.js + shop.css).
-    if (root.PyQuestCosmetics) { try { box.appendChild(root.PyQuestCosmetics.preview(item)); } catch (_) { /* önizlemesiz */ } }
+    if (root.PyQuestCosmetics) { try { box.appendChild(root.PyQuestCosmetics.preview(item, { frameMode: 'auto' })); } catch (_) { /* önizlemesiz */ } }
     const copy = el('span', 'pql-reward-copy');
     copy.append(el('strong', '', nameOf(item)), el('small', '', [rarity ? (typeof LANG !== 'undefined' && LANG === 'en' ? rarity.en : rarity.name) : '', tr('Seviye {n}', { n: item.unlockLevel })].filter(Boolean).join(' · ')));
     li.append(box, copy);

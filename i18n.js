@@ -564,3 +564,11 @@ function localizeCurriculum(lang, lessons, chapters, badges) {
     lesson.title = `${lesson.number}. ${lesson.name}`;
   });
 }
+
+Object.assign(EN, {
+  'Çerçeve animasyonları': 'Frame animations',
+  'Windows animasyonları kapalı. Açarsan çerçeveler yine de oynar.': 'Windows animations are off. Turn this on to animate frames anyway.',
+  'Avatar çerçevelerinin hareketi.': 'Motion of avatar frames.',
+  'Bu eşya kuşanılamadı.': 'This item could not be equipped.',
+  'Satış süresi doldu; artık satın alınamaz.': 'The sale has ended; it can no longer be bought.',
+});

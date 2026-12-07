@@ -378,6 +378,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     } else {
       btn.addEventListener('click', onPick);
     }
+    if (Cos() && typeof Cos().bindFramePlay === 'function') Cos().bindFramePlay(btn); // ızgara çerçeveleri yalnız üzerine gelince oynar
     return btn;
   }
 
@@ -527,6 +528,7 @@ if (typeof EN === 'object') Object.assign(EN, {
         btn.setAttribute('aria-label', label);
         if (isNext) btn.setAttribute('aria-current', 'step');
         btn.append(prev, num);
+        if (Cos() && typeof Cos().bindFramePlay === 'function') Cos().bindFramePlay(btn);
         btn.addEventListener('click', () => (step.items.length > 1 ? pickReward(step) : showReward(step.items[0])));
         node.appendChild(btn);
       } else {
@@ -963,18 +965,20 @@ if (typeof EN === 'object') Object.assign(EN, {
     const ax = 250;
     const ay = 335;
     const ringId = equipped('frame');
-    const ring = FRAME_RING[ringId];
+    // Canvas çerçeveleri (frame-engine) avatarın üstüne ortalanarak çizilir; renk tablosu yalnız eski CSS çerçeveleri için.
+    const fx = ringId && root.PyQuestFrames && root.PyQuestFrames.has(ringId) ? root.PyQuestFrames.layer(ringId, 124) : null;
+    const ring = fx ? null : FRAME_RING[ringId];
     ctx.beginPath();
     ctx.arc(ax, ay, 130, 0, Math.PI * 2);
     if (ring && ring.length > 1) {
       const grad = ctx.createConicGradient(-Math.PI / 2, ax, ay);
       ring.forEach((color, i) => grad.addColorStop(i / (ring.length - 1), color));
       ctx.fillStyle = grad;
-    } else ctx.fillStyle = ring ? ring[0] : (ringId ? rgba(c.text, 0.3) : rgba(c.text, 0.12));
+    } else ctx.fillStyle = ring ? ring[0] : (ringId && !fx ? rgba(c.text, 0.3) : rgba(c.text, 0.12));
     ctx.fill();
     const face = getItem(equipped('avatar'));
     ctx.beginPath();
-    ctx.arc(ax, ay, ringId ? 114 : 124, 0, Math.PI * 2);
+    ctx.arc(ax, ay, ringId && !fx ? 114 : 124, 0, Math.PI * 2);
     if (face && face.glyph) ctx.fillStyle = c.bg;
     else {
       const brand = ctx.createLinearGradient(ax - 120, ay - 120, ax + 120, ay + 120);
@@ -993,6 +997,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       ctx.fillStyle = c.onBrand;
       ctx.fillText(initial(), ax, ay + 4);
     }
+    if (fx) ctx.drawImage(fx, ax - fx.width / 2, ay - fx.height / 2);
 
     // Seviye hapı (avatarın altında)
     const xp = currentXp();

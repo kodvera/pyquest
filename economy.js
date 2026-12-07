@@ -11,10 +11,20 @@
     earned: 'pyquest_coins_earned_v1',  // toplam kazanılan PyCoin (sayı)
     inventory: 'pyquest_inventory_v1',  // sahip olunan eşya kimlikleri (JSON dizi)
     equipped: 'pyquest_equipped_v1',    // yuva -> eşya kimliği (JSON nesne)
+    acquired: 'pyquest_acquired_v1',    // eşya kimliği -> edinme tarihi (ISO); eski kayıtlarda yoktur
   };
   const SLOTS = ['avatar', 'frame', 'title', 'badge', 'effect'];
   const listeners = new Set();
   const store = () => root.localStorage;
+  // Katalog ve mağaza kuralları tarayıcıda bu dosyadan sonra yüklenir: çağrı anında aranır.
+  const nodeRequire = (file) => (typeof require === 'function' ? require(file) : null);
+  const catalog = () => root.PyQuestCatalog || nodeRequire('./catalog.js')?.PyQuestCatalog || null;
+  const shopRules = () => root.PyQuestShop || nodeRequire('./shop.js') || null;
+  const level = () => {
+    const app = root.PyQuestApp;
+    if (app && typeof app.level === 'function') return Number(app.level()) || 1;
+    return Math.floor((Number(store().getItem('pyquest_xp')) || 0) / 200) + 1;
+  };
 
   function readNumber(key) {
     const value = Number(store().getItem(key));
@@ -42,6 +52,8 @@
   function totalEarned() { return readNumber(KEYS.earned); }
   function inventory() { return readJSON(KEYS.inventory, [], (v) => Array.isArray(v) && v.every((id) => typeof id === 'string')); }
   function equippedMap() { return readJSON(KEYS.equipped, {}, (v) => isPlainObject(v) && Object.values(v).every((id) => typeof id === 'string')); }
+  function acquiredMap() { return readJSON(KEYS.acquired, {}, (v) => isPlainObject(v) && Object.values(v).every((d) => typeof d === 'string')); }
+  function acquiredAt(id) { return acquiredMap()[id] || null; }
   function snapshot() { return { coins: coins(), earned: totalEarned(), inventory: inventory(), equipped: equippedMap() }; }
 
   function addCoins(amount, reason = 'earn') {
@@ -64,28 +76,80 @@
 
   function owns(id) { return inventory().includes(id); }
 
-  function grant(id, reason = 'grant') {
-    if (typeof id !== 'string' || !id || owns(id)) return false;
-    store().setItem(KEYS.inventory, JSON.stringify([...inventory(), id]));
+  // Ya hepsi yazılır ya hiçbiri: bir yazma hatasında önceki değerler geri konur.
+  function commit(writes) {
+    const before = writes.map(([key]) => store().getItem(key));
+    try {
+      writes.forEach(([key, value]) => store().setItem(key, value));
+      return true;
+    } catch (_) {
+      writes.forEach(([key], i) => { try { if (before[i] === null) store().removeItem(key); else store().setItem(key, before[i]); } catch (_) { /* yapılacak başka şey yok */ } });
+      return false;
+    }
+  }
+  const grantWrites = (id, now) => [
+    [KEYS.inventory, JSON.stringify([...inventory(), id])],
+    [KEYS.acquired, JSON.stringify({ ...acquiredMap(), [id]: now.toISOString() })],
+  ];
+
+  function grant(id, reason = 'grant', now = new Date()) {
+    if (typeof id !== 'string' || !id || owns(id) || !commit(grantWrites(id, now))) return false;
     emit(reason);
     return true;
   }
 
-  // Fiyatı düşüp eşyayı tek adımda verir; zaten sahipse veya para yetmezse false.
-  function buy(id, price) {
-    if (owns(id) || !spend(price, 'buy')) return false;
-    return grant(id, 'buy');
+  // Bugünkü geçerli fiyat: katalog fiyatı ya da Günün Fırsatı indirimi (shop.js ile aynı kural).
+  function priceFor(item, now = new Date()) {
+    const rules = shopRules();
+    const cat = catalog();
+    if (!rules || !cat) return Math.floor(Number(item?.price) || 0);
+    return rules.priceOf(item, rules.dailyDeal(cat.ITEMS, now));
+  }
+
+  // Bedeli düşüp eşyayı tek yazımda verir. Yalnız katalogda olan, şu an satışta olan, sahip olunmayan
+  // eşya, bugünkü geçerli fiyattan ve bakiye yetiyorsa alınır; aksi halde hiçbir şey değişmez.
+  // shortcut: cüzdan renderer'daki localStorage'da; elle düzenlemeye karşı koruma yok (ana sürece taşımak IPC değişikliği ister).
+  function buy(id, price, now = new Date()) {
+    const cat = catalog();
+    const item = cat?.get(id);
+    const n = Number(price);
+    if (!item || !cat.onSale(item, now) || owns(id) || !Number.isInteger(n) || n <= 0 || n !== priceFor(item, now) || n > coins()) return false;
+    if (!commit([[KEYS.coins, String(coins() - n)], ...grantWrites(id, now)])) return false;
+    emit('buy');
+    return true;
+  }
+
+  // Sürpriz Sandık: sabit sandık bedeli + satıştaki, sınırlı olmayan, sahip olunmayan tek eşya; tek yazım.
+  function openChest(id, now = new Date()) {
+    const cat = catalog();
+    const rules = shopRules();
+    const item = cat?.get(id);
+    const cost = Number(rules?.CHEST_PRICE);
+    if (!item || !rules?.chestEligible?.(item, now) || owns(id) || !(cost > 0) || cost > coins()) return false;
+    if (!commit([[KEYS.coins, String(coins() - cost)], ...grantWrites(id, now)])) return false;
+    emit('chest');
+    return true;
   }
 
   function equipped(slot) { return equippedMap()[slot] || null; }
 
-  // id null ise yuva boşaltılır. Sahip olunmayan eşya kuşanılamaz (free=true: ücretsiz/seviye ödülü).
+  // Varsayılan eşya ya da seviyesi gelmiş seviye ödülü envantere girmeden kuşanılabilir.
+  function freeUnlocked(item) {
+    const unlock = Number(item.unlockLevel) || 0;
+    return item.source === 'default' || (unlock > 0 && level() >= unlock);
+  }
+
+  // id null ise yuva boşaltılır. Eşya katalogda olmalı, yuvası tutmalı ve sahip olunmalı
+  // (free=true yalnız varsayılan ya da seviyesi gelmiş eşyalar için geçerlidir).
   function equip(slot, id, free = false) {
     if (!SLOTS.includes(slot)) return false;
     const map = equippedMap();
     if (id === null) delete map[slot];
-    else if (typeof id === 'string' && (free || owns(id))) map[slot] = id;
-    else return false;
+    else {
+      const item = typeof id === 'string' ? catalog()?.get(id) : null;
+      if (!item || item.slot !== slot || !(owns(id) || (free && freeUnlocked(item)))) return false;
+      map[slot] = id;
+    }
     store().setItem(KEYS.equipped, JSON.stringify(map));
     emit('equip');
     return true;
@@ -122,5 +186,5 @@
     return () => listeners.delete(listener);
   }
 
-  return { KEYS, SLOTS, coins, totalEarned, inventory, snapshot, addCoins, spend, owns, grant, buy, equipped, equip, removeThemeItems, onChange };
+  return { KEYS, SLOTS, coins, totalEarned, inventory, acquiredAt, snapshot, addCoins, spend, owns, grant, priceFor, buy, openChest, equipped, equip, removeThemeItems, onChange };
 });

@@ -43,9 +43,13 @@ test('harcama: negatif, NaN, kesirli ve bakiyeyi aşan tutar reddedilir', () => 
   assert.equal(E.spend('1e400'), false);
   assert.equal(E.spend(101), false);
   assert.equal(E.coins(), 100);
-  assert.equal(E.buy('avatar-robot', 60), true);
-  assert.equal(E.buy('avatar-robot', 60), false, 'aynı eşya ikinci kez satın alınamaz');
-  assert.equal(E.coins(), 40);
+  // Gerçek katalog eşyası ve bugünkü geçerli fiyatı (buy() artık sahte kimlik/fiyat kabul etmez).
+  const now = new Date(2026, 11, 7, 12);
+  const item = require('../catalog.js').PyQuestCatalog.get('frame-pixel');
+  const price = E.priceFor(item, now);
+  assert.equal(E.buy(item.id, price, now), true);
+  assert.equal(E.buy(item.id, price, now), false, 'aynı eşya ikinci kez satın alınamaz');
+  assert.equal(E.coins(), 100 - price);
 });
 
 test('başarım ödülü yalnız bir kez verilir (art arda check)', () => {

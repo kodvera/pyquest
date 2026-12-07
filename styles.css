@@ -111,6 +111,7 @@
   --reward-glow: 0 0 0 1px var(--border-strong);
 
   --rarity-common: #9baec4; --rarity-rare: #6e78e8; --rarity-epic: #a48cf0; --rarity-legendary: #f0c24b;
+  --rarity-uncommon: #4cc38a; --rarity-mythic: #f0716b; --rarity-limited: #4fc8dd;
   --syn-kw: #b4a7f5; --syn-fn: #7fb3f0; --syn-str: #8fcf9c; --syn-num: #e0b872; --syn-cmt: #7a7f8e;
 
   /* 3. COMPONENT */
@@ -167,6 +168,7 @@
   --shadow-3: 0 16px 40px rgba(8, 9, 10, 0.16), 0 2px 6px rgba(8, 9, 10, 0.10);
   --scrim: rgba(8, 9, 10, 0.32);
   --rarity-common: #526780; --rarity-rare: #5A63D6; --rarity-epic: #6d3fd6; --rarity-legendary: #8a5a05;
+  --rarity-uncommon: #1a7a4c; --rarity-mythic: #b8322c; --rarity-limited: #0b6f80;
   --syn-kw: #6e52bd; --syn-fn: #1f55b8; --syn-str: #2f7a3d; --syn-num: #8a5606; --syn-cmt: #6A6C73;
 }
 :root[data-theme="dark"] { color-scheme: dark; }

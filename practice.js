@@ -264,6 +264,7 @@
     pyquest_coins_earned_v1: isCount,
     pyquest_inventory_v1: listOf((id) => typeof id === 'string'),
     pyquest_equipped_v1: mapOf((id) => typeof id === 'string'),
+    pyquest_acquired_v1: mapOf((date) => typeof date === 'string' && !Number.isNaN(Date.parse(date))),
     pyquest_last_date: isDay,
     pyquest_daily_date: isDay,
     pyquest_activity_start_v1: isDay,

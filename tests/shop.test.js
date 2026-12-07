@@ -53,7 +53,7 @@ test('chest never gives an owned item, for any random roll', () => {
 
 test('chest odds cover only rarities left in the pool and sum to 100', () => {
   const odds = shop.chestOdds(shop.chestPool(ITEMS, ownsOf([])));
-  assert.deepEqual(odds.map((o) => o.rarity), ['common', 'rare', 'epic', 'legendary']);
+  assert.deepEqual(odds.map((o) => o.rarity), ['common', 'rare', 'epic', 'legendary']); // havuzdakiler, düşükten yükseğe
   assert.equal(Math.round(odds.reduce((s, o) => s + o.percent, 0)), 100);
   const onlyEpic = shop.chestOdds([ITEMS[2]]);
   assert.deepEqual(onlyEpic, [{ rarity: 'epic', percent: 100 }]);
@@ -113,17 +113,23 @@ test('double buy through economy charges once (lock + economy.buy)', async () =>
   globalThis.localStorage = { getItem: (k) => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); }, removeItem: (k) => { delete data[k]; } };
   delete require.cache[require.resolve('../economy')];
   const eco = require('../economy');
+  // economy.buy yalnız gerçek katalog eşyasını geçerli fiyattan satar: sahte ITEMS[1] yerine gerçek frame-gold.
+  const { PyQuestCatalog: Cat } = require('../catalog');
+  const real = Cat.get('frame-gold');
+  const deal = shop.dailyDeal(Cat.ITEMS);
   eco.addCoins(500);
   const lock = shop.createLock();
+  let paid = 0;
   const buy = () => lock.run(async () => {
-    const q = shop.purchaseQuote(ITEMS[1], null, eco.coins());
+    const q = shop.purchaseQuote(real, deal, eco.coins());
     await Promise.resolve(); // onay penceresi bekleniyor
-    if (q.ok) eco.buy(ITEMS[1].id, q.price);
+    if (q.ok && eco.buy(real.id, q.price)) paid = q.price;
   });
   await Promise.all([buy(), buy(), buy()]);
-  assert.equal(eco.coins(), 100);
-  assert.equal(eco.buy(ITEMS[1].id, 400), false, 'owned item cannot be bought again');
-  assert.equal(eco.coins(), 100);
+  assert.ok(paid > 0);
+  assert.equal(eco.coins(), 500 - paid);
+  assert.equal(eco.buy(real.id, paid), false, 'owned item cannot be bought again');
+  assert.equal(eco.coins(), 500 - paid);
   delete globalThis.localStorage;
 });
 
