@@ -11,7 +11,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 function packagedFiles() {
   const copied = new Set();
   const fakeFs = {
-    existsSync: () => true, mkdirSync() {}, writeFileSync() {}, rmSync() {}, renameSync() {}, readdirSync: () => [],
+    existsSync: () => true, mkdirSync() {}, writeFileSync() {}, rmSync() {}, renameSync() {},
+    readdirSync: (dir, options) => (dir.startsWith(path.join(root, 'assets')) ? fs.readdirSync(dir, options) : []),
     readFileSync: fs.readFileSync, statSync: fs.statSync,
     copyFileSync: (from) => copied.add(path.relative(root, from).replaceAll('\\', '/')),
     cpSync: (from) => copied.add(path.relative(root, from).replaceAll('\\', '/')),
@@ -37,6 +38,8 @@ test('everything index.html loads exists and is packaged', () => {
   assert.ok(used.includes('app.js') && used.includes('styles.css'));
   assert.deepEqual(used.filter((file) => !fs.existsSync(path.join(root, file))), [], 'missing on disk');
   assert.deepEqual(used.filter((file) => !copied.has(file)), [], 'missing from the package');
+  const { RANKS, srcOf } = require('../league-emblem');
+  assert.deepEqual(RANKS.map(srcOf).filter((file) => !copied.has(file)), [], 'league emblem missing from the package');
 });
 
 test('every packaged file exists, including local modules the app requires', () => {

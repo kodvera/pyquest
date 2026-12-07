@@ -10,6 +10,8 @@ if (typeof EN === 'object') Object.assign(EN, {
   '{h} sa {m} dk': '{h}h {m}m',
   '{m} dk {s} sn': '{m}m {s}s',
   'Hafta bitti, sonuçlar hesaplanıyor.': 'The week is over, results are being calculated.',
+  'Sonraki lig': 'Next league',
+  '{size} kişi arasında': 'out of {size} players',
   'Lig basamakları': 'League ladder',
   'Sıran: {place} / {size}': 'Your place: {place} / {size}',
   'Bu hafta: {n} XP': 'This week: {n} XP',
@@ -99,7 +101,6 @@ if (typeof EN === 'object') Object.assign(EN, {
   const ID_RE = /^[a-z0-9-]{1,40}$/;
   const MAX_COINS = 1000; // sözleşmedeki en yüksek ödül 250; üstü bozuk yanıt sayılır
   const RETRY_MS = 3500;
-  const GLYPHS = ['🥉', '🥈', '🥇', '💠', '💎', '🎖️', '👑'];
   const PARTICIPATION = [20, 30, 40, 60, 80, 110, 150];
   const JOIN_AGAIN = ['not_joined', 'forbidden', 'bad_identity'];
 
@@ -216,14 +217,10 @@ if (typeof EN === 'object') Object.assign(EN, {
   const league = { view: null, data: null, error: '', loading: false, sig: '', message: '', timer: null };
   const friends = { view: null, rows: null, error: '', loading: false, busy: false };
 
-  const isEn = () => typeof LANG !== 'undefined' && LANG === 'en';
   const locale = () => (typeof LOCALE === 'string' ? LOCALE : 'tr-TR');
   const fmt = (n) => int(n).toLocaleString(locale());
   const weekLabel = (week) => (WEEK_RE.test(week) ? new Date(`${week}T00:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '');
-  const tierName = (tier) => {
-    const entry = root.PyQuestHub?.LEAGUES?.[tierOf(tier)];
-    return (entry && (isEn() ? entry.en : entry.tr)) || '';
-  };
+  const tierName = (tier) => root.PyQuestLeagueEmblem.nameOf(tierOf(tier));
   const el = (...args) => root.PyQuestUI.el(...args);
   const resultText = (r) => tr('{place}. sıra / {size} kişi · {xp} XP', { place: int(r.place), size: int(r.group_size), xp: fmt(r.xp) });
 
@@ -234,13 +231,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     return node;
   }
 
-  function emblem(tier, extra = '') {
-    const node = el('span', `hl-emblem hl-tier-${tierOf(tier)} ${extra}`.trim());
-    node.setAttribute('role', 'img');
-    node.setAttribute('aria-label', tr('{name} Ligi', { name: tierName(tier) }));
-    node.appendChild(el('span', 'hl-emblem-glyph', GLYPHS[tierOf(tier)])).setAttribute('aria-hidden', 'true');
-    return node;
-  }
+  const emblem = (tier, options) => root.PyQuestLeagueEmblem.create(tierOf(tier), options);
 
   function mount(container, className) {
     const view = el('div', `hl-view ${className}`);
@@ -314,9 +305,14 @@ if (typeof EN === 'object') Object.assign(EN, {
     const place = int(lg.place);
     const weekXp = int(data.me?.week_xp);
     const head = el('div', 'hl-head');
-    head.append(el('h3', 'hl-title', tr('Lig durumun')), el('span', 'hl-pill', tr('{name} Ligi', { name: tierName(tier) })));
+    head.append(el('h3', 'hl-title', tr('Lig durumun')));
+    const crest = el('div', 'hl-crest');
+    const rank = el('div', 'hl-crest-text');
+    rank.append(el('h2', 'hl-rank-big', tr('{name} Ligi', { name: tierName(tier) })),
+      el('p', 'hl-place-now', place ? tr('{n}. sıradasın', { n: place }) : tr('Bu hafta XP kazanınca tabloya girersin.')));
+    if (place && int(lg.size) > 1) rank.appendChild(el('p', 'hl-meta', tr('{size} kişi arasında', { size: fmt(lg.size) })));
+    crest.append(emblem(tier, { size: 'xl', animated: true, decorative: true }), rank);
     const info = el('div', 'hl-hero-info');
-    info.appendChild(el('h2', 'hl-rank-big', place ? tr('{n}. sıradasın', { n: place }) : tr('Bu hafta XP kazanınca tabloya girersin.')));
     // Kural standings() ile aynı: ilk N ve en az minXp; N. oyuncunun XP'sini geçmek gerekir.
     const promote = int(lg.promote);
     const minXp = int(lg.promote_min_xp) || 100;
@@ -333,22 +329,33 @@ if (typeof EN === 'object') Object.assign(EN, {
       bar.appendChild(fill);
       info.appendChild(bar);
     } else if (place) info.appendChild(el('p', 'hl-meta hl-promo', tr('En üst lig: yükselme yok.')));
+    if (tier < 6) {
+      const next = el('div', 'hl-next');
+      const text = el('div', 'hl-next-text');
+      text.append(el('span', 'hl-meta', tr('Sonraki lig')), el('strong', '', tr('{name} Ligi', { name: tierName(tier + 1) })));
+      next.append(emblem(tier + 1, { size: 'md', decorative: true }), text);
+      info.appendChild(next);
+    }
     const countdown = el('p', 'hl-countdown', countdownText());
     const refresh = button(tr('Yenile'), 'duo-ghost', loadLeague);
     refresh.dataset.focus = 'refresh';
     const foot = el('div', 'hl-foot');
     foot.append(countdown, refresh);
-    card.append(head, info, foot);
+    card.append(head, crest, info, foot);
 
     const ladder = el('ol', 'hl-ladder');
     ladder.setAttribute('aria-label', tr('Lig basamakları'));
-    for (let i = 0; i < 7; i += 1) {
-      const step = el('li', `hl-step${i === tier ? ' is-current' : ''}${i > tier ? ' is-locked' : ''}`);
+    const { RANKS, UPCOMING, create } = root.PyQuestLeagueEmblem;
+    RANKS.forEach((id, i) => {
+      const state = id === UPCOMING.id ? 'upcoming' : i === tier ? 'current' : i > tier ? 'locked' : '';
+      const step = el('li', `hl-step${i <= tier ? ' is-reached' : ''}${i === tier ? ' is-current' : ''}`);
       if (i === tier) step.setAttribute('aria-current', 'step');
-      step.append(emblem(i), el('span', 'hl-step-name', tierName(i)));
+      step.appendChild(create(id, { size: 'sm', state, tooltip: true }));
       ladder.appendChild(step);
-    }
-    card.appendChild(ladder);
+    });
+    const soon = el('p', 'hl-meta hl-soon', tr('{name} Ligi (yakında)', { name: root.PyQuestLeagueEmblem.nameOf(UPCOMING.id) }));
+    soon.setAttribute('aria-hidden', 'true'); // amblemin etiketi zaten okunur
+    card.append(ladder, soon);
     startTimer(countdown);
     return card;
   }
@@ -363,7 +370,11 @@ if (typeof EN === 'object') Object.assign(EN, {
       el('p', 'hl-meta', `${tr('{date} haftası', { date: weekLabel(result.week_start) })} · ${resultText(result)}`));
     const arrow = el('span', 'hl-arrow', { promoted: '▲', demoted: '▼', stayed: '＝' }[outcome]);
     arrow.setAttribute('aria-hidden', 'true');
-    card.append(emblem(result.league_after, 'hl-result-emblem'), info, arrow);
+    const stage = el('div', 'hl-result-emblem');
+    // Yükselişte eski amblem sönerken yenisi parlayarak gelir.
+    if (animate && outcome === 'promoted') stage.appendChild(emblem(result.league_before, { size: 'lg', decorative: true, className: 'hl-old' }));
+    stage.appendChild(emblem(result.league_after, { size: 'lg', decorative: true, className: 'hl-new' }));
+    card.append(stage, info, arrow);
     return card;
   }
 
@@ -679,7 +690,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       const li = playerRow(row, row.place);
       const score = el('span', 'hl-score', tr('{n} XP', { n: fmt(row.week_xp) }));
       if (i < meAt) score.appendChild(el('small', 'hl-pass', tr('Geçmek için {n} XP', { n: fmt(xpToPass(me, row)) })));
-      li.append(emblem(row.league, 'hl-emblem-sm'), score);
+      li.append(emblem(row.league, { size: 'sm', tooltip: true }), score);
       if (!row.me && CODE_RE.test(row.friend_code)) {
         const remove = button('✕', 'duo-ghost hl-remove', () => removeFriend(row));
         remove.setAttribute('aria-label', tr('{name} adlı arkadaşı çıkar', { name: String(row.nickname ?? '') }));

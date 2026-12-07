@@ -236,6 +236,7 @@
   border-radius: 6px; background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
 }
+.cos-scene .le { width: 72cqi; height: 72cqi; }
 .cos-scene .cos-medal { width: 56cqi; height: 56cqi; font-size: 28cqi; border-width: max(1px, 1.5cqi); }
 /* Unvan: sahneden taşmaz; uzun ad iki satıra kayar, gerekirse kırpılır. */
 /* Unvan sahnesi yalnız amblemi gösterir; ad kartta ayrıca yazar. */

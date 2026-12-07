@@ -77,6 +77,7 @@ const appFiles = [
   'frame-art-b.js',
   'frame-art-c.js',
   'title-icons.js',
+  'league-emblem.js',
   'titles.js',
   'catalog.js',
   'leaderboard-config.js',
@@ -139,6 +140,7 @@ fs.mkdirSync(appDest, { recursive: true });
 for (const f of appFiles) {
   fs.copyFileSync(path.join(rootDir, f), path.join(appDest, f));
 }
+copyDirSync(path.join(rootDir, 'assets', 'leagues'), path.join(appDest, 'assets', 'leagues'));
 
 // Gömülü Python: çalıştırıcının ihtiyaç duyduğu paketler.
 for (const name of ['pyodide', 'ws']) {

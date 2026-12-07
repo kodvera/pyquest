@@ -692,11 +692,8 @@ if (typeof EN === 'object') Object.assign(EN, {
 
     const id = el('div', 'pqp-hub-id');
     if (data.league) {
-      const chip = el('span', `pqp-league hl-tier-${data.tier}`);
-      const mark = el('span', 'pqp-league-mark');
-      mark.setAttribute('aria-hidden', 'true');
-      mark.innerHTML = icon('shield', 18);
-      chip.append(mark, el('strong', '', tr('{name} Ligi', { name: lang() === 'en' ? data.league.en : data.league.tr })));
+      const chip = el('span', 'pqp-league');
+      chip.append(root.PyQuestLeagueEmblem.create(data.tier, { size: 'lg', animated: true, decorative: true }), el('strong', '', tr('{name} Ligi', { name: lang() === 'en' ? data.league.en : data.league.tr })));
       id.appendChild(chip);
     }
     if (data.friendCode) {
@@ -793,7 +790,11 @@ if (typeof EN === 'object') Object.assign(EN, {
     const hub = hubView();
     const badges = el('div', 'pqp-id-badges');
     badges.appendChild(pill('accent', tr('Seviye {n}', { n: level })));
-    if (hub && hub.league) badges.appendChild(pill('reward', tr('{name} Ligi', { name: lang() === 'en' ? hub.league.en : hub.league.tr })));
+    if (hub && hub.league) {
+      const league = pill('reward', tr('{name} Ligi', { name: lang() === 'en' ? hub.league.en : hub.league.tr }));
+      league.prepend(root.PyQuestLeagueEmblem.create(hub.tier, { size: 'xs', decorative: true }));
+      badges.appendChild(league);
+    }
     const titleEl = titleNode(equipped('title'));
     if (titleEl) { const slot = el('span', 'pqp-hero-title'); slot.appendChild(titleEl); badges.appendChild(slot); }
     const nameRow = el('div', 'pqp-id-namerow');

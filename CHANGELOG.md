@@ -8,6 +8,7 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 ### Added
 
 - **Unvan koleksiyonu**: 75 unvan, her biri özgün SVG amblemli; 6 kategori ve 7 nadirlik. İlerlemene göre açılır; arama, filtre, kuşanma ve ayrıntı ekranı. Kuşanılan unvan profilde ve sıralamada amblemiyle görünür.
+- **Lig amblemleri**: emoji lig simgelerinin yerine her lig için özgün metalik SVG amblem (Bronz'dan Büyük Usta'ya 7 lig ve yakında gelecek Fatih). Sıralama, Ligim, Arkadaşlar, profil ve lig rozetlerinde aynı amblem; Ligim kartında sonraki lig ve basamak çizgisi, lig yükselince geçiş animasyonu. Lig kuralları değişmedi.
 
 ## [1.1.0] - 2026-12-02
 

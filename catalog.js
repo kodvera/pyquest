@@ -57,7 +57,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     ['galaxy', 'Yıldızlı Galaksi', 'Starry Galaxy', 'Avatarın bir galaksinin ortasında.', 'Your avatar at the heart of a galaxy.', 1200, 'legendary', 'shop'],
     ['glitch', 'Glitch', 'Glitch', 'Sistemde bir hata var... ama havalı.', 'Something is broken... in a cool way.', 0, 'legendary', 'quest'],
   ];
-  const BADGES = [
+  const BADGES = [ // lig rozetlerinin simgesi yok: amblemi PyQuestLeagueEmblem çizer
     ['streak-7', '🔥', '7 Gün Görev Serisi', '7-Day Quest Streak', '7 gün üst üste günlük görev tamamla.', 'Finish daily quests 7 days in a row.', 0, 'epic', 'quest'],
     ['first-buy', '🛍️', 'İlk Alışveriş', 'First Purchase', 'Mağazadan ilk eşyanı al.', 'Buy your first item from the shop.', 0, 'common', 'quest'],
     ['collector', '💎', 'Koleksiyoncu', 'Collector', 'Birçok kozmetik eşya topla.', 'Collect lots of cosmetic items.', 0, 'epic', 'quest'],
@@ -66,12 +66,12 @@ if (typeof EN === 'object') Object.assign(EN, {
     ['caffeine', '☕', 'Kafein Destekli', 'Caffeine Powered', 'Kodun yakıtı kahve.', 'Coffee is the fuel of code.', 120, 'common', 'shop'],
     ['zero-bug', '🐞', 'Sıfır Bug', 'Zero Bugs', 'Böceklere geçit yok.', 'No bugs allowed.', 400, 'epic', 'shop'],
     ['golden-snake', '🏆', 'Altın Piton', 'Golden Python', 'Vitrinin en parlak rozeti.', 'The shiniest badge in your showcase.', 1000, 'legendary', 'shop'],
-    ['league-silver', '🥈', 'Gümüş Lig Rozeti', 'Silver League Badge', 'Gümüş Ligine yükselenlere.', 'For reaching the Silver League.', 0, 'rare', 'league'],
-    ['league-gold', '🥇', 'Altın Lig Rozeti', 'Gold League Badge', 'Altın Ligine yükselenlere.', 'For reaching the Gold League.', 0, 'rare', 'league'],
-    ['league-platinum', '💠', 'Platin Lig Rozeti', 'Platinum League Badge', 'Platin Ligine yükselenlere.', 'For reaching the Platinum League.', 0, 'epic', 'league'],
-    ['league-diamond', '🔷', 'Elmas Lig Rozeti', 'Diamond League Badge', 'Elmas Ligine yükselenlere.', 'For reaching the Diamond League.', 0, 'epic', 'league'],
-    ['league-master', '🎖️', 'Usta Lig Rozeti', 'Master League Badge', 'Usta Ligine yükselenlere.', 'For reaching the Master League.', 0, 'legendary', 'league'],
-    ['league-grandmaster', '👑', 'Büyük Usta Lig Rozeti', 'Grandmaster League Badge', 'Büyük Usta Ligine yükselenlere.', 'For reaching the Grandmaster League.', 0, 'legendary', 'league'],
+    ['league-silver', '', 'Gümüş Lig Rozeti', 'Silver League Badge', 'Gümüş Ligine yükselenlere.', 'For reaching the Silver League.', 0, 'rare', 'league'],
+    ['league-gold', '', 'Altın Lig Rozeti', 'Gold League Badge', 'Altın Ligine yükselenlere.', 'For reaching the Gold League.', 0, 'rare', 'league'],
+    ['league-platinum', '', 'Platin Lig Rozeti', 'Platinum League Badge', 'Platin Ligine yükselenlere.', 'For reaching the Platinum League.', 0, 'epic', 'league'],
+    ['league-diamond', '', 'Elmas Lig Rozeti', 'Diamond League Badge', 'Elmas Ligine yükselenlere.', 'For reaching the Diamond League.', 0, 'epic', 'league'],
+    ['league-master', '', 'Usta Lig Rozeti', 'Master League Badge', 'Usta Ligine yükselenlere.', 'For reaching the Master League.', 0, 'legendary', 'league'],
+    ['league-grandmaster', '', 'Büyük Usta Lig Rozeti', 'Grandmaster League Badge', 'Büyük Usta Ligine yükselenlere.', 'For reaching the Grandmaster League.', 0, 'legendary', 'league'],
   ];
 
   const make = (slot, withGlyph) => (row) => {
@@ -169,6 +169,10 @@ if (typeof EN === 'object') Object.assign(EN, {
     return wrap;
   }
 
+  // badge-league-<lig> rozetleri ligin kendi amblemini gösterir; öbürlerinde null.
+  const leagueEmblem = (item, size) => (item?.id.startsWith('badge-league-') && root.PyQuestLeagueEmblem
+    ? root.PyQuestLeagueEmblem.create(item.id.replace('badge-league-', ''), { size, decorative: true }) : null);
+
   const PyQuestCosmetics = {
     // el'in içeriğini avatar + çerçeve ile değiştirir; çizilen düğümü döndürür.
     renderAvatar(target, options) {
@@ -193,6 +197,8 @@ if (typeof EN === 'object') Object.assign(EN, {
       node.setAttribute('aria-label', tr('Rozet: {name}', { name: PyQuestCatalog.nameOf(item) }));
       const name = el('span', 'cos-badge-name', PyQuestCatalog.nameOf(item));
       name.setAttribute('aria-hidden', 'true');
+      const crest = leagueEmblem(item, 'xs');
+      if (crest) node.append(crest);
       node.append(name);
       return node;
     },
@@ -230,7 +236,7 @@ if (typeof EN === 'object') Object.assign(EN, {
         const tag = el('span', 'cos-pv-icon');
         tag.innerHTML = root.PyQuestTitleIcons?.svg(item.id, 20) || icons?.svg?.('tag', 20) || '';
         box.appendChild(tag);
-      } else if (item.slot === 'badge') box.appendChild(el('span', 'cos-medal', PyQuestCatalog.nameOf(item).charAt(0)));
+      } else if (item.slot === 'badge') box.appendChild(leagueEmblem(item, 'lg') || el('span', 'cos-medal', PyQuestCatalog.nameOf(item).charAt(0)));
       box.querySelectorAll('[aria-label]').forEach((node) => { node.removeAttribute('aria-label'); node.removeAttribute('role'); });
       return box;
     },

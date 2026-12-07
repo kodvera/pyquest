@@ -22,7 +22,7 @@ test('every item has a valid slot, rarity, source and both names', () => {
     assert.ok(Catalog.RARITY[item.rarity], item.id);
     assert.ok(['shop', 'level', 'quest', 'default', 'league', 'title'].includes(item.source), item.id);
     for (const key of ['name', 'en', 'desc', 'enDesc']) assert.ok(typeof item[key] === 'string' && item[key].trim(), `${item.id}.${key}`);
-    if (item.slot === 'avatar' || item.slot === 'badge') assert.ok(item.glyph, item.id);
+    if (item.slot === 'avatar' || item.slot === 'badge') assert.equal(Boolean(item.glyph), item.source !== 'league', item.id); // lig rozetleri amblem kullanır
   });
   Object.values(Catalog.RARITY).forEach((r) => {
     assert.match(r.color, /^#[0-9a-f]{6}$/i);

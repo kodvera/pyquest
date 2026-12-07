@@ -284,7 +284,7 @@ It implements the identity (unchanged), join + backfill payload (`pyquest_done`,
 and the error texts for the new codes. It also removes the `submit_score` path.
 
 **Piece B: leagues, rewards, friends.** Owns new files `hub-league.js`, `hub-league.css` and `tests/hub-league.test.js`, and edits `catalog.js`
-and `tests/catalog.test.js`. It builds the league view (tier identity: colour and glyph per league, zones, promotion/demotion animation from
+and `tests/catalog.test.js`. It builds the league view (tier identity: colour and emblem per league from `league-emblem.js`, zones, promotion/demotion animation from
 `last_result`), the claim flow (§8), the seven new catalog items with `source: 'league'`, and the friends panel (my code + copy, add/remove,
 friends ranking).
 

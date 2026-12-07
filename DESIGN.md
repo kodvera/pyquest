@@ -172,7 +172,7 @@ Durations 150ms (fast), 200ms (mid), 220ms (slow); one easing, `cubic-bezier(0.1
 - **Do** respect reduced motion and keep Turkish glyphs rendering in every face used.
 
 ### Don't:
-- **Don't** use glow, bloom, coloured shadows or pulsing highlights. Reward emphasis is a hairline or the stamp.
+- **Don't** use glow, bloom, coloured shadows or pulsing highlights (sole exception: the animated `LeagueEmblem`, `league-emblem.js`, on the league card and profile). Reward emphasis is a hairline or the stamp.
 - **Don't** use gradients or colour transitions as decoration (the one gradient in chrome is a dashed path line and the chart's quarter-line grid, both hairline devices).
 - **Don't** use glass, backdrop blur or translucent panels.
 - **Don't** put an eyebrow or kicker (small uppercase or tracked label) above a title; no uppercase labels.

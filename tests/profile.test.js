@@ -165,7 +165,8 @@ test('rekabet bölümü yalnız katılmış ve veri varken çizilir; çevrimdı�
     PyQuestHub: { active: () => joined, state: () => { calls += 1; return Promise.resolve(reply); }, LEAGUES: [{ id: 'bronze', tr: 'Bronz', en: 'Bronze' }] },
   };
   const source = require('node:fs').readFileSync(require.resolve('../profile'), 'utf8');
-  require('node:vm').runInNewContext(source, sandbox);
+  const emblem = require('node:fs').readFileSync(require.resolve('../league-emblem'), 'utf8');
+  require('node:vm').runInNewContext(emblem + source, sandbox);
   const api = sandbox.PyQuestProfile;
   const shown = () => host.children[1].children.some((c) => c.className.includes('pqp-hub'));
   const settle = () => new Promise((resolve) => setImmediate(resolve));

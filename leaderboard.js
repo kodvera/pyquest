@@ -745,6 +745,12 @@ if (typeof EN === 'object') Object.assign(EN, {
   }
 
   const scoreOf = (row) => tr('{n} XP', { n: fmt(ui.scope === 'week' ? row.week_xp || 0 : row.xp) });
+  // Lig adı yanında yazar; amblem süstür.
+  function levelNode(row, text) {
+    const node = el('span', 'lb-level');
+    node.append(root.PyQuestLeagueEmblem.create(row.league, { size: 'xs', decorative: true }), el('span', '', text));
+    return node;
+  }
   const metaOf = (row) => `${tr('Seviye {n}', { n: row.level })} · ${leagueName(row.league)}`;
 
   function rowNode(row, isMe) {
@@ -752,7 +758,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     const rank = el('span', 'lb-rank', row.place ? String(row.place) : '–');
     if (row.place) rank.setAttribute('aria-label', tr('{rank}. sıra', { rank: row.place }));
     li.append(rank, ui.scope === 'all' ? changeNode(row.change) : el('span', 'lb-change'),
-      avatarFor(row, 34), whoNode(row, isMe), el('span', 'lb-level', metaOf(row)), el('span', 'lb-score', scoreOf(row)));
+      avatarFor(row, 34), whoNode(row, isMe), levelNode(row, metaOf(row)), el('span', 'lb-score', scoreOf(row)));
     return li;
   }
 
@@ -764,7 +770,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       const li = el('li', `lb-champ lb-place-${row.place}${isMe(row) ? ' lb-me' : ''}`);
       const medal = el('span', 'lb-medal', String(row.place));
       medal.setAttribute('aria-label', tr('{rank}. sıra', { rank: row.place }));
-      li.append(avatarFor(row, 56), medal, whoNode(row, isMe(row)), el('span', 'lb-level', metaOf(row)), el('strong', 'lb-score', scoreOf(row)));
+      li.append(avatarFor(row, 56), medal, whoNode(row, isMe(row)), levelNode(row, metaOf(row)), el('strong', 'lb-score', scoreOf(row)));
       if (ui.scope === 'all') li.appendChild(changeNode(row.change));
       list.appendChild(li);
     });
@@ -839,7 +845,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     champions.rows.forEach((row) => {
       const li = el('li', 'lb-champion');
       const text = el('span', 'lb-champion-text');
-      text.append(el('span', 'lb-level', tr('{league} Ligi', { league: leagueName(row.league) })), whoNode(row, false));
+      text.append(levelNode(row, tr('{league} Ligi', { league: leagueName(row.league) })), whoNode(row, false));
       li.append(avatarFor(row, 34), text, el('span', 'lb-score', tr('{n} XP', { n: fmt(row.week_xp) })));
       list.appendChild(li);
     });
