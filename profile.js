@@ -815,7 +815,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     edit.dataset.pqpId = 'edit-name';
     edit.addEventListener('click', () => { input.focus(); input.select(); });
 
-    card.append(avatar, main, edit);
+    card.append(photoBox, main, edit);
     return card;
   }
 
