@@ -426,7 +426,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     const avatar = el('span', 'hl-avatar');
     avatar.setAttribute('aria-hidden', 'true');
     const known = (id) => (id && root.PyQuestCatalog?.get(id) ? id : null);
-    root.PyQuestCosmetics?.renderAvatar(avatar, { avatar: known(row.avatar), frame: known(row.frame), size: 28, initial: nickname });
+    root.PyQuestCosmetics?.renderAvatar(avatar, { avatar: known(row.avatar), frame: known(row.frame), photo: null, size: 28, initial: nickname });
     const who = el('div', 'hl-who');
     const name = el('span', 'hl-name', nickname);
     if (row.me) name.appendChild(el('span', 'hl-you', tr('Sen')));

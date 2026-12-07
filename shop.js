@@ -267,7 +267,7 @@ if (typeof EN === 'object') Object.assign(EN, {
 
   // ---------- Arayüz ----------
   const SLOT_FILTERS = [
-    { id: 'all', label: 'Tümü' }, { id: 'frame', label: 'Çerçeveler' }, { id: 'avatar', label: 'Avatarlar' },
+    { id: 'all', label: 'Tümü' }, { id: 'frame', label: 'Çerçeveler' },
     { id: 'title', label: 'Unvanlar' }, { id: 'badge', label: 'Rozetler' },
   ];
   const SORT_LABELS = { default: 'Önerilen', 'price-asc': 'Fiyat: düşükten yükseğe', 'price-desc': 'Fiyat: yüksekten düşüğe', rarity: 'Nadirlik: en yüksek', newest: 'En yeniler' };
@@ -298,7 +298,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   const level = () => Number(root.PyQuestApp?.level?.()) || 1;
   const nameOf = (item) => Cat()?.nameOf?.(item) || item.name || item.id;
   const descOf = (item) => Cat()?.descOf?.(item) || item.desc || '';
-  const shopItems = () => (Cat()?.ITEMS || []).filter((item) => item && item.id && item.slot !== 'effect');
+  const shopItems = () => (Cat()?.ITEMS || []).filter((item) => item && item.id && item.slot !== 'effect' && item.slot !== 'avatar');
   const todaysDeal = () => dailyDeal(shopItems());
   const profileName = () => (typeof root.getProfileName === 'function' ? root.getProfileName() : t('Öğrenci'));
   const isEn = () => typeof LANG !== 'undefined' && LANG === 'en';
@@ -330,7 +330,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       const el = Cosmetics()?.preview?.(item, { frameMode });
       if (el instanceof root.HTMLElement) return el;
     } catch (_) { /* önizleme hatası kartı bozmasın */ }
-    return make('span', 'shop-glyph', item.glyph && !/^[a-z]/i.test(item.glyph) ? item.glyph : '✦');
+    return make('span', 'shop-glyph', '✦');
   }
   const bindPlay = (node) => (Cosmetics()?.bindFramePlay ? Cosmetics().bindFramePlay(node) : node);
 

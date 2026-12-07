@@ -150,7 +150,15 @@ if (typeof EN === 'object') Object.assign(EN, {
   const motionOff = () => (globalThis.PyQuestFrames ? !globalThis.PyQuestFrames.motionEnabled()
     : Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
 
-  function avatarNode({ avatar, frame, size = 40, initial, frameMode = 'auto' } = {}) {
+  // Kullanıcının kendi fotoğrafı (yalnız bu bilgisayarda). Başkalarının avatarında photo: null verilir.
+  const ownPhoto = () => {
+    try {
+      const value = globalThis.localStorage?.getItem('pyquest_photo_v1');
+      return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value || '') ? value : null;
+    } catch (_) { return null; }
+  };
+
+  function avatarNode({ avatar, frame, size = 40, initial, frameMode = 'auto', photo = ownPhoto() } = {}) {
     const face = PyQuestCatalog.get(avatar);
     const ring = PyQuestCatalog.get(frame);
     const wrap = el('span', 'cos-avatar');
@@ -161,8 +169,14 @@ if (typeof EN === 'object') Object.assign(EN, {
       wrap.classList.add('cos-framed', `cos-${ring.id}`);
       if (motionOff()) wrap.classList.add('cos-still');
     }
-    const fallback = String(initial || '').trim().charAt(0).toLocaleUpperCase(isEn() ? 'en' : 'tr') || '🐍';
-    const inner = el('span', face && face.glyph ? 'cos-avatar-face' : 'cos-avatar-face cos-avatar-initial', face && face.glyph ? face.glyph : fallback);
+    const fallback = String(initial || '').trim().charAt(0).toLocaleUpperCase(isEn() ? 'en' : 'tr') || 'P';
+    const inner = el('span', photo ? 'cos-avatar-face' : 'cos-avatar-face cos-avatar-initial', photo ? '' : fallback);
+    if (photo) {
+      const img = el('img', 'cos-avatar-photo');
+      img.src = photo;
+      img.alt = '';
+      inner.appendChild(img);
+    }
     inner.setAttribute('aria-hidden', 'true');
     wrap.appendChild(inner);
     if (painted) globalThis.PyQuestFrames.mount(wrap, ring.id, { size: Number(size) || 40, mode: frameMode });
@@ -191,11 +205,9 @@ if (typeof EN === 'object') Object.assign(EN, {
       const node = el('span', `cos-badge-chip cos-r-${item ? item.rarity : 'common'}`);
       rarityVar(node, item);
       node.setAttribute('aria-label', tr('Rozet: {name}', { name: PyQuestCatalog.nameOf(item) }));
-      const glyph = el('span', 'cos-badge-glyph', item?.glyph || '🏅');
-      glyph.setAttribute('aria-hidden', 'true');
       const name = el('span', 'cos-badge-name', PyQuestCatalog.nameOf(item));
       name.setAttribute('aria-hidden', 'true');
-      node.append(glyph, name);
+      node.append(name);
       return node;
     },
     // Izgara kartları çerçeveyi yalnız üzerine gelince/odaklanınca oynatır (frameMode 'hover').
@@ -232,7 +244,7 @@ if (typeof EN === 'object') Object.assign(EN, {
         const tag = el('span', 'cos-pv-icon');
         if (icons?.svg) tag.innerHTML = icons.svg('tag', 20);
         box.appendChild(tag);
-      } else if (item.slot === 'badge') box.appendChild(el('span', 'cos-medal', item.glyph || '🏅'));
+      } else if (item.slot === 'badge') box.appendChild(el('span', 'cos-medal', PyQuestCatalog.nameOf(item).charAt(0)));
       box.querySelectorAll('[aria-label]').forEach((node) => { node.removeAttribute('aria-label'); node.removeAttribute('role'); });
       return box;
     },

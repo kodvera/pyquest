@@ -572,3 +572,10 @@ Object.assign(EN, {
   'Bu eşya kuşanılamadı.': 'This item could not be equipped.',
   'Satış süresi doldu; artık satın alınamaz.': 'The sale has ended; it can no longer be bought.',
 });
+
+Object.assign(EN, {
+  'Fotoğraf yükle': 'Upload photo',
+  'Fotoğrafı kaldır': 'Remove photo',
+  'Fotoğraf kaydedildi.': 'Photo saved.',
+  'Bu görsel yüklenemedi.': 'This image could not be loaded.',
+});

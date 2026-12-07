@@ -260,7 +260,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   const currentLevel = () => levelOf(currentXp());
   const owns = (id) => Boolean(Eco() && Eco().owns(id));
   const equipped = (slot) => (Eco() ? Eco().equipped(slot) : null);
-  const items = () => (Cat() && Array.isArray(Cat().ITEMS) ? Cat().ITEMS : []);
+  const items = () => (Cat() && Array.isArray(Cat().ITEMS) ? Cat().ITEMS.filter((i) => i.slot !== 'avatar') : []);
   const bySlot = (slot) => (Cat() && typeof Cat().bySlot === 'function' ? Cat().bySlot(slot) : items().filter((i) => i.slot === slot)) || [];
   const getItem = (id) => (id && Cat() && typeof Cat().get === 'function' ? Cat().get(id) : items().find((i) => i.id === id)) || null;
   const nameOf = (item) => (Cat() && typeof Cat().nameOf === 'function' ? Cat().nameOf(item) : (lang() === 'en' && item.en) || item.name);
@@ -301,7 +301,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   function drawAvatar(target, size) {
     const avatar = equipped('avatar');
     const frame = equipped('frame');
-    if (Cos() && typeof Cos().renderAvatar === 'function' && (avatar || frame)) {
+    if (Cos() && typeof Cos().renderAvatar === 'function') {
       target.textContent = '';
       Cos().renderAvatar(target, { avatar, frame, size, initial: initial() });
       return true;
@@ -351,7 +351,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     if (Cos() && typeof Cos().preview === 'function') {
       try { const node = Cos().preview(item); if (node) return node; } catch (_) { /* sade önizlemeye düş */ }
     }
-    return el('span', 'pqp-glyph', item.glyph && !/^[a-z]/i.test(item.glyph) ? item.glyph : nameOf(item).slice(0, 1));
+    return el('span', 'pqp-glyph', nameOf(item).slice(0, 1));
   }
 
   // Bir seçenek kartı; onPick açık seçenekte, kilitli mağaza eşyasında mağazaya gider.
@@ -712,6 +712,19 @@ if (typeof EN === 'object') Object.assign(EN, {
 
   const pill = (tone, text) => el('span', `pqp-pill pqp-pill-${tone}`, text);
 
+  const PHOTO_KEY = 'pyquest_photo_v1';
+  // Ortadan kare kırpıp 256 px JPEG'e indirir; depoda küçük kalır.
+  async function squarePhoto(file) {
+    if (file.size > 10 * 1024 * 1024) throw new Error('too large');
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
+    bitmap.close();
+    return canvas.toDataURL('image/jpeg', 0.85);
+  }
+
   function hero() {
     const xp = currentXp();
     const level = levelOf(xp);
@@ -721,6 +734,35 @@ if (typeof EN === 'object') Object.assign(EN, {
 
     const avatar = el('div', 'pqp-id-avatar');
     drawAvatar(avatar, 72);
+    const photoBox = el('div', 'pqp-photo-actions');
+    const file = el('input');
+    Object.assign(file, { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true });
+    const upload = el('button', 'pqp-btn', tr('Fotoğraf yükle'));
+    upload.type = 'button';
+    upload.addEventListener('click', () => file.click());
+    const remove = el('button', 'pqp-btn', tr('Fotoğrafı kaldır'));
+    remove.type = 'button';
+    const redraw = () => {
+      remove.hidden = !localStorage.getItem(PHOTO_KEY);
+      avatar.textContent = '';
+      drawAvatar(avatar, 72);
+      refreshSidebar();
+    };
+    remove.hidden = !localStorage.getItem(PHOTO_KEY);
+    remove.addEventListener('click', () => { localStorage.removeItem(PHOTO_KEY); redraw(); });
+    file.addEventListener('change', async () => {
+      const [picked] = file.files;
+      file.value = '';
+      if (!picked) return;
+      try {
+        localStorage.setItem(PHOTO_KEY, await squarePhoto(picked));
+        redraw();
+        announce(tr('Fotoğraf kaydedildi.'));
+      } catch (_) {
+        Animator?.showToast?.(tr('Bu görsel yüklenemedi.'), 'error');
+      }
+    });
+    photoBox.append(avatar, upload, remove, file);
 
     const main = el('div', 'pqp-id-main');
     const form = el('form', 'pqp-name-form');
@@ -976,7 +1018,13 @@ if (typeof EN === 'object') Object.assign(EN, {
       ctx.fillStyle = grad;
     } else ctx.fillStyle = ring ? ring[0] : (ringId && !fx ? rgba(c.text, 0.3) : rgba(c.text, 0.12));
     ctx.fill();
-    const face = getItem(equipped('avatar'));
+    const photo = await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = localStorage.getItem('pyquest_photo_v1') || '';
+    });
+    const face = null;
     ctx.beginPath();
     ctx.arc(ax, ay, ringId && !fx ? 114 : 124, 0, Math.PI * 2);
     if (face && face.glyph) ctx.fillStyle = c.bg;
@@ -996,6 +1044,14 @@ if (typeof EN === 'object') Object.assign(EN, {
       ctx.font = font(800, 104);
       ctx.fillStyle = c.onBrand;
       ctx.fillText(initial(), ax, ay + 4);
+    }
+    if (photo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ax, ay, ringId && !fx ? 114 : 124, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(photo, ax - 124, ay - 124, 248, 248);
+      ctx.restore();
     }
     if (fx) ctx.drawImage(fx, ax - fx.width / 2, ay - fx.height / 2);
 
@@ -1090,9 +1146,6 @@ if (typeof EN === 'object') Object.assign(EN, {
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = rgba(tone, 0.55);
       ctx.stroke();
-      ctx.font = `26px ${EMOJI_FONT}`;
-      ctx.fillStyle = c.text;
-      ctx.fillText(badge.glyph || '🏅', cx + 14, 497);
       ctx.font = font(650, 20);
       ctx.fillStyle = c.text;
       ctx.fillText(label, cx + 56, 496);
@@ -1156,7 +1209,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     if (hub) body.appendChild(hub);
     if (!Cat()) body.appendChild(el('p', 'pqp-notice', tr('Kozmetik kataloğu yüklenemedi; yalnızca temel profil gösteriliyor.')));
     else {
-      body.append(statsSection(), recentSection(), rewardsSection(), slotSection('avatar', tr('Avatar'), tr('Baş harf')), slotSection('frame', tr('Çerçeveler'), tr('Çerçeve yok')),
+      body.append(statsSection(), recentSection(), rewardsSection(), slotSection('frame', tr('Çerçeveler'), tr('Çerçeve yok')),
         slotSection('title', tr('Unvanlar'), tr('Unvan yok')), showcaseSection());
     }
     host.append(top, body);

@@ -707,7 +707,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     const initial = [...row.nickname][0].toLocaleUpperCase(locale());
     if ((avatar || frame) && typeof root.PyQuestCosmetics?.renderAvatar === 'function') {
       // Yalnız kürsüdeki üç avatar canlı; liste satırları durağan.
-      try { root.PyQuestCosmetics.renderAvatar(box, { avatar, frame, size, initial, frameMode: size >= 56 ? 'auto' : 'still' }); return box; } catch (_) { box.textContent = ''; }
+      try { root.PyQuestCosmetics.renderAvatar(box, { photo: null, avatar, frame, size, initial, frameMode: size >= 56 ? 'auto' : 'still' }); return box; } catch (_) { box.textContent = ''; }
     }
     box.classList.add('lb-initial');
     box.textContent = initial;
