@@ -403,8 +403,15 @@ if (typeof EN === 'object') Object.assign(EN, {
 
   // Tek seçimli kuşanma ızgarası (avatar/çerçeve/unvan); noneLabel varsa "yok" seçeneği başta.
   function slotSection(slot, title, noneLabel) {
-    const list = bySlot(slot);
+    // Unvanlarda yalnız sahip olunanlar; tamamı Unvan Koleksiyonu ekranında.
+    const list = bySlot(slot).filter((item) => slot !== 'title' || info(item).unlocked);
     const { box, grid } = section(title);
+    if (slot === 'title' && window.PyQuestTitles) {
+      const all = el('button', 'duo-btn duo-ghost small-btn', tr('Unvan koleksiyonu'));
+      all.type = 'button';
+      all.addEventListener('click', () => window.PyQuestTitles.open());
+      box.insertBefore(all, grid);
+    }
     const current = equipped(slot);
     if (noneLabel) {
       grid.appendChild(optionButton({

@@ -268,6 +268,7 @@ function switchView(viewName, silent = false) {
   if (viewName === 'quests') window.PyQuestQuests?.render();
   if (viewName === 'shop') window.PyQuestShop?.render();
   if (viewName === 'profile') window.PyQuestProfile?.render();
+  if (viewName === 'titles') { window.PyQuestTitles?.check(); window.PyQuestTitles?.render(); }
   if (viewName === 'leaderboard') window.PyQuestLeaderboard?.render();
   if (viewName === 'games') window.PyQuestGames?.render();
   if (viewName === 'bosses') window.PyQuestBosses?.render();
@@ -1841,6 +1842,7 @@ function openCommandPalette() {
     { label: t('Sıralama'), detail: t('Dünya sıralaması'), run: () => switchView('leaderboard') },
     { label: t('Profil'), detail: t('Avatar, çerçeve ve unvan'), run: () => switchView('profile') },
     { label: t('Başarımlar'), detail: t('Rozetler'), run: () => switchView('badges') },
+    { label: t('Unvanlar'), detail: t('Unvan koleksiyonu'), run: () => switchView('titles') },
     { label: t('İstatistikler'), detail: t('Öğrenme ilerlemesi'), run: () => switchView('stats') },
     { label: t('Ayarlar'), detail: t('Hedef ve tercihler'), run: () => switchView('settings') },
     { label: t('Hakkında'), detail: t('Geliştirici ve iletişim'), run: () => switchView('about') },
@@ -1955,6 +1957,6 @@ window.PyQuestApp = {
   switchView,
 };
 // Bir modülün hatası uygulamanın geri kalanını durdurmasın.
-[window.PyQuestQuests, window.PyQuestProfile, window.PyQuestLeaderboard, window.PyQuestAchievements, window.PyQuestLearnStats, window.PyQuestLevelUp].forEach((mod) => {
+[window.PyQuestQuests, window.PyQuestProfile, window.PyQuestLeaderboard, window.PyQuestAchievements, window.PyQuestLearnStats, window.PyQuestLevelUp, window.PyQuestTitles].forEach((mod) => {
   try { mod?.init?.(); } catch (error) { console.error(error); }
 });

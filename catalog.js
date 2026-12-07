@@ -14,6 +14,7 @@ if (typeof EN === 'object') Object.assign(EN, {
 })(globalThis, (root) => {
   // Canvas çerçeveleri: tarayıcıda frame-catalog.js önce yüklenir, testlerde require edilir.
   const FrameData = root.PyQuestFrameData || (typeof require === 'function' ? require('./frame-catalog.js') : null);
+  const TitleData = root.PyQuestTitles || (typeof require === 'function' ? require('./titles.js') : null);
   const RARITY = {
     common: { name: 'Yaygın', en: 'Common', color: '#9baec4' },
     uncommon: { name: 'Sıra Dışı', en: 'Uncommon', color: '#4cc38a' },
@@ -56,24 +57,6 @@ if (typeof EN === 'object') Object.assign(EN, {
     ['galaxy', 'Yıldızlı Galaksi', 'Starry Galaxy', 'Avatarın bir galaksinin ortasında.', 'Your avatar at the heart of a galaxy.', 1200, 'legendary', 'shop'],
     ['glitch', 'Glitch', 'Glitch', 'Sistemde bir hata var... ama havalı.', 'Something is broken... in a cool way.', 0, 'legendary', 'quest'],
   ];
-  const TITLES = [
-    ['rookie', 'Çaylak Kodcu', 'Rookie Coder', 'Her usta bir gün çaylaktı.', 'Every master was once a rookie.', 0, 'common', 'default'],
-    ['print', 'Print Ustası', 'Print Master', 'print() ile her şeyi çözer.', 'Solves everything with print().', 0, 'common', 'level', 2],
-    ['indent', 'Indent Ninja', 'Indent Ninja', 'Dört boşluk, sıfır hata.', 'Four spaces, zero errors.', 0, 'common', 'level', 4],
-    ['loop', 'Döngü Ustası', 'Loop Master', 'for ve while emrinde.', 'for and while at your command.', 0, 'rare', 'level', 7],
-    ['list', 'Liste Lordu', 'List Lord', 'Köşeli parantezlerin hâkimi.', 'Ruler of square brackets.', 0, 'rare', 'level', 10],
-    ['syntax', 'Syntax Sihirbazı', 'Syntax Sorcerer', 'SyntaxError ondan korkar.', 'SyntaxError fears this one.', 0, 'epic', 'level', 15],
-    ['legend', 'Python Efsanesi', 'Python Legend', 'Yolun sonuna yaklaşanlara.', 'For those near the end of the road.', 0, 'legendary', 'level', 25],
-    ['bug-hunter', 'Bug Avcısı', 'Bug Hunter', 'Hiçbir hata kaçamaz.', 'No bug escapes.', 150, 'common', 'shop'],
-    ['night-owl', 'Gece Kuşu Geliştirici', 'Night Owl Developer', 'Gece 2, hâlâ kodluyor.', '2 a.m., still coding.', 200, 'rare', 'shop'],
-    ['semicolon', 'Noktalı Virgül Kaçkını', 'Semicolon Escapee', 'Python sayesinde özgür.', 'Set free by Python.', 250, 'rare', 'shop'],
-    ['recursion', 'Recursion Gezgini', 'Recursion Explorer', 'Recursion Gezgini olmak için önce Recursion Gezgini ol.', 'To become a Recursion Explorer, first become a Recursion Explorer.', 350, 'rare', 'shop'],
-    ['error-whisperer', 'Hata Fısıldayan', 'Error Whisperer', 'Hata mesajlarını tek bakışta anlar.', 'Understands error messages at a glance.', 600, 'epic', 'shop'],
-    ['oracle', 'Kod Kâhini', 'Code Oracle', 'Çıktıyı çalıştırmadan bilir.', 'Knows the output before running it.', 1200, 'legendary', 'shop'],
-    ['streak-beast', 'Seri Canavarı', 'Streak Beast', 'Günlük görev serisini bozmayanlara.', 'For those who never break the quest streak.', 0, 'epic', 'quest'],
-    ['treasure', 'Hazine Avcısı', 'Treasure Hunter', 'Çok sayıda görev tamamlayanlara.', 'For completing lots of quests.', 0, 'rare', 'quest'],
-    ['weekly-champion', 'Haftanın Şampiyonu', 'Weekly Champion', 'Ligini haftanın birincisi olarak bitirenlere.', 'For finishing a week at the top of your league.', 0, 'epic', 'league'],
-  ];
   const BADGES = [
     ['streak-7', '🔥', '7 Gün Görev Serisi', '7-Day Quest Streak', '7 gün üst üste günlük görev tamamla.', 'Finish daily quests 7 days in a row.', 0, 'epic', 'quest'],
     ['first-buy', '🛍️', 'İlk Alışveriş', 'First Purchase', 'Mağazadan ilk eşyanı al.', 'Buy your first item from the shop.', 0, 'common', 'quest'],
@@ -105,7 +88,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     ...AVATARS.map(make('avatar', true)),
     ...FRAMES.map(make('frame', false)),
     ...(FrameData ? FrameData.items() : []),
-    ...TITLES.map(make('title', false)),
+    ...TitleData.items(),
     ...BADGES.map(make('badge', true)),
   ];
   const byId = new Map(ITEMS.map((item) => [item.id, item]));
@@ -195,8 +178,11 @@ if (typeof EN === 'object') Object.assign(EN, {
     },
     titleBadge(titleId) {
       const item = PyQuestCatalog.get(titleId);
-      const node = el('span', `cos-title cos-r-${item ? item.rarity : 'common'}`, PyQuestCatalog.nameOf(item));
+      const node = el('span', `cos-title cos-r-${item ? item.rarity : 'common'}`);
       rarityVar(node, item);
+      const art = item && root.PyQuestTitleIcons?.svg(item.id, 16);
+      if (art) node.innerHTML = art;
+      node.append(el('span', 'cos-title-name', PyQuestCatalog.nameOf(item)));
       node.setAttribute('aria-label', tr('Unvan: {name}', { name: PyQuestCatalog.nameOf(item) }));
       return node;
     },
@@ -242,7 +228,7 @@ if (typeof EN === 'object') Object.assign(EN, {
         // Dar sahnede (≤72px) yazı yerine etiket simgesi gösterilir (shop.css @container).
         const icons = typeof Icons !== 'undefined' ? Icons : root.Icons;
         const tag = el('span', 'cos-pv-icon');
-        if (icons?.svg) tag.innerHTML = icons.svg('tag', 20);
+        tag.innerHTML = root.PyQuestTitleIcons?.svg(item.id, 20) || icons?.svg?.('tag', 20) || '';
         box.appendChild(tag);
       } else if (item.slot === 'badge') box.appendChild(el('span', 'cos-medal', PyQuestCatalog.nameOf(item).charAt(0)));
       box.querySelectorAll('[aria-label]').forEach((node) => { node.removeAttribute('aria-label'); node.removeAttribute('role'); });

@@ -266,6 +266,7 @@ const EN = {
   'Öğrenme çalışma alanı': 'Your workspace',
   'Ders haritası': 'Lesson map',
   'Rozetler': 'Badges',
+  'Unvanlar': 'Titles', 'Unvan koleksiyonu': 'Title collection',
   'Öğrenme ilerlemesi': 'Learning progress',
   'Hedef ve tercihler': 'Goals and preferences',
   'Ders {n}': 'Lesson {n}',

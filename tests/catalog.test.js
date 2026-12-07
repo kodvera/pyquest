@@ -20,7 +20,7 @@ test('every item has a valid slot, rarity, source and both names', () => {
   Catalog.ITEMS.forEach((item) => {
     assert.ok(SLOTS.includes(item.slot), item.id);
     assert.ok(Catalog.RARITY[item.rarity], item.id);
-    assert.ok(['shop', 'level', 'quest', 'default', 'league'].includes(item.source), item.id);
+    assert.ok(['shop', 'level', 'quest', 'default', 'league', 'title'].includes(item.source), item.id);
     for (const key of ['name', 'en', 'desc', 'enDesc']) assert.ok(typeof item[key] === 'string' && item[key].trim(), `${item.id}.${key}`);
     if (item.slot === 'avatar' || item.slot === 'badge') assert.ok(item.glyph, item.id);
   });

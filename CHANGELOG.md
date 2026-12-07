@@ -5,6 +5,10 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ## [Unreleased]
 
+### Added
+
+- **Unvan koleksiyonu**: 75 unvan, her biri özgün SVG amblemli; 6 kategori ve 7 nadirlik. İlerlemene göre açılır; arama, filtre, kuşanma ve ayrıntı ekranı. Kuşanılan unvan profilde ve sıralamada amblemiyle görünür.
+
 ## [1.1.0] - 2026-12-02
 
 Büyük arayüz güncellemesi: PyQuest baştan sona yeniden tasarlandı. Dersler, içerik ve ilerlemen aynı kalır.

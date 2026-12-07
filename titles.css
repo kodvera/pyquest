@@ -1,0 +1,51 @@
+/* Unvanlar: amblem, koleksiyon ve ayrıntı. Renk: --cos-rarity (nadirlik). */
+.cos-title { display: inline-flex; align-items: center; gap: var(--space-1); }
+.cos-title .title-icon { flex: none; color: var(--cos-rarity); }
+
+#view-titles.active { display: block; overflow-y: auto; padding: var(--space-6); }
+.ttl-head h2 { margin: 0 0 var(--space-4); }
+#titles-root { max-width: 1120px; }
+
+.ttl-equipped { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); margin-bottom: var(--space-4);
+  background: var(--bg-surface); border: 1px solid var(--border-default); border-left: 3px solid var(--cos-rarity, var(--border-strong)); border-radius: var(--radius-lg); }
+.ttl-equipped button { margin-left: auto; }
+
+.ttl-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+.ttl-search, .ttl-select { height: 32px; padding: 0 var(--space-3); font: inherit; font-size: var(--text-xs); color: var(--text-primary);
+  background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-sm); }
+.ttl-search { flex: 1 1 180px; max-width: 280px; }
+.ttl-count { margin-left: auto; font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+.ttl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+.ttl-grid .pq-empty { grid-column: 1 / -1; }
+.ttl-card { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: var(--space-2) var(--space-3); padding: var(--space-3);
+  text-align: left; font: inherit; color: var(--text-primary); cursor: pointer; background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.ttl-card:hover { border-color: var(--cos-rarity); transform: translateY(-1px); }
+.ttl-card:focus-visible { outline: none; box-shadow: var(--ring); }
+.ttl-card.is-equipped { border-color: var(--cos-rarity); }
+.ttl-card-text { display: flex; flex-direction: column; min-width: 0; }
+.ttl-card-text strong { font-weight: 600; }
+.ttl-rarity { font-size: var(--text-xs); color: color-mix(in srgb, var(--cos-rarity) 55%, var(--text-primary)); }
+.ttl-status { grid-column: 1 / -1; font-size: var(--text-xs); color: var(--text-secondary); }
+.ttl-card.is-locked .ttl-icon { color: var(--text-muted); background: transparent; border-style: dashed; border-color: var(--border-strong); box-shadow: none; }
+.ttl-card.is-locked strong { color: var(--text-secondary); }
+
+/* Nadirlik hiyerarşisi: çerçeve kademeli zenginleşir (düz → renkli → çift halka). */
+.ttl-icon { display: grid; place-items: center; flex: none; width: calc(var(--ttl-size) * 1.4); height: calc(var(--ttl-size) * 1.4);
+  color: var(--cos-rarity); background: color-mix(in srgb, var(--cos-rarity) 8%, transparent); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.ttl-icon.ttl-r-rare, .ttl-icon.ttl-r-epic { border-color: color-mix(in srgb, var(--cos-rarity) 45%, transparent); }
+.ttl-icon.ttl-r-legendary, .ttl-icon.ttl-r-mythic, .ttl-icon.ttl-r-limited { border-color: var(--cos-rarity);
+  box-shadow: inset 0 0 0 2px var(--bg-surface), inset 0 0 0 3px color-mix(in srgb, var(--cos-rarity) 40%, transparent); }
+
+.ttl-preview { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.ttl-preview p { margin: 0; color: var(--text-secondary); }
+.ttl-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); width: 100%; margin: 0; text-align: left; font-size: var(--text-xs); }
+.ttl-facts dt { color: var(--text-muted); }
+.ttl-facts dd { margin: 0; }
+
+.ttl-card.is-new .ttl-icon { animation: ttl-unlock 600ms var(--ease-out) both; }
+@keyframes ttl-unlock { from { opacity: 0; transform: scale(0.7) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ttl-card, .ttl-card.is-new .ttl-icon { transition: none; animation: none; }
+}

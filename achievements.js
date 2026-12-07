@@ -251,7 +251,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       lessons: completed().size,
       xp: app && typeof app.xp === 'function' ? app.xp() : readNum('pyquest_xp'),
       streak: readNum('pyquest_streak'),
-      owned: inv.filter((id) => !REWARD_BADGES.has(id)).length, // başarım rozetleri koleksiyon sayısını şişirmesin
+      owned: inv.filter((id) => !REWARD_BADGES.has(id) && cat?.get(id)?.source !== 'title').length, // başarım rozetleri koleksiyon sayısını şişirmesin
       bought: cat ? inv.filter((id) => (cat.get(id) || {}).source === 'shop').length : 0,
       chests: count(quests.chestsOpened),
       questStreak: count(quests.bestStreak),

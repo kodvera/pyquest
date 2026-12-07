@@ -94,7 +94,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   // Binde ağırlık. limited yok: sınırlı sürümler sandıktan çıkmaz. Mitik çok nadir.
   const CHEST_WEIGHTS = { common: 520, uncommon: 240, rare: 140, epic: 70, legendary: 26, mythic: 4 };
   const RARITY_LABELS = { common: 'Sıradan', uncommon: 'Sıra Dışı', rare: 'Nadir', epic: 'Destansı', legendary: 'Efsanevi', mythic: 'Mitik', limited: 'Sınırlı' };
-  const SOURCE_LABELS = { shop: 'Mağaza', level: 'Seviye ödülü', quest: 'Görev ödülü', league: 'Lig ödülü', default: 'Başlangıç eşyası' };
+  const SOURCE_LABELS = { shop: 'Mağaza', level: 'Seviye ödülü', quest: 'Görev ödülü', league: 'Lig ödülü', title: 'Kazanılan unvan', default: 'Başlangıç eşyası' };
   const SORTS = ['default', 'price-asc', 'price-desc', 'rarity', 'newest'];
   const INVENTORY_SLOTS = ['frame', 'avatar', 'title', 'badge'];
 
@@ -921,7 +921,8 @@ if (typeof EN === 'object') Object.assign(EN, {
   }
 
   // Bitmiş sınırlı sürümler yalnız sahibine görünür.
-  const storeVisible = (items, eco) => items.filter((item) => !(item.source === 'shop' && item.availableUntil && !isForSale(item) && !eco.owns(item.id)));
+  const storeVisible = (items, eco) => items.filter((item) => eco.owns(item.id)
+    || (item.source !== 'title' && !(item.source === 'shop' && item.availableUntil && !isForSale(item))));
 
   function fillStoreGrid() {
     const grid = document.getElementById('shop-store-grid');
