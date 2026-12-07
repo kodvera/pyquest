@@ -1,8 +1,10 @@
 const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const { fileURLToPath } = require('url');
 const { createBackups } = require(path.join(__dirname, 'backup.js'));
+const { createUpdater } = require(path.join(__dirname, 'updater.js'));
 
 const MAX_OUTPUT_CHARS = 200_000;
 const MAX_CODE_CHARS = 100_000;
@@ -32,6 +34,7 @@ let mainWindow;
 let keepSpare = false; // set once the window exists, so tests never leave a process behind
 let spare = null;
 const activeRuns = new Map(); // runId -> { sendInput, stop }
+let runningCount = 0; // Python ve JavaScript; güncelleme çalışan kodu kesmez
 
 function createWindow() {
   app.setAppUserModelId('com.kodvera.pyquest'); // package.json build.appId ile aynı olmalı: sabitlenen kısayol pencereyle eşleşir
@@ -329,9 +332,13 @@ handle('python-status', () => ({ available: true, command: 'gömülü', version:
 handle('open-contact', () => CONTACT_URL && shell.openExternal(CONTACT_URL));
 // package.json, not app.getVersion(): that returns Electron's version when started from another entry point.
 handle('app-version', () => require('./package.json').version);
-handle('run-javascript', (_event, code) => rejectCode(code) || runJavaScript(code));
+const counted = (promise) => {
+  runningCount += 1;
+  return promise.finally(() => { runningCount -= 1; });
+};
+handle('run-javascript', (_event, code) => rejectCode(code) || counted(runJavaScript(code)));
 handle('run-python', (event, code, options) => (
-  rejectCode(code) || runPython(code, options || {}, event && event.sender)
+  rejectCode(code) || counted(runPython(code, options || {}, event && event.sender))
 ));
 handle('run-input', (_event, runId, line) => {
   const run = activeRuns.get(runId);
@@ -341,3 +348,23 @@ handle('run-stop', (_event, runId) => {
   const run = activeRuns.get(runId);
   if (run) run.stop();
 });
+
+// ---------- Güncelleme ----------
+// app-update.yml yalnız kurulum dosyasıyla kurulan kopyada bulunur; kaynak kod ve zip paket kendini güncellemez.
+const updates = createUpdater({
+  version: require(path.join(__dirname, 'package.json')).version,
+  supported: app.isPackaged === true && fs.existsSync(path.join(process.resourcesPath, 'app-update.yml')),
+  load: () => require('electron-updater').autoUpdater,
+  onChange: (state) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('update-state', state); },
+});
+handle('update-get', () => updates.state());
+handle('update-check', () => updates.check());
+handle('update-download', () => updates.download());
+handle('update-busy', () => runningCount > 0);
+handle('update-install', () => {
+  if (runningCount) return 'busy';
+  if (!updates.prepareInstall()) return 'not-ready';
+  mainWindow.close(); // normal kapanış yolu: beforeunload yedeği, Python sürecinin kapanması, app.quit
+  return 'ok';
+});
+app.on('will-quit', () => updates.installOnQuit());

@@ -83,6 +83,9 @@
 
 # Yeniden kurulumda eski kaldırıcı kısayolu önce siler; güncellemede ($keepShortcuts) var olana dokunulmaz.
 !macro customInstall
+  # Kurulumdan sonra uygulama kısayolla değil doğrudan açılır: güncellemede Gezgin kısayolu açamayıp hata gösterdi.
+  StrCpy $launchLink "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+
   ${if} $keepShortcuts == "false"
   ${andIf} $desktopShortcut == ${BST_CHECKED}
   ${andIfNot} ${isNoDesktopShortcut}
@@ -104,6 +107,7 @@
       SetShellVarContext current
     ${endIf}
     Delete "$LOCALAPPDATA\${APP_PACKAGE_NAME}-updater\installer.exe"
+    RMDir /r "$LOCALAPPDATA\${APP_PACKAGE_NAME}-updater\pending"
     RMDir "$LOCALAPPDATA\${APP_PACKAGE_NAME}-updater"
     ${if} $installMode == "all"
       SetShellVarContext all

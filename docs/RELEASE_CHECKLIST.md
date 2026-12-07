@@ -33,7 +33,7 @@ Her sürümden önce sırayla işaretle. Bir madde başarısızsa yayına çıkm
 
 ## 4. Gizlilik metni
 
-- [ ] README (Türkçe ve English bölümü) gerçek davranışla aynı: varsayılan olarak veri gönderilmez; yalnızca sıralamaya katılınca takma ad, rastgele oyuncu kimliği/gizli anahtar, XP ve ders sayıları ile kozmetik kimlikleri gönderilir.
+- [ ] README (Türkçe ve English bölümü) gerçek davranışla aynı: varsayılan olarak yalnız GitHub'a sürüm sorulur; yalnızca sıralamaya katılınca takma ad, rastgele oyuncu kimliği/gizli anahtar, XP ve ders sayıları ile kozmetik kimlikleri gönderilir.
 - [ ] Uygulama içindeki katılma penceresindeki metin ile README çelişmiyor.
 - [ ] `CHANGELOG.md` **Security** bölümü güncel.
 
@@ -78,5 +78,6 @@ Node.js, Python ve önceki PyQuest kurulu olmayan bir Windows 10/11 makinesinde 
   ```
 
 - [ ] Yüklenen kurulum dosyası indirilip SHA-256 tekrar hesaplandı, notla aynı.
+- [ ] `npm run test:update` yayından önce geçti; yayından sonra bir önceki kurulu sürüm Ayarlar > Hakkında > Güncellemeleri denetle ile yenisini buldu ve kurdu.
 - [ ] Önceki sürümler ve varlıkları silinmedi.
 - [ ] README'deki "Releases" bağlantısı yeni sürümü açıyor.

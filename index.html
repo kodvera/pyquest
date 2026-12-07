@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="settings.css" />
   <link rel="stylesheet" href="dashboard.css" />
   <link rel="stylesheet" href="titles.css" />
+  <link rel="stylesheet" href="update.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-viewport">Ana içeriğe geç</a>
@@ -169,6 +170,10 @@
         <button class="sound-toggle" id="lang-toggle" type="button" title="Language / Dil">
           <span class="btn-ico" data-icon="map" data-size="14" aria-hidden="true"></span>
           <span>English</span>
+        </button>
+        <button class="update-pill" id="update-pill" type="button" aria-haspopup="dialog" hidden>
+          <span class="btn-ico" data-icon="download" data-size="15" aria-hidden="true"></span>
+          <span class="update-pill-text" id="update-pill-text"></span>
         </button>
         <button class="profile-card" id="profile-settings" type="button" aria-label="Profili aç">
           <span class="profile-avatar" aria-hidden="true">P</span>
@@ -712,6 +717,7 @@ for i in range(1, 6):
   <script src="learnstats.js"></script>
   <script src="games.js"></script>
   <script src="bosses.js"></script>
+  <script src="update.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

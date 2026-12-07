@@ -110,7 +110,7 @@ function boot(saved = {}, failOnValue = null) {
     confirm: () => true, alert() {}, innerWidth: 1360, innerHeight: 860,
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     location: { reload: () => { reloads += 1; }, hash: '' },
-    pyquestAPI: new Proxy({}, { get: () => () => Promise.resolve({}) }),
+    pyquestAPI: new Proxy({ update: new Proxy({}, { get: () => () => Promise.resolve({}) }) }, { get: (api, key) => api[key] || (() => Promise.resolve({})) }),
   };
   context.window = context;
   vm.createContext(context);

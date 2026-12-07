@@ -68,12 +68,19 @@ Sürümün tek kaynağı `package.json` içindeki `version` alanıdır. Uygulama
 4. **Yayın onayı:** `git tag v<x.y.z>` ve yalnız bu etiketi gönder: `git push origin v<x.y.z>` (`--tags` değil; yerelde eski `v3.0.x` etiketleri olabilir). `release.yml` aynı adımları çalıştırır ve **taslak** sürüm açar.
 5. Taslağı kontrol et ve GitHub'da elle yayınla. GitHub Actions yoksa `dist/` içindeki kurulum dosyası, `.blockmap`, `latest.yml` ve `SHA256SUMS.txt` elle yüklenir.
 
-## Otomatik güncelleme (kapalı)
+## Otomatik güncelleme
 
-Uygulamada güncelleme kodu yoktur; `electron-updater` kurulu değildir. Derleme, ileride gereken `latest.yml`, `.blockmap` ve `app-update.yml` dosyalarını şimdiden üretir. Açmadan önce:
+`updater.js` (ana süreç, `electron-updater`) ve `update.js` (arayüz). Kaynak: GitHub Releases, `package.json` `build.publish`. Derleme bu bilgiyi `resources/app-update.yml` dosyasına yazar; bu dosyanın olmadığı kopya (kaynak kod, zip paket) denetim yapmaz.
 
-1. Kod imzalama sertifikası al. İmzasız güncellemede yayıncı doğrulanamaz.
-2. En az bir sürümü bu iş akışıyla yayınla. `latest.yml` her sürümde bulunmalı.
-3. `electron-updater` bağımlılığını ekle; yalnız `app.isPackaged` iken ana süreçte denetle, indirmeden önce kullanıcıya sor.
-4. README'deki "varsayılan olarak veri gönderilmez" metnini güncelle; denetim GitHub'a istek atar.
-5. Eski sürümden yenisine güncellemeyi gerçek kurulumla dene.
+1. Açılıştan 30 saniye sonra, sonra saatte bir bakılır; "güncel" yanıtından sonraki 4 saat içinde yeni istek atılmaz. Elle: Ayarlar > Hakkında.
+2. `latest.yml` sıkı denetlenir: `X.Y.Z` sürümü, tam `PyQuest-Setup-<sürüm>.exe` adı (başka adres olamaz), SHA-512. Eski sürüme dönülmez, ön sürümler yok sayılır.
+3. Kullanıcı **İndir** deyince iner; SHA-512 tutmazsa dosya silinir. Kesilen indirme **Yeniden dene** ile baştan başlar. 2 dakika veri gelmezse iptal edilir.
+4. **Yeniden başlat ve kur**: kod çalışıyorsa reddedilir; pencere kapanır (yedek alınır), Python süreci kapanır, sonra sessiz kurulum başlar ve uygulama yeniden açılır. Uygulamayı normal kapatmak kurulum başlatmaz.
+
+Uygulamada GitHub anahtarı yoktur; depo herkese açık olmalıdır. Taslak sürümler kullanıcıya görünmez. Yayında "Set as the latest release" işaretli olmalı: istemci yalnız o sürümü okur. `latest.yml`, `.exe` ve `.blockmap` aynı sürümde bulunmalı.
+
+**Kanal:** `updater.js` içindeki `CHANNEL`. `'beta'` yapılırsa ön sürümler izlenir (`scripts/release.js` bugün yalnız `X.Y.Z` kabul eder).
+
+**Deneme:** `npm run test:update` iki paket üretir, eskisini ayrı bir adla kurar, yerel sunucudan günceller ve siler. Sonuç `dist/try-update.log` dosyasında kalır. Electron inmediyse `npm run test:update -- --electron-dist=<klasör>`.
+
+**İmzalama (sonraki aşama):** Sertifika eklenince electron-builder yayıncı adını `app-update.yml` dosyasına yazar ve electron-updater sonraki güncellemelerin imzasını kendiliğinden denetler. İmzasızken güvence HTTPS, GitHub hesabı ve SHA-512'dir; GitHub hesabını ele geçiren sahte güncelleme yayınlayabilir.

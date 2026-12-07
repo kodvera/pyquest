@@ -74,6 +74,8 @@ test('the installer packages everything the zip package does and keeps user data
   assert.equal(build.nsis.createDesktopShortcut, false);
   assert.match(read(build.nsis.include), /CreateShortCut "\$newDesktopLink"/);
   assert.doesNotMatch(read(build.nsis.include), /\$APPDATA/);
+  // After an update Explorer could not open the Start menu shortcut, so the app is started directly.
+  assert.ok(read(build.nsis.include).includes('StrCpy $launchLink "$INSTDIR'));
   // The uninstaller wipes its folder, so both the wizard and silent installs must check for foreign files.
   assert.equal(read(build.nsis.include).match(/\$\{DirState\} \$INSTDIR/g).length, 2);
   assert.ok(read('main.js').includes(`setAppUserModelId('${build.appId}')`));

@@ -11,6 +11,7 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 - **Profil fotoğrafı**: isteğe bağlı, kendi fotoğrafını yükle ya da kaldır.
 - Ayarlar > Hakkında bölümünde uygulama adı ve telif bilgisi.
 - **Windows kurulum dosyası** (`PyQuest-Setup-<sürüm>.exe`): klasör seçimi, isteğe bağlı masaüstü kısayolu, Başlat menüsü kısayolu, kaldırıcı. Node.js ya da Python kurmak gerekmez; güncelleme ve kaldırma ilerlemeni silmez.
+- **Uygulama içinden güncelleme**: PyQuest yeni sürümü GitHub'dan denetler, sürüm notlarını gösterir, sen istersen arka planda indirir ve onayınla yeniden başlayıp kurar. Elle denetim: Ayarlar > Hakkında. Zip paket ve önceki sürümler için yeni kurulum dosyası bir kez elle kurulmalı.
 - **Otomatik yerel yedek**: güncelleme, sıfırlama ve yedekten yükleme öncesinde ve değişiklik olan günlerde kapanışta. Kayıt deposu bozulursa ilerleme son sağlam yedekten kendiliğinden geri gelir.
 - **Unvan koleksiyonu**: 75 unvan, her biri özgün SVG amblemli; 6 kategori ve 7 nadirlik. İlerlemene göre açılır; arama, filtre, kuşanma ve ayrıntı ekranı. Kuşanılan unvan profilde ve sıralamada amblemiyle görünür.
 - **Lig amblemleri**: emoji lig simgelerinin yerine her lig için özgün metalik SVG amblem (Bronz'dan Büyük Usta'ya 7 lig ve yakında gelecek Fatih). Sıralama, Ligim, Arkadaşlar, profil ve lig rozetlerinde aynı amblem; Ligim kartında sonraki lig ve basamak çizgisi, lig yükselince geçiş animasyonu. Lig kuralları değişmedi.
