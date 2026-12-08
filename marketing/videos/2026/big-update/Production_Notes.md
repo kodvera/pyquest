@@ -14,3 +14,7 @@
 
 ## Bilinmesi gereken
 - Ses ElevenLabs ücretsiz planıyla üretildi; ücretli reklamda kullanmadan önce ticari lisanslı plan gerekir.
+
+## Dikey sürüm (9:16)
+
+`PyQuest_Big_Update_60s_9x16.mp4`: 1080x1920, 60 fps, 3600 kare. Ses, metin ve zamanlama yatay sürümle aynı; yalnız kadraj ve yerleşim değişti. Kaynak: `F:\pyquest-tanitimideo4-dikey` (`uyarla.py` yatay kaynaktan üretir). `qc.mjs` kontrolleri geçti.
