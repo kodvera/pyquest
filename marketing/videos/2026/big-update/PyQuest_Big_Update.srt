@@ -1,0 +1,63 @@
+1
+00:00:01,000 --> 00:00:02,860
+Python öğrenmek istiyorsun.
+
+2
+00:00:02,900 --> 00:00:07,012
+Ama ders izliyor, ezberliyor ve yine başa dönüyorsun.
+
+3
+00:00:07,300 --> 00:00:09,960
+Öğrenmek bu kadar sıkıcı olmak zorunda mı?
+
+4
+00:00:10,000 --> 00:00:11,604
+Döngüyü kır.
+
+5
+00:00:13,000 --> 00:00:15,997
+Karşında yeni PyQuest. Büyük güncelleme.
+
+6
+00:00:17,900 --> 00:00:20,944
+Kodunu yaz, sonucu anında gör.
+
+7
+00:00:22,200 --> 00:00:24,408
+XP kazan, seviye atla.
+
+8
+00:00:25,200 --> 00:00:27,268
+Günlük görevleri tamamla.
+
+9
+00:00:28,200 --> 00:00:31,058
+Yetmiş beş unvanın peşine düş.
+
+10
+00:00:31,300 --> 00:00:34,529
+Bronz'dan Büyük Usta'ya, liglerde yüksel.
+
+11
+00:00:36,300 --> 00:00:39,483
+Hareketli çerçevelerle profilini kendi tarzına çevir.
+
+12
+00:00:40,400 --> 00:00:43,960
+Çünkü PyQuest'te sadece Python öğrenmezsin.
+
+13
+00:00:44,000 --> 00:00:46,765
+Her adımda ne kadar ilerlediğini görürsün.
+
+14
+00:00:48,400 --> 00:00:53,069
+Yeni PyQuest. Daha fazlasını öğren. Daha ileriye git.
+
+15
+00:00:54,400 --> 00:00:56,460
+Python yolculuğuna şimdi başla.
+
+16
+00:00:56,500 --> 00:00:58,568
+Windows için ücretsiz.
