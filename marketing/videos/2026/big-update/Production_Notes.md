@@ -17,4 +17,4 @@
 
 ## Dikey sürüm (9:16)
 
-`PyQuest_Big_Update_60s_9x16.mp4`: 1080x1920, 60 fps, 3600 kare. Ses, metin ve zamanlama yatay sürümle aynı; yalnız kadraj ve yerleşim değişti. Kaynak: `F:\pyquest-tanitimvideo4-dikey` (`uyarla.py` yatay kaynaktan üretir). `qc.mjs` kontrolleri geçti.
+`PyQuest_Big_Update_60s_9x16.mp4`: 1080x1920, 60 fps, 3600 kare. Ses, metin ve zamanlama yatay sürümle aynı; yalnız kadraj ve yerleşim değişti. Kaynak: `F:\pyquest-tanitim\video4-dikey` (`uyarla.py` yatay kaynaktan üretir). `qc.mjs` kontrolleri geçti.
