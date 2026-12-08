@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048" role="img" aria-label="PyQuest">
+  <g transform="translate(580 414)">
+    <path fill="#FFFFFF" d="M0 288L288 0H480A432 432 0 0 1 480 864H384V576H480A144 144 0 0 0 480 288H288V1248H0Z"/>
+    <path fill="#7774FF" d="M384 960H672L384 1248Z"/>
+  </g>
+</svg>
