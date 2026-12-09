@@ -24,7 +24,9 @@ alter table public.players
   add column if not exists friend_tries  int not null default 0,
   add column if not exists friend_day    date,
   add column if not exists snap_rank     int,
-  add column if not exists best_rank     int;
+  add column if not exists best_rank     int,
+  -- Yapımcı unvanı: yalnız SQL Editor'den elle verilir (KURULUM.md); hiçbir hub_* fonksiyonu yazmaz.
+  add column if not exists is_creator    boolean not null default false;
 
 create unique index if not exists players_friend_code_idx on public.players (friend_code);
 -- Genel sıralama: Limit -> WindowAgg -> Index Scan (players_hub_rank_idx); kendi sıram: aynı indeksle sayım (O(sıra)).
@@ -314,7 +316,7 @@ stable
 set search_path = ''
 as $$
   select jsonb_build_object('nickname', p.nickname, 'avatar', p.avatar, 'frame', p.frame, 'title', p.title,
-                            'level', p.hub_xp / 200 + 1, 'xp', p.hub_xp, 'league', p.league);
+                            'level', p.hub_xp / 200 + 1, 'xp', p.hub_xp, 'league', p.league, 'creator', p.is_creator);
 $$;
 
 -- [terfi edecek ilk N, düşecek son N]. Çok az oyuncuda: tek kişi bile terfi edebilir, 5 kişiden azsa kimse düşmez.

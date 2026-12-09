@@ -795,6 +795,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       league.prepend(root.PyQuestLeagueEmblem.create(hub.tier, { size: 'xs', decorative: true }));
       badges.appendChild(league);
     }
+    if (Eco()?.isCreator?.() && Cos()?.creatorBadge) { const slot = el('span', 'pqp-hero-title'); slot.appendChild(Cos().creatorBadge()); badges.appendChild(slot); }
     const titleEl = titleNode(equipped('title'));
     if (titleEl) { const slot = el('span', 'pqp-hero-title'); slot.appendChild(titleEl); badges.appendChild(slot); }
     const nameRow = el('div', 'pqp-id-namerow');

@@ -363,3 +363,10 @@ test('eski XP gönderim yolu kaldırıldı; yeni kimlik biçimi geçerli', () =>
   const study = fs.readFileSync(path.join(__dirname, '..', 'study.js'), 'utf8');
   assert.match(study, /passed && !before\?\.passed\) \{\s+emitGameEvent\('exam-passed', \{ chapterId: chapter\.id \}\)/);
 });
+
+test('yapımcı bayrağı yalnız tam true ise geçer', () => {
+  const base = { nickname: 'Yapimci', level: 1, xp: 0, league: 0 };
+  assert.equal(LB.sanitizeCard({ ...base, creator: true }).creator, true);
+  assert.equal(LB.sanitizeCard({ ...base, creator: 'true' }).creator, false);
+  assert.equal(LB.sanitizeCard(base).creator, false);
+});

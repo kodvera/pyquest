@@ -92,3 +92,18 @@ test('kaldırılan temalar: yazma hatasında hiçbir şey değişmez', () => {
   assert.equal(E.removeThemeItems(), 350);
   assert.equal(E.coins(), 400);
 });
+
+test('yapımcı: sınırsız bakiye, her eşyaya sahip, gerçek bakiye korunur', () => {
+  E.addCoins(40);
+  E.setCreator(true);
+  assert.equal(E.isCreator(), true);
+  assert.ok(E.coins() > 1e8);
+  assert.equal(E.owns('frame-gold'), true);
+  assert.equal(E.owns('olmayan-esya'), false);
+  assert.equal(E.equip('frame', 'frame-gold'), true);
+  assert.equal(E.spend(5000), true);
+  E.addCoins(10);
+  E.setCreator(false);
+  assert.equal(E.coins(), 50, 'yapımcı kapanınca gerçek bakiye döner');
+  assert.equal(E.owns('frame-gold'), false);
+});

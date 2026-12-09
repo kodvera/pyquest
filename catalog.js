@@ -4,7 +4,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   'Yaygın': 'Common', 'Nadir': 'Rare', 'Destansı': 'Epic', 'Efsanevi': 'Legendary',
   'Sıra Dışı': 'Uncommon', 'Mitik': 'Mythic', 'Sınırlı': 'Limited',
   'Avatar: {name}': 'Avatar: {name}', '{avatar}, {frame} çerçeve': '{avatar}, {frame} frame',
-  'Unvan: {name}': 'Title: {name}', 'Rozet: {name}': 'Badge: {name}',
+  'Unvan: {name}': 'Title: {name}', 'Rozet: {name}': 'Badge: {name}', 'Yapımcı': 'Creator',
 });
 
 (function attachCatalog(root, factory) {
@@ -188,6 +188,13 @@ if (typeof EN === 'object') Object.assign(EN, {
       if (art) node.innerHTML = art;
       node.append(el('span', 'cos-title-name', PyQuestCatalog.nameOf(item)));
       node.setAttribute('aria-label', tr('Unvan: {name}', { name: PyQuestCatalog.nameOf(item) }));
+      return node;
+    },
+    // Yapımcı unvanı katalogda değil: sunucu yalnız is_creator hesabına "creator" döner.
+    creatorBadge() {
+      const node = el('span', 'cos-title cos-r-mythic cos-creator');
+      node.append(el('span', 'cos-title-name', tr('Yapımcı')));
+      node.setAttribute('aria-label', tr('Unvan: {name}', { name: tr('Yapımcı') }));
       return node;
     },
     badgeChip(badgeId) {

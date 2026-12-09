@@ -159,3 +159,8 @@ test('yanıtlarda oyuncu kimliği ve gizli özet yok', () => {
   const card = byName.get('pq_card').body;
   assert.doesNotMatch(card, /player_id|secret|friend_code/);
 });
+
+test('yapımcı bayrağı kartta, ama hiçbir hub_ fonksiyonu yazmıyor', () => {
+  assert.match(byName.get('pq_card').body, /'creator', p\.is_creator/);
+  for (const fn of fns.filter((f) => f.name.startsWith('hub_'))) assert.doesNotMatch(fn.body, /is_creator\s*=/, fn.name);
+});

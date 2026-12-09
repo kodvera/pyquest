@@ -238,6 +238,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     return {
       nickname: row.nickname, ...cosmeticIds(row),
       level: Math.max(1, toInt(row.level, MAX_XP)), xp: toInt(row.xp, MAX_XP), league: toInt(row.league, LEAGUES.length - 1),
+      creator: row.creator === true,
     };
   }
 
@@ -472,6 +473,7 @@ if (typeof EN === 'object') Object.assign(EN, {
       if (!next) return null;
       hub.state = next;
       hub.at = gen === hub.gen ? Date.now() : 0;
+      root.PyQuestEconomy?.setCreator?.(next.me.creator);
       announce(next);
       return next;
     }).catch(() => null).finally(() => { if (hub.pending === request) hub.pending = null; });
@@ -724,6 +726,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     const who = el('span', 'lb-who');
     who.appendChild(el('span', 'lb-name', row.nickname));
     if (isMe) who.appendChild(el('span', 'lb-you', tr('Sen')));
+    if (row.creator && root.PyQuestCosmetics?.creatorBadge) who.appendChild(root.PyQuestCosmetics.creatorBadge());
     const title = titleFor(row);
     if (title) who.appendChild(title);
     return who;

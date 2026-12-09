@@ -443,6 +443,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     if (row.me) name.appendChild(el('span', 'hl-you', tr('Sen')));
     const sub = el('span', 'hl-sub');
     sub.appendChild(el('span', 'hl-meta', tr('Seviye {n}', { n: int(row.level) })));
+    if (row.creator && root.PyQuestCosmetics?.creatorBadge) sub.appendChild(root.PyQuestCosmetics.creatorBadge());
     if (known(row.title) && root.PyQuestCosmetics) sub.appendChild(root.PyQuestCosmetics.titleBadge(row.title));
     who.append(name, sub);
     li.append(el('span', 'hl-place', String(int(place))), avatar, who);

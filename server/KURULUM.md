@@ -34,6 +34,18 @@ uygulama "Sunucu henüz yapılandırılmadı" der ve **hiçbir ağ isteği atmaz
 Bu geçişten sonra uygulama XP sayısı göndermez; XP sunucuda hesaplanır. Ayrıntı: `docs/hub-contract.md`.
 Yeni ders eklendiğinde `node server/gen-hub-catalog.js` ile XP kataloğunu yenileyip 002'yi yeniden çalıştırın.
 
+### 2c. Yapımcı unvanı (yalnız sizin hesabınız)
+
+002'yi çalıştırdıktan sonra SQL Editor'de kendi takma adınızla:
+
+```sql
+update public.players set is_creator = true where nickname = 'TAKMA_ADINIZ';
+```
+
+Bu hesap sıralamada herkese **Yapımcı** unvanıyla görünür; uygulama bir sonraki senkronda o bilgisayarda
+sınırsız PyCoin ve mağazadaki tüm eşyaları açar. Geri almak için `false` yazın. Bayrağı yalnız SQL Editor
+verebilir; uygulama ya da anon anahtarı bu sütunu değiştiremez.
+
 ## 3. Adres ve anon anahtarını alın
 
 1. **Project Settings → API** (yeni panelde **Project Settings → API Keys** ve **Data API**).

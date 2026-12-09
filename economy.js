@@ -48,7 +48,20 @@
     }
   }
 
-  function coins() { return readNumber(KEYS.coins); }
+  // Yapımcı: sunucu hub_state'te creator=true döndürünce leaderboard.js işaretler; çevrimdışı da geçerli kalsın diye saklanır.
+  // shortcut: yerel bayrak elle yazılabilir, ama cüzdan zaten yerel (aşağıya bkz.); herkese görünen unvanı yalnız sunucu verir.
+  const CREATOR_KEY = 'pyquest_creator_v1';
+  const CREATOR_COINS = 999999999;
+  const isCreator = () => store().getItem(CREATOR_KEY) === '1';
+  function setCreator(on) {
+    if (Boolean(on) === isCreator()) return;
+    if (on) store().setItem(CREATOR_KEY, '1'); else store().removeItem(CREATOR_KEY);
+    emit('creator');
+  }
+  // Yapımcıda bakiye düşülmez; saklanan gerçek bakiye olduğu gibi kalır.
+  const debit = (n) => (isCreator() ? [] : [[KEYS.coins, String(coins() - n)]]);
+
+  function coins() { return isCreator() ? CREATOR_COINS : readNumber(KEYS.coins); }
   function totalEarned() { return readNumber(KEYS.earned); }
   function inventory() { return readJSON(KEYS.inventory, [], (v) => Array.isArray(v) && v.every((id) => typeof id === 'string')); }
   function equippedMap() { return readJSON(KEYS.equipped, {}, (v) => isPlainObject(v) && Object.values(v).every((id) => typeof id === 'string')); }
@@ -59,7 +72,7 @@
   function addCoins(amount, reason = 'earn') {
     const n = Math.floor(Number(amount));
     if (!Number.isFinite(n) || n <= 0) return coins();
-    store().setItem(KEYS.coins, String(coins() + n));
+    store().setItem(KEYS.coins, String(readNumber(KEYS.coins) + n));
     store().setItem(KEYS.earned, String(totalEarned() + n));
     emit(reason);
     return coins();
@@ -68,13 +81,12 @@
   // Yeterli PyCoin yoksa hiçbir şey değişmez ve false döner.
   function spend(amount, reason = 'spend') {
     const n = Math.floor(Number(amount));
-    if (!Number.isFinite(n) || n < 0 || n > coins()) return false;
-    store().setItem(KEYS.coins, String(coins() - n));
+    if (!Number.isFinite(n) || n < 0 || n > coins() || !commit(debit(n))) return false;
     emit(reason);
     return true;
   }
 
-  function owns(id) { return inventory().includes(id); }
+  function owns(id) { return inventory().includes(id) || (isCreator() && Boolean(catalog()?.get(id))); }
 
   // Ya hepsi yazılır ya hiçbiri: bir yazma hatasında önceki değerler geri konur.
   function commit(writes) {
@@ -114,7 +126,7 @@
     const item = cat?.get(id);
     const n = Number(price);
     if (!item || !cat.onSale(item, now) || owns(id) || !Number.isInteger(n) || n <= 0 || n !== priceFor(item, now) || n > coins()) return false;
-    if (!commit([[KEYS.coins, String(coins() - n)], ...grantWrites(id, now)])) return false;
+    if (!commit([...debit(n), ...grantWrites(id, now)])) return false;
     emit('buy');
     return true;
   }
@@ -126,7 +138,7 @@
     const item = cat?.get(id);
     const cost = Number(rules?.CHEST_PRICE);
     if (!item || !rules?.chestEligible?.(item, now) || owns(id) || !(cost > 0) || cost > coins()) return false;
-    if (!commit([[KEYS.coins, String(coins() - cost)], ...grantWrites(id, now)])) return false;
+    if (!commit([...debit(cost), ...grantWrites(id, now)])) return false;
     emit('chest');
     return true;
   }
@@ -186,5 +198,5 @@
     return () => listeners.delete(listener);
   }
 
-  return { KEYS, SLOTS, coins, totalEarned, inventory, acquiredAt, snapshot, addCoins, spend, owns, grant, priceFor, buy, openChest, equipped, equip, removeThemeItems, onChange };
+  return { KEYS, SLOTS, isCreator, setCreator, coins, totalEarned, inventory, acquiredAt, snapshot, addCoins, spend, owns, grant, priceFor, buy, openChest, equipped, equip, removeThemeItems, onChange };
 });

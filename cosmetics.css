@@ -76,6 +76,7 @@
   border: 1px solid var(--border-default);
 }
 .cos-badge-chip { padding-left: 6px; }
+.cos-creator { border-color: var(--cos-rarity); font-weight: 600; }
 .cos-badge-glyph { font-size: var(--icon-sm); line-height: 1; }
 .cos-badge-name { overflow: hidden; text-overflow: ellipsis; }
 
