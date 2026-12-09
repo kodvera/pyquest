@@ -1,0 +1,75 @@
+1
+00:00:01,200 --> 00:00:03,640
+Kod öğrenmek neden hep sıkıcı olsun?
+
+2
+00:00:04,300 --> 00:00:06,183
+Biz başka bir yol seçtik.
+
+3
+00:00:08,400 --> 00:00:10,422
+Karşında PyQuest.
+
+4
+00:00:10,500 --> 00:00:12,893
+Kodla öğren, oynayarak ilerle.
+
+5
+00:00:13,300 --> 00:00:15,860
+Python'ı gerçek kod yazarak öğren.
+
+6
+00:00:15,900 --> 00:00:18,360
+Her ders seni bir adım ileri taşır.
+
+7
+00:00:18,400 --> 00:00:20,710
+XP kazan, seviye atla.
+
+8
+00:00:20,750 --> 00:00:22,660
+Günlük görevleri tamamla.
+
+9
+00:00:22,700 --> 00:00:24,560
+Başarımların kilidini aç.
+
+10
+00:00:24,600 --> 00:00:26,297
+Liglerde yüksel.
+
+11
+00:00:26,500 --> 00:00:28,410
+Sıralamada zirveye oyna.
+
+12
+00:00:28,450 --> 00:00:30,760
+Profilini kendi tarzına göre düzenle.
+
+13
+00:00:30,800 --> 00:00:32,868
+Ödüllerini mağazada harca.
+
+14
+00:00:33,100 --> 00:00:34,007
+Öğren.
+
+15
+00:00:36,600 --> 00:00:37,461
+Üret.
+
+16
+00:00:40,100 --> 00:00:41,565
+Seviye atla.
+
+17
+00:00:46,900 --> 00:00:48,968
+Yolculuğun burada başlıyor.
+
+18
+00:00:50,600 --> 00:00:54,340
+PyQuest. Öğren, üret, seviye atla.
+
+19
+00:00:54,600 --> 00:00:56,529
+Ücretsiz ve açık kaynak.
