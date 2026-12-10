@@ -1,39 +1,46 @@
-# Üretim notları: PyQuest — Code Your Future (2026-12-09)
+# Üretim notları: PyQuest — LEVEL UP (2026-12-10)
 
 ## Çıktı
-- `PyQuest_Cinematic_Introduction.mp4`: 60,000 sn, 3600 kare, 1080x1920 (9:16), 60/1 fps, H.264 High yuv420p, ~4 Mbps, AAC LC 48 kHz stereo, -14,0 LUFS, -1,8 dBTP. Git dışında (`.gitignore`: `marketing/**/*.mp4`).
-- `Subtitles.srt` (19 Türkçe satır), `Script.md`, `Thumbnail.png` (son kare, 1080x1920).
-- Kaynak: `F:\pyquest-tanitim\video5` (`mc/`, `rm/`, `port/`, `hf/`).
+- `PyQuest_Level_Up_Trailer.mp4`: 60,000 sn, 3600 kare, 1080x1920 (9:16), 60/1 fps, H.264 High yuv420p, 6,6 Mbps, AAC LC 48 kHz stereo, -14,0 LUFS, -1,8 dBTP. Git dışında (`.gitignore`).
+- `Voiceover.wav`: yalnız anlatım, 48 kHz, 60 sn, film zamanına yerleştirilmiş (git dışında).
+- `PyQuest_Level_Up.srt` (14 Türkçe satır), `Script.md`, `Thumbnail.png` (49,62 sn karesi: LEVEL UP. ve dolan seviye çubuğu, 1080x1920).
+- Kaynak: `F:\pyquest-tanitim\video6` (`mc/`, `rm/`, `port/`, `hf/`).
+- Önceki film (Code Your Future) dosyaları `Code_Your_Future/` alt klasörüne taşındı; aynı adlı dosyalar çakışıyordu.
 
 ## Üç sistem, gerçekte ne yaptı
 | Sistem | Sürüm | Görevi | Kanıt |
 |---|---|---|---|
-| Motion Canvas | 3.17.2 | Üç geometri plakası: kod alanı + kırılma (0–7,5), LEARN/BUILD/LEVEL UP geometrisi (32,5–45), final çerçeveleri ve mor ışık (45–60) | `mc/src/scenes/*.tsx`; editörden PNG dizisi (451 + 750 + 901 kare), ffmpeg ile H.264 |
-| Remotion | 4.0.549 | Tipografi katmanı: başlık, MEET PYQUEST, 9 özellik etiketi, kinetik LEARN/BUILD/LEVEL UP, kapanış yazıları | `rm/src/Type.tsx`; `npx remotion render Type` referans render'ı |
-| HyperFrames | 0.10.23 | Ana kompozisyon ve nihai render: logo açılışı, gerçek ekran çekimleri ve kamera, MC plakaları, tipografi alt kompozisyonu, altyazı, ses | `hf/index.html`, `hf/assets/film.js`, `hyperframes render --fps 60 --quality delivery` |
+| Motion Canvas | 3.17.2 | Üç plaka: kod tüneli + satırların P'yi doldurması (0–12), gerçek ekran duvarında kamera montajı (39–48), seviye çubuğu → logo imleci ve final (48–60) | `mc/src/scenes/{hook,montage,final}.tsx`; PNG dizisi (720 + 540 + 720 kare), ffmpeg ile H.264 |
+| Remotion | 4.0.549 | Tipografi katmanı: STOP SCROLLING, YOUR FUTURE IS WAITING, THIS IS PYQUEST, 8 kinetik başlık, +90 XP sayacı, LEVEL 15→16, LEVEL UP, kapanış | `rm/src/Type.tsx`; `npx remotion render Type` referans render'ı |
+| HyperFrames | 0.10.23 | Ana kompozisyon ve nihai render: gerçek ekran çekimleri ve kamera, rozet açılışı, lig merdiveni, MC plakaları, tipografi alt kompozisyonu, altyazı, ses | `hf/index.html`, `hf/assets/film.js`, `hyperframes render --fps 60 --quality delivery` |
 
-Remotion katmanı `remotion-to-hyperframes` skill'iyle HyperFrames'e port edildi (`hf/compositions/type.html`): lint 0 engel, 1 uyarı (`delayRender`, düşürüldü). Eval: Remotion ve HyperFrames render'ları arasında 3600 karede SSIM ortalama 0,99944, en düşük 0,99786 (eşik 0,90). Karelerin çoğu boş olduğu için ortalama şişkindir; en düşük değer daha anlamlıdır.
+Remotion katmanı `remotion-to-hyperframes` ile HyperFrames'e port edildi (`hf/compositions/type.html`). Lint: 0 engel, 1 uyarı (`delayRender`, düşürüldü). Eval: iki render arasında 3600 karede SSIM ortalama 0,99972, p05 0,99862, en düşük 0,99714 (kare 3027; eşik 0,90). Ayrıntı: `port/TRANSLATION_NOTES.md`.
 
-Nihai video HyperFrames ile render edildi, Remotion ile değil: tipografi Remotion'da yazıldı ve doğrulanmış port olarak ana kompozisyona girdi. Motion Canvas'ın başsız (headless) render'ı yok; render editörde Render düğmesiyle başlatıldı.
+Motion Canvas'ın kendi başsız render'ı yok. Editör tarayıcı panelinde çalışırken panel kapanınca render durdu; final sahnesi `mc/render-headless.cjs` ile başsız Chrome'da (puppeteer-core) editörün Render düğmesine basılarak render edildi (720 kare, 48 sn).
+
+Montaj plakasına hareket bulanıklığı ffmpeg `tmix` (3 kare, 1-2-1 ağırlık) ile verildi; kare sayısı ve 60 fps korunur. Uygulama çekimleri arasındaki kesmelerde giren çekim 0,16 sn bulanıklık ve itmeyle açılır.
 
 ## Görüntü
-- Uygulama ekranları gerçek: PyQuest 2.0.0'dan 2026-12-08'de alınmış 3840x2160 PNG'ler ve 60 fps kayıtlar (`kod.mp4`, `seviye.mp4`, `lig.mp4`). O tarihten sonra uygulama kodu değişmedi (yalnız pazarlama commit'leri). Profil "Deniz" örnek veridir, diğer oyuncu adları uydurmadır; sıralama yerel sahte sunucudan gelir.
-- Logo: `marketing/logo/pyquest-sembol-seffaf.svg` (2026-12-08 geometrik P monogramı), yolu birebir kullanıldı.
-- Açılıştaki kod satırları ve S4 geometrisi uygulama ekranı değildir, hikâye için çizildi.
+- Uygulama ekranları gerçek: PyQuest'ten 2026-12-08'de alınmış 3840x2160 PNG'ler ve kare kare 60 fps kayıtlar (`kod.mp4`, `seviye.mp4`, `lig.mp4`). O tarihten sonraki tek uygulama değişikliği Yapımcı hesabı; gösterilen ekranları etkilemez. Profil "Deniz" örnek veridir, diğer oyuncu adları uydurmadır; sıralama yerel sahte sunucudan gelir.
+- Sayılar ekrandan: +90 XP "Ders tamamlandı!" penceresinden, Seviye 15 → 16 "Seviye atladın!" penceresinden.
+- Lig amblemleri uygulamanın kendi SVG'leri (`assets/leagues`, 2026-12-10'da yeniden kopyalandı); adlar `leaderboard.js`'ten. Fatih (conqueror) sunucuda henüz olmadığı için gösterilmedi.
+- Logo: `marketing/logo/pyquest-logo-video.svg` yolları birebir (P gövdesi, > oku, #8B93F0 imleç çubuğu). Yay 48 parçalı çokgenle çizildi.
+- Açılıştaki kod satırları uygulama ekranı değildir, hikâye için yazıldı.
 - Renkler: #08090D, #FFFFFF, #7774FF; Inter ve JetBrains Mono yerel woff2.
 
 ## Ses
-- Seslendirme: ElevenLabs, Brian, `eleven_multilingual_v2`, Türkçe, 19 ayrı cümle (~460 karakter). Scribe dökümü metinle birebir eşleşti.
-- Müzik ve efektler `hf/tools/sound.mjs` ile sentezlendi (E minör, 120 BPM; dışarıdan örnek ya da lisanslı müzik yok). Efekt zamanları görsel olaylardan (`hf/tools/cues.mjs`).
-- Kökler: anlatım -17,9 LUFS, müzik -22,9, efekt -25,8; anlatım sırasında müzik %50 kısılır.
+- Seslendirme: ElevenLabs, Brian (`nPczCjzI2devNBz1zQrb`), `eleven_multilingual_v2`, Türkçe, hız 1,05, 14 ayrı cümle (~410 karakter). Scribe dökümü metinle kelime kelime eşleşti (Python, PyQuest, XP doğru).
+- Müzik ve efektler `hf/tools/sound.mjs` ile sentezlendi (A minör, 120 BPM; dışarıdan örnek ya da lisanslı müzik yok). 124 efekt, zamanları görsel olaylardan (`hf/tools/cues.mjs`).
+- Anlatım sırasında müzik %50 kısılır; master -14 LUFS, tepe -1,8 dBTP.
 
 ## Kalite kontrol
-- `tools/qc.mjs`: çözünürlük, 60/1 fps, 3600 kare, süre, H.264/yuv420p, AAC 48 kHz, -14 LUFS, -1,8 dBTP geçti.
-- Benzersiz kare: 10 bölümün 8'i tam geçti. 33,6 sn (19/36) ve 34,6 sn (18/36) LEARN tutuşu ve yavaş başlayan çubuk dolumu; 25 sn (30/36) lig çekiminde yavaş kamera. 30→60 kopya değil; diğer hareketli bölümler 36/36.
-- Siyah bölümler: 0–0,47 sn (brief gereği karanlık açılış) ve 44,68–45,47 sn (S4 sonunda çöküş, final darbesinden önce).
-- Gözle incelendi: her sahneden en az iki kare, geçişler. Bulunup düzeltilenler: logo maskesi P'yi açmıyordu; LEARN imleci harfleri izlemiyordu; kürsü taban çizgileri erken görünüyordu; altyazı sahne kesmesini geçiyordu; metinler platform güvenli alanı dışındaydı (y 288–1248'e taşındı); açılışta kamera başlığın arkasını erken dolduruyordu.
+- `tools/qc.mjs`: çözünürlük, 60/1 fps, 3600 kare, 60,000 sn, H.264/yuv420p, AAC 48 kHz, -14 LUFS, -1,8 dBTP geçti.
+- Benzersiz kare: 8 bölümün 4'ü tam geçti (3,5 / 28,2 / 40 / 45,8 sn). Geçmeyen 4 bölümde (4,5 / 13 / 48,2 / 50,5) fark dizisi düzgünce azalıyor: yavaşlayan hareket, kayıttaki tuş araları ve seviye çubuğunun vuruşlar arası beklemesi. 30→60 kopyasının değişken sıfır deseni yok.
+- Koyu bölümler (blackdetect): 37,98–39,1 (bilinçli nefes, mor çizgi ve yükselen ses), 4,8–6,07 (tünelden P'ye geçiş; P ekranın küçük bir bölümü), 50,6–51,43 (çubuk logoya dönüşürken), 1,98–2,17.
+- `hyperframes check`: geçti, 0 hata. Uyarılar: 15 güvenli alan (büyük kelimeler ve altyazı TikTok/Shorts kenarlarına yakın; içerik y 290–1242 aralığında), 5 lig adı 0,4 sn'den kısa ekranda (tırmanış hareketi bilinçli), taşma bilgileri (uygulama düzlemi bilinçli büyük).
+- Gözle incelendi: her sahneden en az iki kare, geçişler. Bulunup düzeltilenler: başlıklar ve altyazı platform güvenli alanı dışındaydı (başlık üstü 200 → 290, altyazı 1240 → 1110; iki logo 60 px yukarı); montajda altyazı yokken alt karartma vardı; lig amblemleri küçüktü.
 - Ses bir insan tarafından dinlenmedi; yalnız ölçüldü ve dökümü alındı.
 
 ## Bilinmesi gereken
 - ElevenLabs ücretsiz planı ticari kullanıma uygun değil (ADR-103). Ücretli reklamda kullanmadan önce lisanslı plan gerekir.
-- Kalan HyperFrames uyarısı: ortalanmış başlıklar TikTok'un sağ sütun sınırına (x 780, y > 840) yakın; altyazı x 110–970 aralığında.
+- Son seslendirme cümlesi ("PyQuest. Bir sonraki seviyen şimdi başlıyor.") briefte yoktu; sloganın Türkçesi olarak eklendi.
