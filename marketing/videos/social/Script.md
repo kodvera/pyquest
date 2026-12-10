@@ -1,55 +1,55 @@
-# PYQUEST — CODE YOUR FUTURE (senaryo)
+# PyQuest — LEVEL UP (senaryo)
 
-Sinematik tanıtım filmi, 60 sn, dikey 9:16 (1080x1920, 60 fps). Tarih: 2026-12-09.
+Süre 60 sn · 1080x1920 (9:16) · 60 fps · Türkçe anlatım ve altyazı, İngilizce ekran yazıları.
+Ana fikir: Python öğrenmek bir yolculuk; her ders ilerleme, her başarı yeni bir seviye.
+Slogan: **YOUR NEXT LEVEL STARTS NOW.**
 
-**Fikir:** Python öğrenmek yalnız kod yazmak değildir: gelişim, ilerleme, başarı ve rekabet. Film bir kod satırıyla başlar ve aynı geometriyle bir kürsüye tırmanır.
-
-**Görsel imza:** kırılan kod alanı → karanlıktan çıkan P monogramı → kod satırının ilerleme çubuğuna, halkaya, rozete ve kürsüye dönüşmesi.
+Görsel imza: logodaki mor imleç çubuğu. Açılışta kod satırları P'nin siluetini doldurur ve çubuk imleç gibi yazılır; finalde LEVEL UP altındaki seviye çubuğu dolar, küçülür ve logonun çubuğuna dönüşür.
 
 ## Sahneler
 
-| Zaman | Sahne | Görüntü | Ekran yazısı | Seslendirme |
+| Zaman | Sahne | Görüntü | Ekran yazısı | Sistem |
 |---|---|---|---|---|
-| 0–7 | The Problem | Karanlıkta beliren kod satırları (üç derinlik katmanı), kamera aralarından ilerler; 6,3 sn'de görüntü çarpma noktasından kırılıp dağılır | Learning to code shouldn't feel boring. | Kod öğrenmek neden hep sıkıcı olsun? / Biz başka bir yol seçtik. |
-| 7–13 | The Reveal | Darbe sesiyle karanlık; yeni P monogramı yumuşak bir ışık süpürmesiyle açılır, derinlikten (döner bakış) yerine oturur, mor üçgen gelir, arkada kontrollü mor ışık | MEET PYQUEST | Karşında PyQuest. / Kodla öğren, oynayarak ilerle. |
-| 13–32,5 | The Experience | Gerçek uygulama ekranları, her biri kendi kamera hareketiyle; üstte numaralı özellik etiketi ve dokuz parçalı ilerleme çizgisi | 01 Python dersleri … 09 Ödül mağazası | Aşağıdaki tablo |
-| 32,5–45 | The Transformation | Kod satırı yazılır → ilerleme çubuğu dolar → halkaya kıvrılır → bloklar rozeti kurar → rozet kürsüye iner, birinci basamak onu yukarı taşır | LEARN / BUILD / LEVEL UP | Öğren. / Üret. / Seviye atla. |
-| 45–60 | The Final | Merkezde logo, arkada ince dönen çerçeveler ve gezinen mor ışık | YOUR JOURNEY STARTS HERE. / PYQUEST / LEARN. BUILD. LEVEL UP. | Yolculuğun burada başlıyor. / PyQuest. Öğren, üret, seviye atla. / Ücretsiz ve açık kaynak. |
+| 0–2 | Kanca | Karanlık, iki darbe, mor ışık | STOP / SCROLLING. | Remotion (tipografi), MC (ışık) |
+| 2–5 | Kanca | Kod satırları derinlikte belirir, kamera aralarına dalar; parçacık izleri, geometrik kareler | YOUR FUTURE IS WAITING. | MC, Remotion |
+| 5–12 | Uyanış | Satırlar P siluetini alttan yukarı doldurur, mor kontur, P katılaşır, > oku kesilir, imleç çubuğu yazılır | THIS IS PYQUEST. | MC, Remotion |
+| 12–14 | Oyun başlıyor | Gerçek ders: döngü kodu yazılıyor | — | HyperFrames (gerçek kayıt) |
+| 14–16,5 | | Çalıştır, çıktı, "Ders tamamlandı!" +90 XP | EARN XP. · +90 XP sayacı | HF, Remotion |
+| 16,5–19 | | Gerçek "Seviye atladın!" penceresi (15 → 16) | LEVEL 15 → 16 | HF, Remotion |
+| 19–21,5 | | Günlük görevler | COMPLETE MISSIONS. | HF, Remotion |
+| 21,5–25 | | Başarımlar; ilk rozet odak, mor çerçeve ve ışık süpürmesiyle açılır | UNLOCK ACHIEVEMENTS. | HF, Remotion |
+| 25–27,5 | Rekabet | Ligim: Platin Ligi, "Platin Ligine yükseldin!" kartı | COMPETE. | HF, Remotion |
+| 27,5–29,5 | | Uygulamanın yedi lig amblemi, Bronz'dan Büyük Usta'ya tırmanış | CLIMB THE RANKS. | HF |
+| 29,5–31,5 | | Sıralama podyumu (kendi giriş animasyonu) | | HF |
+| 31,5–33,5 | | Unvan koleksiyonu | | HF |
+| 33,5–35,5 | | Profil, avatar çerçevesi | BE DIFFERENT. | HF, Remotion |
+| 35,5–38 | | Ödül mağazası, çerçeve koleksiyonu | | HF |
+| 38–39 | Nefes | Karanlık, mor çizgi açılır, yükselen ses | — | HF |
+| 39–48 | Güç anı | Gerçek ekranlardan duvar; kamera vuruşlarda savrulur, geri çekilir, sıralamaya dalar (hareket bulanıklığı) | LEARN MORE. / ACHIEVE MORE. | MC, Remotion |
+| 48–51 | LEVEL UP | Seviye çubuğu dört vuruşta dolar, halkalar açılır | LEVEL UP. | MC, Remotion |
+| 51–60 | Final | Çubuk logonun imlecine dönüşür, P kurulur, mor ışık, yükselen küçük kareler | PYQUEST / YOUR NEXT LEVEL STARTS NOW. | MC, Remotion |
 
-### Sahne 3 ayrıntısı (gerçek ekranlar)
+## Seslendirme (ElevenLabs, Brian, eleven_multilingual_v2, Türkçe)
 
-| Zaman | Özellik | Kaynak görüntü | Kamera | Seslendirme |
-|---|---|---|---|---|
-| 13,0–15,75 | Python dersleri | `kod.mp4`: kod yazılır, Çalıştır, çıktı | Eğik açıdan düzleşip düzenleyiciye yaklaşır, çıktıya iner | Python'ı gerçek kod yazarak öğren. |
-| 15,75–18,25 | Öğrenme yolu | `ogrenme-yolu.png` | Yolun boyunca yana kayar | Her ders seni bir adım ileri taşır. |
-| 18,25–20,5 | XP ve seviye | `seviye.mp4`: gerçek "Seviye atladın!" penceresi | Pencereye itme | XP kazan, seviye atla. |
-| 20,5–22,5 | Günlük görevler | `gorevler.png` | Liste boyunca aşağı eğilir | Günlük görevleri tamamla. |
-| 22,5–24,5 | Başarımlar | `basarimlar.png` | Uzaktan bir karta çapraz yaklaşma | Başarımların kilidini aç. |
-| 24,5–26,5 | Lig sistemi | `lig.mp4`: Platin Ligi, yükselme kartı | Lig durumundan sonuç kartına iner | Liglerde yüksel. |
-| 26,5–28,5 | Sıralama | `siralama.png`: kürsü | İkinciden birinciye yatay geçiş | Sıralamada zirveye oyna. |
-| 28,5–30,5 | Profil ve avatar | `profil.png` | Avatardan geri çekilip profil kartını açar | Profilini kendi tarzına göre düzenle. |
-| 30,5–32,5 | Ödül mağazası | `magaza.png`: öne çıkan çerçeveler | Çerçeveler boyunca kayar | Ödüllerini mağazada harca. |
+| Başlangıç (sn) | Metin |
+|---|---|
+| 0,55 | Bir dakika... |
+| 2,0 | Python öğrenmenin daha heyecanlı bir yolu var. |
+| 6,6 | Karşında PyQuest. |
+| 8,5 | Öğrenmenin, gelişmenin ve seviyeni yükseltmenin yeni yolu. |
+| 12,35 | Derslerini tamamla, |
+| 14,6 | XP kazan, |
+| 19,2 | görevleri bitir |
+| 21,7 | ve başarımlarını aç. |
+| 25,3 | Liglerde yüksel. |
+| 29,6 | Sıralamada yerini al. |
+| 31,6 | Başarılarını göster |
+| 33,6 | ve kendi tarzını oluştur. |
+| 44,1 | Çünkü her öğrendiğin şey seni bir sonraki seviyeye taşır. |
+| 53,1 | PyQuest. Bir sonraki seviyen şimdi başlıyor. |
 
-## Seslendirme metni (Türkçe)
+Okunuş: PyQuest → "Pay-Kuest", Python → "Paytın", XP → "İks Pi". Son cümle briefte yoktu; sloganın Türkçesi olarak eklendi.
 
-1. Kod öğrenmek neden hep sıkıcı olsun?
-2. Biz başka bir yol seçtik.
-3. Karşında PyQuest.
-4. Kodla öğren, oynayarak ilerle.
-5. Python'ı gerçek kod yazarak öğren.
-6. Her ders seni bir adım ileri taşır.
-7. XP kazan, seviye atla.
-8. Günlük görevleri tamamla.
-9. Başarımların kilidini aç.
-10. Liglerde yüksel.
-11. Sıralamada zirveye oyna.
-12. Profilini kendi tarzına göre düzenle.
-13. Ödüllerini mağazada harca.
-14. Öğren.
-15. Üret.
-16. Seviye atla.
-17. Yolculuğun burada başlıyor.
-18. PyQuest. Öğren, üret, seviye atla.
-19. Ücretsiz ve açık kaynak.
+## Müzik ve efekt
 
-Okunuş: PyQuest → "Pay-Kuest", Python → "Paytın", XP → "İks Pi". Kesin zamanlar: `Subtitles.srt`.
+A minör, 120 BPM (1 ölçü = 2 sn, kesmeler vuruşta). Kanca: derin uğultu ve hızlanan filtreli nabız; 12'de davul girer; 25'te on altılık hi-hat; 38–39 boşluk ve yükselen ses; 39'da düşüş, en yoğun bölüm; 48'de LEVEL UP darbeleri, 51'de final darbesi ve A'da biten melodi. Efektler görsel olaylara bağlı (bas darbesi, whoosh, dijital tık, UI tuşları, metalik darbe, logo çanı): `tools/cues.mjs`.

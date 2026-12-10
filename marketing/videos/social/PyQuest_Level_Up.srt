@@ -1,0 +1,55 @@
+1
+00:00:00,550 --> 00:00:01,960
+Bir dakika...
+
+2
+00:00:02,000 --> 00:00:05,090
+Python öğrenmenin daha heyecanlı bir yolu var.
+
+3
+00:00:06,600 --> 00:00:08,460
+Karşında PyQuest.
+
+4
+00:00:08,500 --> 00:00:12,310
+Öğrenmenin, gelişmenin ve seviyeni yükseltmenin yeni yolu.
+
+5
+00:00:12,350 --> 00:00:14,140
+Derslerini tamamla,
+
+6
+00:00:14,600 --> 00:00:16,018
+XP kazan,
+
+7
+00:00:19,200 --> 00:00:20,618
+görevleri bitir
+
+8
+00:00:21,700 --> 00:00:23,350
+ve başarımlarını aç.
+
+9
+00:00:25,300 --> 00:00:27,043
+Liglerde yüksel.
+
+10
+00:00:29,600 --> 00:00:30,972
+Sıralamada yerini al.
+
+11
+00:00:31,600 --> 00:00:33,250
+Başarılarını göster
+
+12
+00:00:33,600 --> 00:00:35,715
+ve kendi tarzını oluştur.
+
+13
+00:00:44,100 --> 00:00:47,840
+Çünkü her öğrendiğin şey seni bir sonraki seviyeye taşır.
+
+14
+00:00:53,100 --> 00:00:56,654
+PyQuest. Bir sonraki seviyen şimdi başlıyor.
