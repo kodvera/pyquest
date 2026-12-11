@@ -29,6 +29,7 @@
     "release:build": "npm run release:check && npm test && npm run dist && npm run smoke && npm run release:notes"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0"
   },
