@@ -50,7 +50,7 @@ function createDriver(exe, profile) {
       if (error || result.exceptionDetails) throw new Error(JSON.stringify(error || result.exceptionDetails));
       return result.result.value;
     };
-    await waitFor('arayüz', () => evaluate("document.readyState === 'complete' && typeof runLessonCode === 'function'"));
+    await waitFor('arayüz', () => evaluate("document.readyState === 'complete' && Boolean(window.PyQuestApp)"));
     const close = async () => {
       evaluate('window.close()', false).catch(() => {});
       await waitFor('uygulamanın kapanması', () => child.exitCode !== null, 15_000);
