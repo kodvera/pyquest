@@ -770,6 +770,7 @@ function renderAbout() {
   });
 }
 document.getElementById('about-mail').addEventListener('click', () => window.pyquestAPI.openContact());
+document.getElementById('about-privacy').addEventListener('click', () => document.getElementById('privacy-dialog').showModal());
 
 // ---------- Ayar ekranı yapı taşları (panel, satır, anahtar, seçim düğmeleri) ----------
 function settingsPanel(title, extraClass = '') {

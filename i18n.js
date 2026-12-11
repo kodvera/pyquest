@@ -33,7 +33,7 @@ function translatePage() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (node.parentElement.closest('textarea, script')) continue;
+    if (node.parentElement.closest('textarea, script, #privacy-dialog')) continue; // gizlilik metni iki dilde statik
     const key = node.nodeValue.trim().replace(/\s+/g, ' ');
     if (EN[key] !== undefined) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), EN[key]);
   }

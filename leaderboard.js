@@ -324,7 +324,8 @@
   const sameIdentity = (identity) => readIdentity()?.playerId === identity.playerId;
   const readQueue = () => cleanQueue(readJSON(QUEUE_KEY));
 
-  const ui = { section: 'board', scope: 'all', loading: false, error: '', offline: false, board: null, boardScope: '', at: 0, syncError: '', joining: false, joinError: '', joinDraft: '', animated: '', rolledWeek: 0 };
+  const ui = { section: 'board', scope: 'all', loading: false, error: '', offline: false, board: null, boardScope: '', at: 0, syncError: '', joining: false, joinError: '', joinDraft: '', consent: false, animated: '', rolledWeek: 0 };
+  // consent bilerek yalnız bellekte: her katılımda veri gönderimi yeniden açıkça onaylanır (eski bir onay sessizce yeniden kullanılmaz).
   const hubClock = { serverOffsetMs: 0, weekEnd: 0, season: 0 };
   const hub = { state: null, at: 0, gen: 0, pending: null, pendingGen: -1 };
   let timer = null;
@@ -539,10 +540,11 @@
 
   const toast = (text, icon) => (typeof Animator !== 'undefined' ? Animator : null)?.showToast(escapeHtml(text), 'success', icon);
 
-  async function join(nickname, input) {
+  async function join(nickname, input, consent = ui.consent) {
     const nick = String(nickname || '').trim();
     const problem = validateNickname(nick);
     if (problem) { ui.joinError = tr(problem); paint(); input?.focus(); return false; }
+    if (consent !== true) { ui.joinError = tr('Katılmak için önce onay kutusunu işaretle.'); paint(); return false; }
     if (!isConfigured(config()) || ui.joining) return false;
     Object.assign(ui, { joining: true, joinError: '' });
     paint();
@@ -555,7 +557,7 @@
       pendingIdentity = null;
       forgetSession();
       writeJSON(QUEUE_KEY, without(readQueue(), queued)); // geçmiş aktarımı kapsıyor
-      ui.joining = false;
+      Object.assign(ui, { joining: false, consent: false });
       toast(tr('Sıralamaya katıldın!'), 'trophy');
       const imported = toInt(data?.backfill?.xp, MAX_XP);
       if (imported) toast(tr('Geçmiş ilerlemen aktarıldı: {n} XP', { n: imported }), 'check');
@@ -572,27 +574,31 @@
 
   async function leave() {
     const identity = readIdentity();
-    if (!identity) return;
-    const message = tr('Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?');
-    const ask = root.PyQuestUI?.confirm
-      ? root.PyQuestUI.confirm({ title: tr('Sıralamadan ayrıl'), message, confirmLabel: tr('Ayrıl ve sil'), danger: true })
-      : Promise.resolve(typeof root.confirm !== 'function' || root.confirm(message));
-    if (!(await ask)) return;
+    if (!identity) return null;
+    const ask = (message, confirmLabel) => (root.PyQuestUI?.confirm
+      ? root.PyQuestUI.confirm({ title: tr('Sıralamadan ayrıl'), message, confirmLabel, danger: true })
+      : Promise.resolve(typeof root.confirm !== 'function' || root.confirm(message)));
+    // İki adım: silme geri alınamaz.
+    if (!(await ask(tr('Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?'), tr('Devam')))) return null; // null: vazgeçildi, false: silinemedi
+    if (!(await ask(tr('Bu geri alınamaz: sunucudaki kaydın, lig geçmişin ve arkadaş bağlantıların kalıcı olarak silinir. Bu cihazdaki ilerlemen kalır.'), tr('Ayrıl ve sil')))) return null;
+    await inflight?.catch(() => {}); // süren hub_join silmeden sonra kaydı yeniden oluşturmasın
     try {
       await rpc(config(), 'delete_player', { p_id: identity.playerId, p_secret: identity.secret });
     } catch (error) {
       if (!IDENTITY_CODES.includes(error.code)) {
         ui.syncError = tr('Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.');
         paint(true);
-        return;
+        return false;
       }
       // Sunucu kimliği tanımıyorsa yerel veri yine temizlenir.
     }
     forgetSession();
     [STORE_KEY, CACHE_KEY, QUEUE_KEY, SYNC_KEY].forEach((key) => store().removeItem(key));
+    Object.assign(ui, { consent: false, syncError: '' });
     toast(tr('Sıralamadan ayrıldın, verilerin silindi.'), 'check');
     announce(null);
     paint(true);
+    return true;
   }
 
   // ---------- Arayüz (yalnız textContent; sunucu verisi asla innerHTML'e girmez) ----------
@@ -871,11 +877,21 @@
     if (ui.joinError) input.setAttribute('aria-invalid', 'true');
     const btn = el('button', 'duo-btn duo-cyan', tr(ui.joining ? 'Katılınıyor…' : 'Katıl'));
     btn.type = 'submit';
-    btn.disabled = ui.joining;
+    btn.disabled = ui.joining || !ui.consent;
     form.addEventListener('submit', (event) => { event.preventDefault(); join(input.value, input); });
     const row = el('div', 'lb-join-row');
     row.append(input, btn);
-    form.append(label, row, hint, error);
+    const box = el('input');
+    Object.assign(box, { id: 'lb-consent', type: 'checkbox', checked: ui.consent });
+    box.addEventListener('change', () => { ui.consent = box.checked; btn.disabled = ui.joining || !ui.consent; });
+    const boxLabel = el('label', '', tr('Takma adım, ilerleme kimliklerim ve kozmetik seçimlerim dünya sıralaması sunucusuna gönderilecek.'));
+    boxLabel.htmlFor = 'lb-consent';
+    const privacy = el('button', 'lb-link', tr('Gizlilik'));
+    privacy.type = 'button';
+    privacy.addEventListener('click', () => doc.getElementById('privacy-dialog')?.showModal());
+    const consentRow = el('div', 'lb-consent');
+    consentRow.append(box, boxLabel, privacy);
+    form.append(label, row, hint, consentRow, error);
     card.append(heading,
       el('p', 'lb-privacy', tr('Katılırsan sunucuya şunlar gönderilir: takma adın; kuşandığın avatar/çerçeve/unvan kimlikleri; bir kez, bitirdiğin derslerin, geçtiğin sınavların ve yendiğin patronların kimlikleri; sonrasında her yeni ders (ipucu kullanım düzeyiyle), sınav, ilk patron zaferi ve doğru tekrar cevabı; arkadaş eklersen arkadaş kodu. Rastgele üretilen bir kimlik ve gizli anahtar da isteklerle gider.')),
       el('p', '', tr('Takma adın, avatar/çerçeve/unvanın, seviyen, XP puanın ve ligin diğer oyunculara görünür. E-posta, gerçek ad, yazdığın kod veya cihaz bilgisi gönderilmez; sunucu sağlayıcısı her internet isteğinde olduğu gibi IP adresini görebilir.')),

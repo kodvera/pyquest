@@ -1227,5 +1227,15 @@
   "Final": "Final",
   "Patronun bölümündeki dersleri tekrar et: {list}": "Review the lessons of this boss’s chapter: {list}",
   "En iyi skor": "Best score",
-  "{xp} XP + {coins} PyCoin": "{xp} XP + {coins} PyCoin"
+  "{xp} XP + {coins} PyCoin": "{xp} XP + {coins} PyCoin",
+  "Katılmak için önce onay kutusunu işaretle.": "Tick the consent box first to join.",
+  "Bu geri alınamaz: sunucudaki kaydın, lig geçmişin ve arkadaş bağlantıların kalıcı olarak silinir. Bu cihazdaki ilerlemen kalır.": "This cannot be undone: your server record, league history and friend links are deleted permanently. Your progress on this device stays.",
+  "Takma adım, ilerleme kimliklerim ve kozmetik seçimlerim dünya sıralaması sunucusuna gönderilecek.": "My nickname, progress IDs and cosmetic choices will be sent to the world leaderboard server.",
+  "Gizlilik": "Privacy",
+  "Katılımdan ayrıl ve verimi sil": "Leave and delete my data",
+  "Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.": "Deletes your server record; your progress on this device stays.",
+  "Katılmadın": "Not joined",
+  "Sıralama sunucusuna hiçbir veri gönderilmiyor.": "No data is being sent to the leaderboard server.",
+  "Hesap yok; ilerlemen bu cihazda kalır. Dünya sıralamasına katılırsan hangi verilerin gönderildiğini buradan gör.": "No account; your progress stays on this device. See here which data is sent if you join the world leaderboard.",
+  "Gizlilik özetini aç": "Open privacy summary"
 }

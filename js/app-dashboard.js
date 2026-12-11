@@ -318,6 +318,19 @@ export function renderSettings() {
   data.appendChild(backupRow());
   right.appendChild(data);
 
+  const world = settingsPanel(t('Dünya sıralaması'));
+  if (window.PyQuestHub?.active()) {
+    const leave = actionButton(t('Katılımdan ayrıl ve verimi sil'), 'duo-ghost danger-action', async () => {
+      const result = await window.PyQuestLeaderboard.leave();
+      if (result) renderSettings();
+      else if (result === false) window.alert(t('Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.'));
+    });
+    world.appendChild(settingRow(t('Katılımdan ayrıl ve verimi sil'), t('Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.'), leave));
+  } else {
+    world.appendChild(settingRow(t('Katılmadın'), t('Sıralama sunucusuna hiçbir veri gönderilmiyor.')));
+  }
+  right.appendChild(world);
+
   const resetButton = actionButton(t('İlerlemeyi sıfırla'), 'duo-ghost danger-action', () => {
     if (!window.confirm(t('Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Önce bu cihaza otomatik bir yedek alınır.'))) return;
     if (window.pyquestAPI?.backupNow?.('sifirlama') === false) { window.alert(t('Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.')); return; }

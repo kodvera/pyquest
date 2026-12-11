@@ -1227,5 +1227,15 @@
   "Final": "Final",
   "Patronun bölümündeki dersleri tekrar et: {list}": "Patronun bölümündeki dersleri tekrar et: {list}",
   "En iyi skor": "En iyi skor",
-  "{xp} XP + {coins} PyCoin": "{xp} XP + {coins} PyCoin"
+  "{xp} XP + {coins} PyCoin": "{xp} XP + {coins} PyCoin",
+  "Katılmak için önce onay kutusunu işaretle.": "Katılmak için önce onay kutusunu işaretle.",
+  "Bu geri alınamaz: sunucudaki kaydın, lig geçmişin ve arkadaş bağlantıların kalıcı olarak silinir. Bu cihazdaki ilerlemen kalır.": "Bu geri alınamaz: sunucudaki kaydın, lig geçmişin ve arkadaş bağlantıların kalıcı olarak silinir. Bu cihazdaki ilerlemen kalır.",
+  "Takma adım, ilerleme kimliklerim ve kozmetik seçimlerim dünya sıralaması sunucusuna gönderilecek.": "Takma adım, ilerleme kimliklerim ve kozmetik seçimlerim dünya sıralaması sunucusuna gönderilecek.",
+  "Gizlilik": "Gizlilik",
+  "Katılımdan ayrıl ve verimi sil": "Katılımdan ayrıl ve verimi sil",
+  "Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.": "Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.",
+  "Katılmadın": "Katılmadın",
+  "Sıralama sunucusuna hiçbir veri gönderilmiyor.": "Sıralama sunucusuna hiçbir veri gönderilmiyor.",
+  "Hesap yok; ilerlemen bu cihazda kalır. Dünya sıralamasına katılırsan hangi verilerin gönderildiğini buradan gör.": "Hesap yok; ilerlemen bu cihazda kalır. Dünya sıralamasına katılırsan hangi verilerin gönderildiğini buradan gör.",
+  "Gizlilik özetini aç": "Gizlilik özetini aç"
 }

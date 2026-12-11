@@ -300,11 +300,11 @@ test('katılım: başarısızsa kimlik saklanmaz ve yeniden deneme aynı kimliğ
     stored: { pyquest_hub_queue_v1: queued('1') },
     respond: ({ name }) => (name === 'hub_join' ? reply : null),
   });
-  assert.equal(await app.api.join('Yeni_Oyuncu'), false);
+  assert.equal(await app.api.join('Yeni_Oyuncu', null, true), false);
   assert.equal(app.read('pyquest_lb_v1'), null);
   assert.equal(app.read('pyquest_hub_queue_v1').length, 1);
   reply = { data: { ok: true, backfill: { xp: 50, items: 1 } } };
-  assert.equal(await app.api.join('Yeni_Oyuncu'), true);
+  assert.equal(await app.api.join('Yeni_Oyuncu', null, true), true);
   const joins = app.calls.filter((c) => c.name === 'hub_join');
   assert.equal(joins[0].body.p_id, joins[1].body.p_id);
   assert.equal(app.read('pyquest_lb_v1').playerId, joins[1].body.p_id);

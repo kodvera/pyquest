@@ -1526,6 +1526,13 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
 .snippet-dialog::backdrop { background: var(--scrim); }
 .snippet-dialog form { display: flex; flex-direction: column; gap: var(--space-3); }
 .snippet-dialog input { padding: var(--space-2) var(--space-3); font: inherit; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+/* Gizlilik özeti: iki dil statik HTML; yalnız <html lang> ile eşleşen gösterilir (translatePage dokunmaz). */
+.privacy-dialog { width: min(560px, 92vw); max-height: 85vh; overflow-y: auto; }
+.privacy-dialog > form > div[lang] { display: flex; flex-direction: column; gap: var(--space-2); }
+.privacy-dialog h2 { font-size: var(--text-md); }
+.privacy-dialog ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
+.privacy-dialog p, .privacy-dialog li { line-height: var(--leading-normal); color: var(--text-secondary); }
+html[lang="en"] .privacy-dialog [lang="tr"], html:not([lang="en"]) .privacy-dialog [lang="en"] { display: none; }
 .snippet-actions { display: flex; gap: var(--space-2); }
 
 /* ========================= REWARD MOMENTS ========================= */

@@ -43,6 +43,44 @@
       </div>
     </form>
   </dialog>
+  <!-- Gizlilik özeti (tam metin: docs/PRIVACY.md). İki dil statik; translatePage bu dialoğu atlar, CSS doğru dili gösterir. -->
+  <dialog class="snippet-dialog privacy-dialog" id="privacy-dialog" aria-label="Gizlilik">
+    <form method="dialog">
+      <div lang="tr">
+        <h2>Gizlilik</h2>
+        <p>PyQuest hesap istemez. İlerlemen bu cihazda (<code>localStorage</code>) ve otomatik yedeklerde (<code>%APPDATA%\PyQuest\backups\</code>) durur; bunlar hiçbir yere gönderilmez.</p>
+        <p><strong>Dünya sıralaması isteğe bağlıdır.</strong> Yalnız "Katıl" dersen ve onay kutusunu işaretlersen sıralama sunucusuna (Supabase) şunlar gider:</p>
+        <ul>
+          <li>takma adın,</li>
+          <li>rastgele bir oyuncu kimliği (UUID) ve gizli anahtar (sunucuda yalnız özeti saklanır),</li>
+          <li>kuşandığın avatar, çerçeve ve unvan kimlikleri,</li>
+          <li>bitirdiğin ders, geçtiğin sınav ve yendiğin patronların kimlikleri (ders için ipucu kullanım düzeyiyle), doğru tekrar cevapları,</li>
+          <li>arkadaş eklersen arkadaş kodu.</li>
+        </ul>
+        <p><strong>Gönderilmeyenler:</strong> e-posta, gerçek ad, yazdığın Python kodu, ders içerikleri, XP sayısı (XP'yi sunucu kendisi hesaplar). IP adresini biz toplamayız; ama sunucu sağlayıcısı her internet isteğinde olduğu gibi onu görebilir ve kendi kayıtlarında tutabilir.</p>
+        <p>Takma adın, kozmetiklerin, seviyen, XP'n ve ligin diğer oyunculara görünür. Sunucudaki kaydın sen silene kadar kalır. Silmek için: Ayarlar → Dünya sıralaması → "Katılımdan ayrıl ve verimi sil". Ayrıldıktan sonra uygulama sunucuya istek atmaz.</p>
+        <p>Sorular: GitHub sayfamızdaki "issues" bölümü (Hakkında → Bize ulaşın).</p>
+      </div>
+      <div lang="en">
+        <h2>Privacy</h2>
+        <p>PyQuest needs no account. Your progress stays on this device (<code>localStorage</code>) and in automatic backups (<code>%APPDATA%\PyQuest\backups\</code>); none of it is sent anywhere.</p>
+        <p><strong>The world leaderboard is optional.</strong> Only after you press "Join" and tick the consent box does the leaderboard server (Supabase) receive:</p>
+        <ul>
+          <li>your nickname,</li>
+          <li>a random player ID (UUID) and a secret key (the server keeps only its hash),</li>
+          <li>the IDs of your equipped avatar, frame and title,</li>
+          <li>the IDs of lessons you finish, exams you pass and bosses you beat (lessons with the hint level used), and correct review answers,</li>
+          <li>a friend code, if you add a friend.</li>
+        </ul>
+        <p><strong>Not sent:</strong> email, real name, the Python code you write, lesson content, your XP number (the server calculates XP itself). We do not collect your IP address, but the hosting provider can see it, as with any internet request, and may keep it in its own logs.</p>
+        <p>Your nickname, cosmetics, level, XP and league are visible to other players. Your server record stays until you delete it. To delete it: Settings → World leaderboard → "Leave and delete my data". After you leave, the app sends no requests to the server.</p>
+        <p>Questions: the "issues" section of our GitHub page (About → Contact us).</p>
+      </div>
+      <div class="snippet-actions">
+        <button class="duo-btn duo-cyan small-btn" value="close"><span lang="tr">Kapat</span><span lang="en">Close</span></button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="celebrate hidden" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
     <div class="celebrate-card">
@@ -579,6 +617,13 @@ for i in range(1, 6):
                 <span class="btn-ico" data-icon="branch" data-size="14" aria-hidden="true"></span>
                 <span>GitHub'da geri bildirim / hata bildir</span>
               </button>
+            </div>
+          </section>
+          <section class="settings-card">
+            <h3>Gizlilik</h3>
+            <p>Hesap yok; ilerlemen bu cihazda kalır. Dünya sıralamasına katılırsan hangi verilerin gönderildiğini buradan gör.</p>
+            <div class="settings-actions">
+              <button class="duo-btn duo-ghost small-btn" id="about-privacy" type="button">Gizlilik özetini aç</button>
             </div>
           </section>
           <section class="settings-card">
