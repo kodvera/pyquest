@@ -23,6 +23,7 @@
     "i18n": "node scripts/gen-i18n.js",
     "pretest": "npm run i18n",
     "test": "node --test",
+    "e2e": "playwright test",
     "release:check": "node scripts/release.js check",
     "release:notes": "node scripts/release.js notes",
     "release:build": "npm run release:check && npm test && npm run dist && npm run smoke && npm run release:notes"
@@ -54,6 +55,7 @@
       "LICENSE",
       "assets/leagues/**/*",
       "!build-exe.js",
+      "!playwright.config.js",
       "!node_modules/@types",
       "!node_modules/pyodide/*.{html,map,ts}"
     ],
