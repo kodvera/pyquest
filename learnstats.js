@@ -2,22 +2,6 @@
 // Saf mantık node'da require edilebilir; init/renderInto yalnız tarayıcıda.
 // Kayıt: localStorage 'pyquest_learnstats_v1' = { lastTotal, days: { 'YYYY-MM-DD': { s, c, w, l, r, re, rv } }, topics: { chapterId: { c, w } } }
 // s: saniye, c/w: doğru/yanlış alıştırma, l: biten ders, r/re: kod çalıştırma / hatalı, rv: tekrar sorusu.
-if (typeof EN === 'object') Object.assign(EN, {
-  'Günlük öğrenme süresi': 'Daily study time', 'Bu hafta {time} · geçen hafta {prev}': 'This week {time} · last week {prev}',
-  'Son 7 günde günlük çalışma süresi. Bu hafta toplam {time}.': 'Daily study time over the last 7 days. {time} in total this week.',
-  'Doğru cevap oranı': 'Correct answer rate', '{c} doğru / {n} cevap': '{c} correct / {n} answers',
-  'Yanlış cevaplar': 'Wrong answers', 'Bu hafta {n} yanlış': '{n} wrong this week',
-  'En başarılı konular': 'Strongest topics', 'Geliştirilmesi gereken konular': 'Topics to improve',
-  'En az {n} cevap verilen konular burada görünür.': 'Topics with at least {n} answers appear here.',
-  'Zayıf konu yok, harika gidiyorsun!': 'No weak topics, great job!',
-  'Tekrar et': 'Review', '{topic} konusunu tekrar et': 'Review {topic}',
-  'Günlük hedef önerisi': 'Suggested daily goal', 'Günde {n} dakika': '{n} minutes a day',
-  'Son günlerdeki ortalamana göre.': 'Based on your recent average.', 'Düzenli başlamak için iyi bir hedef.': 'A good target to start a habit.',
-  'Henüz öğrenme verisi yok': 'No learning data yet',
-  'Alıştırma çözdükçe konu bazında başarın ve çalışma sürelerin burada görünecek.': 'As you solve exercises, your per-topic results and study time will appear here.',
-  'Derse başla': 'Start a lesson', '{n} dk': '{n} min', '{h} sa {m} dk': '{h} h {m} min',
-});
-
 (function attachLearnStats(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;

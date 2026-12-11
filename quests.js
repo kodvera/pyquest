@@ -1,62 +1,6 @@
 // Günlük Görevler: her gün yenilenen 4 sabit görev + 1 bonus, ödül alma, günlük sandık ve görev serisi.
 // Saf mantık (tarih, ilerleme, isLoopLesson, seri, ödül hakkı) node'da require edilebilir; arayüz yalnızca tarayıcıda çalışır.
 // Veri yalnızca localStorage'da: pyquest_quests_v1 ve pyquest_quest_streak_v1.
-if (typeof EN === 'object') Object.assign(EN, {
-  'Günlük Görevler': 'Daily Quests',
-  'Bugünün görevleri': 'Today’s quests',
-  '3 Python sorusu çöz': 'Solve 3 Python questions',
-  '1 döngü görevi tamamla': 'Complete 1 loop lesson',
-  'Döngü içeren bir tekrar sorusunu doğru cevapla': 'Correctly answer a review question about loops',
-  '10 dakika kod yaz': 'Code for 10 minutes',
-  'Bir önceki dersini tekrar et': 'Review one of your earlier lessons',
-  'Kod Laboratuvarı’nda 3 kod çalıştır': 'Run 3 programs in the Code Lab',
-  '50 XP kazan': 'Earn 50 XP',
-  'Yeni bir ders tamamla': 'Complete a new lesson',
-  '5 soruyu doğru cevapla': 'Answer 5 questions correctly',
-  'Doğru cevapladığın alıştırma ve tekrar soruları sayılır.': 'Correct exercise and review answers count.',
-  'Döngü (for / while) konulu bir dersi bitir.': 'Finish a lesson about loops (for / while).',
-  'Tekrar ekranında ya da ders alıştırmasında, döngü dersinden bir soruyu doğru cevapla.': 'In Review or a lesson exercise, correctly answer a question from a loop lesson.',
-  'Uygulamada etkin olarak çalıştığın süre sayılır.': 'Your active study time in the app counts.',
-  'Tekrar ekranında bir soru cevapla ya da bitirdiğin bir derste alıştırma çöz.': 'Answer a question in Review or solve an exercise in a finished lesson.',
-  'Kod Laboratuvarı’nda hatasız çalışan kodlar sayılır.': 'Programs that run without errors in the Code Lab count.',
-  'Ders, tekrar ve alıştırmalardan kazandığın XP sayılır.': 'XP from lessons, reviews and exercises counts.',
-  'Henüz bitirmediğin bir dersi tamamla.': 'Finish a lesson you have not completed yet.',
-  'Python ya da JavaScript, her doğru cevap sayılır.': 'Python or JavaScript, every correct answer counts.',
-  'Bonus': 'Bonus',
-  'Ödülü al': 'Claim reward',
-  'Alındı': 'Claimed',
-  'Devam ediyor': 'In progress',
-  'Tamamlandı': 'Completed',
-  'Görev tamamlandı! Ödülünü al': 'Quest complete! Claim your reward',
-  'Ödül alındı: +{xp} XP, +{coins} PyCoin': 'Reward claimed: +{xp} XP, +{coins} PyCoin',
-  'Yeni görevler {time} sonra': 'New quests in {time}',
-  'Görev serisi': 'Quest streak',
-  'Görev serisi (tüm görevler)': 'Quest streak (all quests)',
-  '{n} gün': '{n} days',
-  'Günlük sandık': 'Daily chest',
-  'Tüm görevleri bitir, sandığı aç: +{coins} PyCoin': 'Finish every quest to open the chest: +{coins} PyCoin',
-  'Sandığı aç': 'Open chest',
-  'Sandık açıldı: +{coins} PyCoin': 'Chest opened: +{coins} PyCoin',
-  'Bugünün sandığı açıldı. Yarın yine gel!': 'Today’s chest is open. Come back tomorrow!',
-  '{done} / {total} görev': '{done} / {total} quests',
-  'Görevlere git': 'Go to quests',
-  'Sıradaki seri ödülü: {n}. gün': 'Next streak reward: day {n}',
-  '{n} günlük görev serisi! +{coins} PyCoin': '{n}-day quest streak! +{coins} PyCoin',
-  'Seri ödülü: {name}': 'Streak reward: {name}',
-  '{m} / {t} dk': '{m} / {t} min',
-  'Bir mini oyun bitir': 'Finish a mini game',
-  'Mini Oyunlar ekranındaki herhangi bir oyunu sonuna kadar oyna.': 'Play any game in Mini Games to the end.',
-  'Bir patronu yen': 'Defeat a boss',
-  'Patron Savaşları ekranında bir patronu yen (tekrar yenmek de sayılır).': 'Defeat a boss in Boss Battles (beating one again counts too).',
-  'Derste 3 kodu hatasız çalıştır': 'Run 3 lesson programs without errors',
-  'Ders ekranındaki editörde hatasız çalışan kodlar sayılır.': 'Programs that run without errors in the lesson editor count.',
-  'Tekrar ekranında 3 soru cevapla': 'Answer 3 questions in Review',
-  'Doğru ya da yanlış, Tekrar ekranında cevapladığın her soru sayılır.': 'Right or wrong, every question you answer in Review counts.',
-  'Harika!': 'Awesome!',
-  'Bugünün tüm görevlerini bitirdin. Yarın yeni görevler seni bekliyor.': 'You finished every quest today. New quests are waiting for you tomorrow.',
-  'Görev serisi: {n} gün': 'Quest streak: {n} days',
-});
-
 (function attachQuests(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -559,7 +503,7 @@ if (typeof EN === 'object') Object.assign(EN, {
 
     const top = el('section', 'quest-top');
     const heading = el('div', 'quest-heading');
-    heading.append(el('h2', '', tr('Günlük Görevler')), countdownEl('p'));
+    heading.append(el('h2', '', tr('Günlük görevler')), countdownEl('p'));
     const streak = el('div', 'quest-streak');
     const next = nextMilestone(s.streak);
     const streakCopy = el('div');

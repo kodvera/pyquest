@@ -139,7 +139,7 @@ export function renderDashboard() {
     weekXp > 0
       ? dashStat(t('Toplam XP'), fmt.format(xp), t('+{n} bu hafta', { n: fmt.format(weekXp) }), '', 'success')
       : dashStat(t('Toplam XP'), fmt.format(xp), t('Seviye {n}', { n: level })),
-    dashStat(t('Seri'), t('{n} Gün', { n: streak }), t(daily > 0 ? 'Bugün korundu' : 'Sürdürmek için bugün XP kazan')),
+    dashStat(t('Seri'), t('{n} gün', { n: streak }), t(daily > 0 ? 'Bugün korundu' : 'Sürdürmek için bugün XP kazan')),
     dashStat('PyCoin', fmt.format(window.PyQuestEconomy?.coins() ?? 0), t('Mağazada harcanabilir'), 'reward'),
     dashStat(t('Günlük hedef'), `${daily} / ${goal} XP`, t('{n}% tamamlandı', { n: Math.min(100, Math.round((daily / goal) * 100)) }), '', daily >= goal ? 'success' : ''),
   );
@@ -384,10 +384,10 @@ function openCommandPalette() {
   const results = overlay.querySelector('#command-results');
   const commands = [
     { label: t('Genel Bakış'), detail: t('Öğrenme çalışma alanı'), run: () => switchView('dashboard') },
-    { label: t('Öğrenme Yolu'), detail: t('Ders haritası'), run: () => switchView('path') },
+    { label: t('Öğrenme yolu'), detail: t('Ders haritası'), run: () => switchView('path') },
     { label: t('Kod Laboratuvarı'), detail: 'Python Playground', run: () => switchView('sandbox') },
     { label: t('Tekrar'), detail: t('Bugünün soruları'), run: () => switchView('review') },
-    { label: t('Günlük Görevler'), detail: t('Bugünün görevleri ve ödüller'), run: () => switchView('quests') },
+    { label: t('Günlük görevler'), detail: t('Bugünün görevleri ve ödüller'), run: () => switchView('quests') },
     { label: t('Mağaza'), detail: 'PyCoin', run: () => switchView('shop') },
     { label: t('Mini Oyunlar'), detail: t('Oynayarak pratik yap'), run: () => switchView('games') },
     { label: t('Patron Savaşları'), detail: t('Bölüm sonu görevleri'), run: () => switchView('bosses') },

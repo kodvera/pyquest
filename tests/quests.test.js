@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const files = [...read('index.html').matchAll(/<script src="([^"]+)"><\/script>/g)]
   .map((match) => match[1])
-  .filter((file) => /^(i18n|lessons.*|guides.*)\.js$/.test(file));
+  .filter((file) => /^(i18n.*|lessons.*|guides.*)\.js$/.test(file));
 const { LESSONS } = vm.runInNewContext(`${files.map(read).join('\n;')}
 ;localizeCurriculum('tr', LESSONS, CHAPTERS, BADGES);
 ({ LESSONS })`);

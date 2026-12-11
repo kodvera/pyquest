@@ -1,27 +1,5 @@
 // PyQuest unvanları: kayıt defteri, açılma kuralları ve Unvan Koleksiyonu ekranı.
 // Yeni unvan = DEFS'e bir satır + title-icons.js'e bir çizim. Sahiplik ve kuşanma PyQuestEconomy'dedir.
-if (typeof EN !== 'undefined') {
-  Object.assign(EN, {
-    'Unvanlar': 'Titles', 'Unvan koleksiyonu': 'Title collection', 'Kazanılan unvan': 'Earned title',
-    'Öğrenme': 'Learning', 'Programlama': 'Programming', 'İstikrar': 'Consistency', 'Meydan Okuma': 'Challenge', 'Özel': 'Special',
-    'Özel seri': 'Exclusive', 'Tümü': 'All', 'Kazanılan': 'Unlocked', 'Kilitli': 'Locked', 'Kategori': 'Category', 'Nadirlik': 'Rarity',
-    'Tüm nadirlikler': 'All rarities', 'Unvan ara': 'Search titles', 'Kuşan': 'Equip', 'Çıkar': 'Unequip', 'Kuşanıldı': 'Equipped',
-    'Kapat': 'Close', 'Koşul': 'Requirement', 'İlerleme': 'Progress', 'Durum': 'Status', 'Kazanıldı: {date}': 'Unlocked: {date}',
-    'Kazanıldı': 'Unlocked', 'Henüz unvan kuşanmadın': 'No title equipped yet', 'Aşağıdan kazandığın bir unvanı seç.': 'Pick a title you have unlocked below.',
-    'Eşleşen unvan yok': 'No matching titles', 'Aramayı ya da filtreleri değiştir.': 'Try another search or filter.', 'Filtreleri temizle': 'Clear filters',
-    '{n}/{total} unvan': '{n}/{total} titles', 'Yeni unvan: {name}': 'New title: {name}', '{n} yeni unvan kazandın!': 'You unlocked {n} new titles!',
-    'Gizli koşul': 'Hidden requirement', '{n} ders tamamla': 'Complete {n} lessons', '{n} Python dersi tamamla': 'Complete {n} Python lessons',
-    '{n}. seviyeye ulaş': 'Reach level {n}', '{n} günlük seriye ulaş': 'Reach a {n}-day streak', '{n} farklı günde çalış': 'Study on {n} different days',
-    'Toplam {n} saat çalış': 'Study for {n} hours in total', '{n} alıştırmayı doğru çöz': 'Solve {n} exercises correctly', '{n} mini oyun bitir': 'Finish {n} mini games',
-    '{n} mini oyunu kusursuz bitir': 'Finish {n} mini games flawlessly', '{n} patron yen': 'Defeat {n} bosses', '{n} bölüm sınavı geç': 'Pass {n} chapter exams',
-    '{n} gece çalıştırması yap (22:00–05:00)': 'Run code {n} times at night (22:00–05:00)', '{n} görev sandığı aç': 'Open {n} quest chests',
-    '{n} günlük görev serisi yap': 'Reach a {n}-day quest streak', '{n} başarım aç': 'Unlock {n} achievements', '{n} unvan kazan': 'Earn {n} titles',
-    'Dünya sıralamasında ilk 10’a gir': 'Reach the world top 10', 'Haftalık ligini birinci bitir': 'Finish a league week in first place',
-    '1 Temmuz 2027’den önce başla ve {n} ders tamamla': 'Start before 1 July 2027 and complete {n} lessons',
-    'Seviye {n} ödülü': 'Level {n} reward', 'Mağazadan satın alınır': 'Bought in the shop', 'Görev serisi ödülü': 'Quest reward', 'Lig ödülü': 'League reward', 'Başlangıç unvanı': 'Starter title',
-  });
-}
-
 (function attachTitles(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
