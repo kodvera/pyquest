@@ -103,6 +103,11 @@ const appFiles = [
   'titles.css',
   'update.css',
   'app.js',
+  'js/app-core.js',
+  'js/app-lesson.js',
+  'js/app-sandbox.js',
+  'js/app-nav.js',
+  'js/app-dashboard.js',
   'icon.png',
   'icon.ico',
   'LICENSE',
@@ -142,6 +147,7 @@ fs.mkdirSync(appDest, { recursive: true });
 
 
 for (const f of appFiles) {
+  fs.mkdirSync(path.dirname(path.join(appDest, f)), { recursive: true });
   fs.copyFileSync(path.join(rootDir, f), path.join(appDest, f));
 }
 copyDirSync(path.join(rootDir, 'assets', 'leagues'), path.join(appDest, 'assets', 'leagues'));

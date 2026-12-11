@@ -49,6 +49,10 @@ test('every packaged file exists, including local modules the app requires', () 
   for (const file of copied) {
     if (!file.endsWith('.js')) continue;
     for (const match of read(file).matchAll(/(?:require\(|path\.join\(__dirname, )'(?:\.\/)?([\w./-]+?\.(?:js|json|html|png|ico))'/g)) needed.push(match[1]);
+    // ES modules (app.js -> js/app-*.js) give import paths relative to their own folder.
+    for (const match of read(file).matchAll(/^(?:import|export)\b[^;]*?\bfrom '(\.{1,2}\/[\w./-]+\.js)'|^import '(\.{1,2}\/[\w./-]+\.js)'/gm)) {
+      needed.push(path.posix.join(path.posix.dirname(file), match[1] || match[2]));
+    }
   }
   assert.deepEqual([...new Set(needed)].filter((file) => !copied.has(file)), []);
 });

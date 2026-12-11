@@ -7,8 +7,24 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+// The entry module (type="module") imports js/app-*.js; list them in ES module evaluation order (depth first).
+const moduleFiles = (file, seen = new Set(), order = []) => {
+  if (seen.has(file)) return order;
+  seen.add(file);
+  for (const match of read(file).matchAll(/^(?:import|export)\b[^;]*?\bfrom '(\.[^']+)'|^import '(\.[^']+)'/gm)) {
+    moduleFiles(path.posix.join(path.posix.dirname(file), match[1] || match[2]), seen, order);
+  }
+  order.push(file);
+  return order;
+};
+const entry = read('index.html').match(/<script type="module" src="([^"]+)"><\/script>/)[1];
+// vm cannot link ES modules without a flag, so the module graph runs as one strict script without import/export.
+const moduleSource = `'use strict';\n${moduleFiles(entry).map((file) => read(file)
+  .replace(/^import\b[^;]*;/gm, '')
+  .replace(/^export (?=(?:async )?(?:function|const|let|class) )/gm, '')).join('\n;')}`;
 const scripts = [...read('index.html').matchAll(/<script src="([^"]+)"><\/script>/g)]
-  .map((match) => new vm.Script(read(match[1]), { filename: match[1] }));
+  .map((match) => new vm.Script(read(match[1]), { filename: match[1] }))
+  .concat(new vm.Script(moduleSource, { filename: entry }));
 
 // Her şeyi yutan nesne (canvas, ses vb. için).
 const anything = () => new Proxy(function stub() {}, {

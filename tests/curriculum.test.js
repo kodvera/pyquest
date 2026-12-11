@@ -79,7 +79,7 @@ test('every translated interface string has an English entry', () => {
   const { EN } = loadCurriculum('tr');
   const missing = [];
   for (const message of errorMessages) if (EN[message] === undefined) missing.push(message);
-  for (const file of ['app.js', 'animations.js', 'study.js']) {
+  for (const file of ['app.js', ...fs.readdirSync(path.join(root, 'js')).map((name) => `js/${name}`), 'animations.js', 'study.js']) {
     for (const match of read(file).matchAll(/\bt\('((?:\\.|[^'\\])*)'/g)) {
       if (EN[match[1]] === undefined) missing.push(match[1]);
     }

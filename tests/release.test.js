@@ -14,7 +14,7 @@ test('package.json is the only version source', () => {
   assert.equal(build.nsis.artifactName, 'PyQuest-Setup-${version}.${ext}');
   assert.equal(build.buildVersion, undefined);
   assert.match(read('main.js'), /handle\('app-version', \(\) => require\('\.\/package\.json'\)\.version\)/);
-  for (const file of ['main.js', 'preload.js', 'app.js', 'study.js', 'index.html', 'build/installer.nsh', '.github/workflows/release.yml']) {
+  for (const file of ['main.js', 'preload.js', 'app.js', ...fs.readdirSync(path.join(__dirname, '..', 'js')).map((name) => `js/${name}`), 'study.js', 'index.html', 'build/installer.nsh', '.github/workflows/release.yml']) {
     assert.ok(!read(file).includes(version), `${file} repeats the version number`);
   }
 });
