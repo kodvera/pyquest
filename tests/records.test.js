@@ -70,3 +70,19 @@ test('recordsFor 7 gün getWeeklyActivity ile aynı günleri ve toplamı verir',
   assert.deepEqual(r.series.map((d) => d.key), weekly.map((d) => d.key));
   assert.equal(r.total, weekly.reduce((s, d) => s + d.xp, 0));
 });
+
+test("string today ('YYYY-MM-DD') Date ile aynı sonucu verir; geçersiz today şimdiye düşer", () => {
+  const h = { ...hist([[0, 30], [1, 40], [3, 50], [9, 70], [40, 20]]), '2026-02-30': 99, '2026-1-05': 99 };
+  const s = '2026-12-10';
+  assert.deepEqual(recordsFor(h, { today: s, days: 7, goal: 40 }), recordsFor(h, { today, days: 7, goal: 40 }));
+  assert.deepEqual(comparePeriods(h, { today: s, days: 7 }), comparePeriods(h, { today, days: 7 }));
+  assert.deepEqual(personalBests(h, { today: s }), personalBests(h, { today }));
+  assert.deepEqual(streakStats(h, s), streakStats(h, today));
+  // Saatli Date de aynı güne düşer.
+  assert.deepEqual(streakStats(h, new Date(2026, 11, 10, 23, 59)), streakStats(h, today));
+  // Geçersiz değerler (takvimde olmayan gün, yanlış biçim, Invalid Date) → şimdi.
+  const now = recordsFor({}, { days: 1 }).series[0].key;
+  for (const bad of ['2026-02-30', '10.12.2026', new Date('x'), null, 42]) assert.equal(recordsFor({}, { today: bad, days: 1 }).series[0].key, now);
+  // Geçersiz anahtarlar sessizce atılır.
+  assert.equal(personalBests(h, { today: s }).totalXp, 210);
+});

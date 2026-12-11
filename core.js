@@ -8,20 +8,29 @@ const KEEP_DAYS = 90; // app-core.js recordDailyActivity ile aynı: bugün + ön
 const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const shift = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const parseKey = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+// Biçimi doğru ve takvimde var olan gün ('2026-02-30' değil).
+const isKey = (key) => typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && key === keyOf(parseKey(key));
+// today: Date aynen, 'YYYY-MM-DD' → o günün yerel gece yarısı, geçersiz/eksik → şimdi.
+const toDate = (value) => {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+  return isKey(value) ? parseKey(value) : new Date();
+};
 // Geçerli anahtar, pozitif sonlu XP, [bugün-90, bugün] aralığı; bozuk girdiler sessizce atılır.
-function cleanHistory(history, today) {
+function cleanHistory(history, day) {
+  const today = toDate(day);
   const from = keyOf(shift(today, -KEEP_DAYS));
   const to = keyOf(today);
   const out = {};
   if (!history || typeof history !== 'object') return out;
   for (const [key, raw] of Object.entries(history)) {
     const xp = Number(raw);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(key) && key === keyOf(parseKey(key)) && key >= from && key <= to && Number.isFinite(xp) && xp > 0) out[key] = Math.floor(xp);
+    if (isKey(key) && key >= from && key <= to && Number.isFinite(xp) && xp > 0) out[key] = Math.floor(xp);
   }
   return out;
 }
 // Bugün dahil son `days` gün (eskiden yeniye). goal verilirse hedefi tutan gün sayısı da döner.
-function recordsFor(history, { today = new Date(), days = 7, goal = 0 } = {}) {
+function recordsFor(history, { today: day, days = 7, goal = 0 } = {}) {
+  const today = toDate(day);
   const clean = cleanHistory(history, today);
   const series = [];
   for (let ago = days - 1; ago >= 0; ago -= 1) {
@@ -40,14 +49,16 @@ function recordsFor(history, { today = new Date(), days = 7, goal = 0 } = {}) {
   };
 }
 // Bu dönem ile hemen önceki aynı uzunluktaki dönem. Önceki dönem boşsa yüzde yok (null).
-function comparePeriods(history, { today = new Date(), days = 7 } = {}) {
+function comparePeriods(history, { today: day, days = 7 } = {}) {
+  const today = toDate(day);
   const current = recordsFor(history, { today, days }).total;
   const previous = recordsFor(history, { today: shift(today, -days), days }).total;
   const delta = current - previous;
   return { current, previous, delta, percent: previous > 0 ? Math.round((delta / previous) * 100) : null };
 }
 const mondayOf = (key) => { const d = parseKey(key); return keyOf(shift(d, -((d.getDay() + 6) % 7))); };
-function personalBests(history, { today = new Date() } = {}) {
+function personalBests(history, { today: day } = {}) {
+  const today = toDate(day);
   const clean = cleanHistory(history, today);
   const keys = Object.keys(clean).sort();
   const weeks = {};
@@ -62,7 +73,8 @@ function personalBests(history, { today = new Date() } = {}) {
   return { bestDay, bestWeek, totalXp: keys.reduce((sum, k) => sum + clean[k], 0), activeDays: keys.length };
 }
 // Seri: bugün ya da dün etkinlik varsa süren ardışık günler (getStreak gibi dünkü seri bugün hâlâ canlı).
-function streakStats(history, today = new Date()) {
+function streakStats(history, day) {
+  const today = toDate(day);
   const clean = cleanHistory(history, today);
   const keys = Object.keys(clean).sort();
   let longest = 0;
@@ -74,8 +86,8 @@ function streakStats(history, today = new Date()) {
     prev = key;
   }
   let current = 0;
-  let day = clean[keyOf(today)] ? today : shift(today, -1);
-  while (clean[keyOf(day)]) { current += 1; day = shift(day, -1); }
+  let cursor = clean[keyOf(today)] ? today : shift(today, -1);
+  while (clean[keyOf(cursor)]) { current += 1; cursor = shift(cursor, -1); }
   return { current, longest, activeDays: keys.length };
 }
 return {
