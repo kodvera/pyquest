@@ -258,7 +258,7 @@ export function updateHUD() {
   const streak = getStreak();
 
   const fmt = new Intl.NumberFormat(LOCALE);
-  hudStreak.textContent = t('{n} Gün', { n: streak });
+  hudStreak.textContent = t('{n} gün', { n: streak });
   hudXp.textContent = fmt.format(xp);
   updateCoinHUD();
   hudLevel.textContent = level;
@@ -267,7 +267,7 @@ export function updateHUD() {
   hudXpNext.title = t('Sonraki seviyeye {n} XP', { n: 200 - remainder });
   hudXpProgressbar.setAttribute('aria-valuenow', String(remainder));
   const list = trackLessons();
-  pathProgressPill.textContent = t('{done} / {total} Ders', { done: list.filter((l) => completedIds.has(l.id)).length, total: list.length });
+  pathProgressPill.textContent = t('{done} / {total} ders', { done: list.filter((l) => completedIds.has(l.id)).length, total: list.length });
 
   const counts = window.PyQuestAchievements?.counts?.();
   const unlockedCount = counts ? counts.unlocked : BADGES.filter((b) => b.check(completedIds)).length;
@@ -275,7 +275,7 @@ export function updateHUD() {
   navBadgeCount.classList.toggle('hidden', unlockedCount === 0);
   if (badgesProgressPill) {
     badgesProgressPill.textContent = counts
-      ? t('{done} / {total} Başarım', { done: counts.unlocked, total: counts.total })
+      ? t('{done} / {total} başarım', { done: counts.unlocked, total: counts.total })
       : t('{done} / {total} Rozet', { done: unlockedCount, total: BADGES.length });
   }
 }

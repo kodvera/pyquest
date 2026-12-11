@@ -1,10 +1,4 @@
 // LeagueEmblem: lig amblemlerinin tek kaynağı. Çizimler assets/leagues/<id>.svg (scripts/gen-league-emblems.js üretir), stil hub-league.css.
-if (typeof EN !== 'undefined') Object.assign(EN, {
-  '{name} Ligi (kilitli)': '{name} League (locked)',
-  '{name} Ligi (yakında)': '{name} League (coming soon)',
-  '{name} Ligi (mevcut ligin)': '{name} League (your league)',
-});
-
 (function attachLeagueEmblem(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;

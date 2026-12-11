@@ -1,48 +1,6 @@
 // Patron Savaşları: bölüm konularına bağlı patronlar, soru turları ve kodla final saldırısı.
 // Saf mantık (veri, hasar/can hesabı, kilit, kayıt) node'da require edilebilir; arayüz yalnız tarayıcıda çalışır.
 // Kayıt: localStorage 'pyquest_bosses_v1' = { [bossId]: { wins, bestLives, bestSeconds } }.
-if (typeof EN === 'object') Object.assign(EN, {
-  'Patron Savaşları': 'Boss Battles',
-  'Bölümleri bitir, patronları yen. Doğru cevap patrona vurur, yanlış cevap can götürür; son darbeyi kodla indirirsin.': 'Finish chapters, defeat bosses. Right answers hit the boss, wrong ones cost a life; you land the final blow with code.',
-  'Döngü Zindanı': 'Loop Dungeon', 'Fonksiyon Kalesi': 'Function Castle', 'Veri Yapıları Labirenti': 'Data Structure Labyrinth',
-  'OOP Krallığı': 'OOP Kingdom', 'Hata Ejderi': 'Error Dragon',
-  'Sonsuz döngülerin içinde bekleyen bir iskelet.': 'A skeleton waiting inside endless loops.',
-  'Her kapısı bir fonksiyon çağrısıyla açılan kale.': 'A castle where every gate opens with a function call.',
-  'Listeler, sözlükler ve kuyruklardan örülmüş bir labirent.': 'A maze woven from lists, dicts and queues.',
-  'Sınıfların ve nesnelerin hüküm sürdüğü krallık.': 'A kingdom ruled by classes and objects.',
-  'Yakalanmamış her hatadan güç alan ejder.': 'A dragon fed by every uncaught exception.',
-  'Kilitli': 'Locked', '{n} ders kaldı': '{n} lessons left', 'Yenildi': 'Defeated', 'Hazır': 'Ready',
-  'Savaşa gir': 'Enter battle', 'Yeniden savaş': 'Fight again', 'Bölümler: {list}': 'Chapters: {list}',
-  'İlk zafer ödülü: {xp} XP + {coins} PyCoin': 'First victory reward: {xp} XP + {coins} PyCoin',
-  'En iyi: {lives} can · {time}': 'Best: {lives} lives · {time}',
-  'Tur {n} / {total}': 'Round {n} / {total}', 'Final saldırısı': 'Final attack',
-  'Patron canı': 'Boss health', 'Canların: {n} / {max}': 'Your lives: {n} / {max}',
-  'Geri çekil': 'Retreat', 'Savaştan çekilmek istiyor musun?': 'Retreat from battle?',
-  'Bu savaştaki ilerlemen kaybolur.': 'Your progress in this battle will be lost.',
-  'Çekil': 'Retreat', 'Savaşa devam': 'Keep fighting', 'Sıradaki tur': 'Next round', 'Final saldırısına geç': 'Go to the final attack',
-  'Son darbe: kodun beklenen çıktıyı üretirse patron düşer. Yanlışsa bir can kaybedersin.': 'Final blow: if your code prints the expected output, the boss falls. If not, you lose a life.',
-  'Beklenen çıktı': 'Expected output', 'Saldır (kodu çalıştır)': 'Attack (run code)', 'Çalışıyor...': 'Running...',
-  'Kodunu buraya yaz': 'Write your code here', 'Kod düzenleyici': 'Code editor',
-  'Kodunda şunlar olmalı: {list}': 'Your code must contain: {list}',
-  'Çıktı beklenenle aynı değil.': 'The output does not match the expected one.',
-  'Zafer!': 'Victory!', 'Yenilgi': 'Defeat', '{boss} yenildi.': '{boss} has been defeated.',
-  'Kalan can: {lives} · Süre: {time}': 'Lives left: {lives} · Time: {time}',
-  '+{xp} XP ve +{coins} PyCoin kazandın.': 'You earned +{xp} XP and +{coins} PyCoin.',
-  'Yeni eşya: {name}': 'New item: {name}',
-  'Bu patronu daha önce yendin; tekrar zaferler ödül vermez ama rekorun güncellenir.': 'You have beaten this boss before; repeat wins give no reward, but your record is updated.',
-  'Yeni rekor!': 'New record!',
-  'Canların bitti. Zorlandığın dersleri tekrar et ve yeniden dene.': 'You ran out of lives. Review the lessons you struggled with and try again.',
-  'Patronlara dön': 'Back to bosses', 'Tekrar dene': 'Try again', 'Kodun çalıştırılamadı.': 'Your code could not run.',
-  'Bu patronun soruları hazırlanamadı.': 'Questions for this boss could not be prepared.',
-  'Kurallar': 'Rules', 'Bağlı bölüm': 'Linked chapter', 'İlk zafer ödülü': 'First victory reward', 'Rekorun': 'Your record',
-  '{n} soru turu: her doğru cevap patrona {dmg} hasar verir.': '{n} question rounds: every right answer deals {dmg} damage.',
-  'Yanlış cevap bir can götürür; {n} canın var.': 'A wrong answer costs a life; you have {n} lives.',
-  'Son darbe bir kod görevi: kodun beklenen çıktıyı üretirse patron düşer.': 'The final blow is a code task: if your code prints the expected output, the boss falls.',
-  'Kısayollar: kod düzenleyicide Tab 4 boşluk ekler, Ctrl + Enter saldırır.': 'Shortcuts: Tab inserts 4 spaces in the editor, Ctrl + Enter attacks.',
-  'Patron canı: {hp}': 'Boss health: {hp}', 'Can': 'Lives', 'Tur': 'Round', 'Final': 'Final',
-  'Patronun bölümündeki dersleri tekrar et: {list}': 'Review the lessons of this boss’s chapter: {list}',
-});
-
 (function attachBosses(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;

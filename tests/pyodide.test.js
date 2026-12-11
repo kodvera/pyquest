@@ -10,7 +10,7 @@ const { normalizeOutput } = require('../core');
 // The lesson files, in the order index.html loads them.
 const files = [...fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)]
   .map((match) => match[1])
-  .filter((file) => /^(i18n|lessons.*|guides.*)\.js$/.test(file));
+  .filter((file) => /^(i18n.*|lessons.*|guides.*)\.js$/.test(file));
 const source = files.map((file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')).join('\n;');
 
 test('Python lesson solutions match on Pyodide in both languages', async () => {

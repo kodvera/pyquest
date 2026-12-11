@@ -2,84 +2,6 @@
 // Sözleşme: docs/hub-contract.md. Katılmamış ya da sunucu yapılandırılmamışsa HİÇBİR ağ isteği atılmaz.
 // Gönderilenler: takma ad, kuşanılan avatar/çerçeve/unvan kimlikleri ve etkinlik kimlikleri. XP sayısı gönderilmez.
 // Saf mantık node'da require edilebilir (tests/leaderboard.test.js); DOM kodu yalnızca tarayıcıda çalışır.
-if (typeof EN === 'object') Object.assign(EN, {
-  'Dünya sıralaması': 'World leaderboard',
-  'Haftalık XP\'ye göre lig sıralaması. Sezon pazar günü kapanır.': 'League ranking by weekly XP. The season closes on Sunday.',
-  'Sezon kapanışına {n} gün': 'Season closes in {n} days',
-  'Dünyadaki PyQuest öğrencileriyle yarış': 'Compete with PyQuest learners around the world',
-  'Sunucu henüz yapılandırılmadı': 'Server not configured yet',
-  'Sıralama sunucusu ayarlanınca burada dünya sıralamasını göreceksin. Şu an hiçbir veri gönderilmiyor.':
-    'Once the leaderboard server is set up you will see the world ranking here. No data is being sent right now.',
-  'Sıralamaya katıl': 'Join the leaderboard',
-  'Katılırsan sunucuya şunlar gönderilir: takma adın; kuşandığın avatar/çerçeve/unvan kimlikleri; bir kez, bitirdiğin derslerin, geçtiğin sınavların ve yendiğin patronların kimlikleri; sonrasında her yeni ders (ipucu kullanım düzeyiyle), sınav, ilk patron zaferi ve doğru tekrar cevabı; arkadaş eklersen arkadaş kodu. Rastgele üretilen bir kimlik ve gizli anahtar da isteklerle gider.':
-    'If you join, this is sent to the server: your nickname; the IDs of your equipped avatar/frame/title; once, the IDs of the lessons you finished, exams you passed and bosses you beat; after that, each new lesson (with how much hint help you used), exam, first boss win and correct review answer; and friend codes if you add friends. A randomly generated ID and secret key are also sent with requests.',
-  'Takma adın, avatar/çerçeve/unvanın, seviyen, XP puanın ve ligin diğer oyunculara görünür. E-posta, gerçek ad, yazdığın kod veya cihaz bilgisi gönderilmez; sunucu sağlayıcısı her internet isteğinde olduğu gibi IP adresini görebilir.':
-    'Your nickname, avatar/frame/title, level, XP and league are visible to other players. No email, real name, code you write or device information is sent; as with any internet request, the server provider can see your IP address.',
-  'XP sunucuda hesaplanır, ama dersler bu cihazda çalıştığı için sunucu onları gerçekten yaptığını doğrulayamaz.':
-    'XP is calculated on the server, but lessons run on this device, so the server cannot verify that you really completed them.',
-  'Katılmak isteğe bağlıdır; istediğin zaman ayrılıp sunucudaki verini silebilirsin.':
-    'Joining is optional; you can leave and delete your data on the server at any time.',
-  'Takma ad': 'Nickname',
-  '3–16 karakter: harf, rakam, _ veya -': '3–16 characters: letters, digits, _ or -',
-  'Katıl': 'Join',
-  'Katılınıyor…': 'Joining…',
-  'Takma ad 3–16 karakter olmalı.': 'Nickname must be 3–16 characters.',
-  'Takma adda yalnızca harf, rakam, _ ve - kullanılabilir.': 'Nickname can only contain letters, digits, _ and -.',
-  'Bu takma ad kullanılamaz, başka bir ad seç.': 'This nickname is not allowed, pick another one.',
-  'Bu takma ad alınmış, başka bir ad seç.': 'This nickname is taken, pick another one.',
-  'Sıralamaya katıldın!': 'You joined the leaderboard!',
-  'Geçmiş ilerlemen aktarıldı: {n} XP': 'Your past progress was imported: {n} XP',
-  'Sunucuda kaydın bulunamadı. Yeniden katılabilirsin.': 'Your record was not found on the server. You can join again.',
-  'Rekabet merkezi bölümleri': 'Competition hub sections',
-  'Sıralama': 'Ranking',
-  'Ligim': 'My league',
-  'Arkadaşlar': 'Friends',
-  'Bu bölüm henüz hazır değil.': 'This section is not available yet.',
-  'Haftalık': 'Weekly',
-  'Tüm Zamanlar': 'All time',
-  'Sıralama dönemi': 'Leaderboard period',
-  'Sezon {n}': 'Season {n}',
-  'Haftanın bitmesine: {time}': 'Week ends in: {time}',
-  '{d}g {time}': '{d}d {time}',
-  'Yenile': 'Refresh',
-  'Yükleniyor…': 'Loading…',
-  'Bu dönemde henüz kimse puan almadı. İlk sen ol!': 'Nobody has scored in this period yet. Be the first!',
-  'İnternet yok — son yüklenen liste gösteriliyor': 'No internet — showing the last loaded list',
-  'İnternet yok. Bağlanınca yenile.': 'No internet. Refresh once you are connected.',
-  'Sunucu yanıt vermedi. Biraz sonra yenile.': 'The server did not respond. Refresh in a moment.',
-  'Sunucu hatası. Biraz sonra tekrar dene.': 'Server error. Try again in a moment.',
-  'Sunucu bu isteği reddetti.': 'The server rejected this request.',
-  'Kimlik bilgin bozulmuş. Yeniden katılman gerekiyor.': 'Your identity data is corrupt. You need to join again.',
-  'Çok sık istek gönderildi. Biraz sonra tekrar dene.': 'Too many requests. Try again in a moment.',
-  'Geçersiz arkadaş kodu.': 'Invalid friend code.',
-  'Bu hafta için alınacak ödül yok.': 'There is no reward to claim for this week.',
-  'Sunucu şu an meşgul. Biraz sonra tekrar dene.': 'The server is busy. Try again in a moment.',
-  'İlerlemen gönderilemedi: {msg}': 'Your progress could not be sent: {msg}',
-  'Son güncelleme: {time}': 'Last updated: {time}',
-  'Sen': 'You',
-  'İlk üç': 'Top three',
-  'Bu dönemde henüz puanın yok.': 'You have no points in this period yet.',
-  'Geçen haftanın şampiyonları': 'Last week’s champions',
-  'Henüz tamamlanan bir hafta yok.': 'No week has been completed yet.',
-  '{league} Ligi': '{league} League',
-  '{n} XP': '{n} XP',
-  'Seviye {n}': 'Level {n}',
-  '{rank}. sıra': 'Rank {rank}',
-  'yeni': 'new',
-  '{n} sıra yükseldi': 'Up {n} places',
-  '{n} sıra düştü': 'Down {n} places',
-  'Sıra değişmedi': 'No rank change',
-  'Bugün listeye yeni girdi': 'New on the list today',
-  '{name} adıyla katıldın.': 'You joined as {name}.',
-  'Sıralamadan ayrıl ve verilerimi sil': 'Leave the leaderboard and delete my data',
-  'Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?': 'Leave the leaderboard and delete all your data on the server?',
-  'Sıralamadan ayrıl': 'Leave the leaderboard',
-  'Ayrıl ve sil': 'Leave and delete',
-  'Sıralamadan ayrıldın, verilerin silindi.': 'You left the leaderboard, your data was deleted.',
-  'Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.':
-    'Could not reach the server; your data was not deleted. Connect to the internet and try again.',
-});
-
 (function attachLeaderboard(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -735,7 +657,7 @@ if (typeof EN === 'object') Object.assign(EN, {
   // ▲n yükseldi, ▼n düştü, "yeni" bugün listeye girdi (sunucu 00:00 UTC sırasıyla karşılaştırır).
   function changeNode(change) {
     const kind = change === null ? 'new' : change > 0 ? 'up' : change < 0 ? 'down' : 'same';
-    const text = { new: tr('yeni'), up: `▲${change}`, down: `▼${-change}`, same: '–' }[kind];
+    const text = { new: tr('Yeni'), up: `▲${change}`, down: `▼${-change}`, same: '–' }[kind];
     const label = {
       new: tr('Bugün listeye yeni girdi'), up: tr('{n} sıra yükseldi', { n: change }),
       down: tr('{n} sıra düştü', { n: -change }), same: tr('Sıra değişmedi'),

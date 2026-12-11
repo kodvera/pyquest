@@ -49,7 +49,7 @@ test('targets are reachable with the real curriculum and server id format', () =
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
-  const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:i18n|lessons[^"]*|guides[^"]*)\.js)"/g)].map((m) => m[1]);
+  const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:i18n[^"]*|lessons[^"]*|guides[^"]*)\.js)"/g)].map((m) => m[1]);
   const context = { localStorage: { getItem: () => null } };
   context.window = context;
   vm.createContext(context);

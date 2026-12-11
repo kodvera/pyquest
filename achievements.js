@@ -1,44 +1,6 @@
 // Başarımlar: ders rozetleri (lessons.js BADGES) + özel başarımlar; nadirlik, ilerleme, kazanılma tarihi, tek seferlik ödül.
 // Saf mantık (veri normalizasyonu, olay sayaçları, koşul değerlendirme) node'da require edilebilir; arayüz yalnız tarayıcıda.
 // Veri: localStorage pyquest_achievements_v1 = { counters, bosses, best, unlocked: { id: 'YYYY-AA-GG' } }.
-if (typeof EN === 'object') Object.assign(EN, {
-  'Çalışkan Öğrenci': 'Diligent Student', '10 ders tamamla': 'Complete 10 lessons',
-  'Ders Maratoncusu': 'Lesson Marathoner', '50 ders tamamla': 'Complete 50 lessons',
-  'Isınma Turu': 'Warm-up Lap', '3 günlük çalışma serisi yakala': 'Reach a 3-day study streak',
-  'Haftalık Ritim': 'Weekly Rhythm', '7 günlük çalışma serisi yakala': 'Reach a 7-day study streak',
-  'Durdurulamaz': 'Unstoppable', '30 günlük çalışma serisi yakala': 'Reach a 30-day study streak',
-  'İlk Alışveriş': 'First Purchase', 'Mağazadan ilk eşyanı satın al': 'Buy your first item from the shop',
-  'Küçük Koleksiyon': 'Small Collection', '5 kozmetik eşyaya sahip ol': 'Own 5 cosmetic items',
-  'Koleksiyoncu': 'Collector', '15 kozmetik eşyaya sahip ol': 'Own 15 cosmetic items',
-  'Hazine Sandığı': 'Treasure Chest', 'İlk günlük sandığını aç': 'Open your first daily chest',
-  'Bin XP': 'Thousand XP', 'Toplam 1000 XP kazan': 'Earn 1000 XP in total',
-  'XP Fırtınası': 'XP Storm', 'Toplam 5000 XP kazan': 'Earn 5000 XP in total',
-  'Patron Avcısı': 'Boss Hunter', 'İlk patronunu yen': 'Defeat your first boss',
-  'Patronların Patronu': 'Boss of Bosses', 'Tüm patronları yen': 'Defeat every boss',
-  'Oyun Sever': 'Game Lover', '5 mini oyun bitir': 'Finish 5 mini games',
-  'Kusursuz': 'Flawless', 'Bir mini oyunu tam puanla bitir': 'Finish a mini game with a perfect score',
-  'Keskin Nişancı': 'Sharpshooter', '100 soruyu doğru cevapla': 'Answer 100 questions correctly',
-  'Gece Kuşu': 'Night Owl', '22:00 ile 05:00 arasında kod çalıştır': 'Run code between 22:00 and 05:00',
-  'Görev Serisi': 'Quest Streak', '7 gün üst üste tüm günlük görevleri bitir': 'Finish every daily quest 7 days in a row',
-  'Başarım açıldı: {name}': 'Achievement unlocked: {name}',
-  '{n} başarım açıldı!': '{n} achievements unlocked!',
-  '{done} / {total} başarım': '{done} / {total} achievements',
-  'Tümü': 'All', 'Kazanılan': 'Unlocked', 'Kilitli': 'Locked', 'Kazanıldı': 'Unlocked',
-  'Varsayılan sıra': 'Default order', 'Nadirlik (yüksekten)': 'Rarity (highest first)', 'Sırala': 'Sort',
-  'Başarım filtresi': 'Achievement filter',
-  'Kazanıldı: {date}': 'Unlocked: {date}', 'Henüz kazanılmadı': 'Not unlocked yet',
-  'Koşul': 'Condition', 'İlerleme': 'Progress', 'Ödül': 'Reward', 'Nadirlik': 'Rarity', 'Durum': 'Status',
-  'Rozet: {name}': 'Badge: {name}', 'Kapat': 'Close',
-  'İlk On': 'Top Ten', 'Genel sıralamada ilk 10’a gir': 'Reach the global top 10',
-  'İlk Yükseliş': 'First Promotion', 'İlk kez bir üst lige yüksel': 'Get promoted to a higher league for the first time',
-  'Altın Lig': 'Gold League', 'Altın Lig’e ulaş': 'Reach the Gold League',
-  'Elmas Lig': 'Diamond League', 'Elmas Lig’e ulaş': 'Reach the Diamond League',
-  'Haftanın Şampiyonu': 'Weekly Champion', 'En az 3 kişilik ligde haftayı birinci bitir': 'Finish a week first in a league of at least 3',
-  'Haftanın Yıldızı': 'Star of the Week', 'Bir haftada 1000 XP topla': 'Collect 1000 XP in a single week',
-  'Bu filtrede başarım yok': 'No achievements in this filter',
-  'Ders bitir, görev yap, kod çalıştır: başarımlar kendiliğinden açılır.': 'Finish lessons, do quests, run code: achievements unlock on their own.',
-});
-
 (function attachAchievements(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -74,7 +36,7 @@ if (typeof EN === 'object') Object.assign(EN, {
     { id: 'perfect-game', icon: 'sparkles', rarity: 'epic', metric: 'perfect', target: 1, title: 'Kusursuz', desc: 'Bir mini oyunu tam puanla bitir', requires: 'PyQuestGames' },
     { id: 'correct-100', icon: 'target', rarity: 'epic', metric: 'correct', target: 100, title: 'Keskin Nişancı', desc: '100 soruyu doğru cevapla' },
     { id: 'night-owl', icon: 'clock', rarity: 'rare', metric: 'night', target: 1, title: 'Gece Kuşu', desc: '22:00 ile 05:00 arasında kod çalıştır', badge: 'badge-night-shift' },
-    { id: 'quest-streak-7', icon: 'award', rarity: 'epic', metric: 'questStreak', target: 7, title: 'Görev Serisi', desc: '7 gün üst üste tüm günlük görevleri bitir', badge: 'badge-streak-7' },
+    { id: 'quest-streak-7', icon: 'award', rarity: 'epic', metric: 'questStreak', target: 7, title: 'Görev serisi', desc: '7 gün üst üste tüm günlük görevleri bitir', badge: 'badge-streak-7' },
     // Rekabet başarımları (hub_state). hub: yalnız yarışmaya katılınca ya da açıldıktan sonra görünür.
     { id: 'hub-top-10', icon: 'trophy', rarity: 'epic', metric: 'topTen', target: 1, title: 'İlk On', desc: 'Genel sıralamada ilk 10’a gir', hub: true },
     { id: 'league-promoted', icon: 'bolt', rarity: 'rare', metric: 'league', target: 1, title: 'İlk Yükseliş', desc: 'İlk kez bir üst lige yüksel', hub: true },

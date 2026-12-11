@@ -1,12 +1,5 @@
 // Kozmetik kataloğu (avatar, çerçeve, unvan, rozet) ve bunları çizen yardımcılar.
 // PyQuestCatalog veri + kurallar (node'da require edilebilir); PyQuestCosmetics yalnızca tarayıcıda DOM üretir.
-if (typeof EN === 'object') Object.assign(EN, {
-  'Yaygın': 'Common', 'Nadir': 'Rare', 'Destansı': 'Epic', 'Efsanevi': 'Legendary',
-  'Sıra Dışı': 'Uncommon', 'Mitik': 'Mythic', 'Sınırlı': 'Limited',
-  'Avatar: {name}': 'Avatar: {name}', '{avatar}, {frame} çerçeve': '{avatar}, {frame} frame',
-  'Unvan: {name}': 'Title: {name}', 'Rozet: {name}': 'Badge: {name}', 'Yapımcı': 'Creator',
-});
-
 (function attachCatalog(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;

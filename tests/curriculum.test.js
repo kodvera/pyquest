@@ -12,7 +12,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 // The lesson files, in the order index.html loads them.
 const files = [...read('index.html').matchAll(/<script src="([^"]+)"><\/script>/g)]
   .map((match) => match[1])
-  .filter((file) => /^(i18n|lessons.*|guides.*)\.js$/.test(file));
+  .filter((file) => /^(i18n.*|lessons.*|guides.*)\.js$/.test(file));
 
 function loadCurriculum(lang) {
   const source = files.map(read).join('\n;');

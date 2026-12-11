@@ -46,6 +46,8 @@ const appFiles = [
   'styles.css',
   'icons.js',
   'sound.js',
+  'i18n/tr.js',
+  'i18n/en.js',
   'i18n.js',
   'themes.js',
   'lessons.js',

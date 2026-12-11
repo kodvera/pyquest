@@ -20,6 +20,8 @@
     "dist": "electron-builder --win nsis --x64 --publish never",
     "smoke": "node scripts/smoke.js dist/win-unpacked/PyQuest.exe",
     "test:update": "node scripts/try-update.js",
+    "i18n": "node scripts/gen-i18n.js",
+    "pretest": "npm run i18n",
     "test": "node --test",
     "release:check": "node scripts/release.js check",
     "release:notes": "node scripts/release.js notes",
@@ -45,6 +47,7 @@
     "files": [
       "*.js",
       "js/*.js",
+      "i18n/*.js",
       "*.css",
       "index.html",
       "icon.*",

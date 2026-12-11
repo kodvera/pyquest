@@ -155,7 +155,7 @@ function renderExercise(host, exercise, lesson, { counter, retry = true, onAnswe
       });
     };
     draw();
-    const check = actionButton(t('Kontrol Et'), 'duo-cyan', async () => {
+    const check = actionButton(t('Kontrol et'), 'duo-cyan', async () => {
       const chosen = picked.map((index) => pool[index]);
       const joiner = isOrder ? '\n' : ' ';
       let correct = chosen.join(joiner) === exercise.answer.join(joiner);
@@ -655,7 +655,7 @@ function createExamCard(chapter, lessons) {
   icon.innerHTML = Icons.svg(left ? 'lock' : result?.passed ? 'award' : 'target', 22);
   const body = make('span', 'journey-body');
   body.append(
-    make('span', 'journey-kicker', t('Bölüm Sınavı')),
+    make('span', 'journey-kicker', t('Bölüm sınavı')),
     make('strong', '', chapter.title.replace(/^[^:]+: /, '')),
     make('span', 'journey-task', left
       ? t('Açılması için {n} ders daha bitir.', { n: left })
@@ -684,7 +684,7 @@ function startExam(chapterId) {
   const questions = PyQuestPractice.examQuestions(lessons);
   switchView('exam', true);
   examActive = true;
-  document.getElementById('exam-title').textContent = `${t('Bölüm Sınavı')}: ${chapter.title.replace(/^[^:]+: /, '')}`;
+  document.getElementById('exam-title').textContent = `${t('Bölüm sınavı')}: ${chapter.title.replace(/^[^:]+: /, '')}`;
   focusOn(runExam(chapter, questions, 0, 0));
 }
 

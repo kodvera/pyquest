@@ -1,17 +1,6 @@
 // "Seviye atladın!" ekranı: pyquest:level-up olayını dinler, açılan seviye ödüllerini gösterir.
 // Art arda gelen seviye atlamaları tek ekranda birleşir; ders kutlama penceresi açıksa kapanması beklenir.
 // Saf mantık node'da require edilebilir; DOM kodu yalnızca tarayıcıda çalışır. profile.js'ten sonra yüklenir.
-if (typeof EN === 'object') Object.assign(EN, {
-  'Seviye atladın!': 'You levelled up!',
-  'Seviye {a} → {b}': 'Level {a} → {b}',
-  'Bu seviyede açılan ödüller': 'Rewards unlocked at this level',
-  'Bu seviyelerde açılan ödüller': 'Rewards unlocked at these levels',
-  'Sıradaki ödül Seviye {n}’de seni bekliyor.': 'Your next reward is waiting at level {n}.',
-  'Öğrenmeye devam et, yeni ödüller yolda.': 'Keep learning, more rewards are on the way.',
-  'Profilde gör': 'View in profile',
-  'Yeni seviye: {n}': 'New level: {n}',
-});
-
 (function attachLevelUp(root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
