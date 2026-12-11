@@ -3,7 +3,7 @@ import {
   setCompletedIds, setXp, setActivityHistory, setActivityTrackingStart, setTotalStudySeconds, trackLessons, completedIds,
   track, nextLessonIndex, TRACKS, getDailyGoal, getDailyXP, getStreak, xp, getProfileName, activityHistory,
   activityTrackingStart, formatStudyTime, totalStudySeconds, updateSidebar, soundBtn, updateCoinHUD, todayKey, updateHUD,
-  flushStudyTime,
+  flushStudyTime, daysBetween, readStoredJSON,
 } from './app-core.js';
 import { openLesson } from './app-lesson.js';
 import { snippetDialog } from './app-sandbox.js';
@@ -198,10 +198,156 @@ export function renderDashboard() {
     side.appendChild(panel);
   }
 
+  main.prepend(createTodayCard());
   const columns = dashEl('div', `dash-columns${side.childElementCount ? '' : ' no-side'}`);
   columns.append(main);
   if (side.childElementCount) columns.append(side);
-  grid.append(stats, columns);
+  // Seri, geri dönmenin bir numaralı sebebi: grid'de ilk kart.
+  grid.append(createStreakCard(streak, week), stats, columns);
+  if (document.getElementById('view-dashboard')?.classList.contains('active')) showOnboarding();
+}
+
+// Büyük seri kartı: sayı + alev, son 7 gün şeridi, motivasyon ve bugün henüz çalışılmadıysa uyarı.
+function createStreakCard(streak, week) {
+  const last = localStorage.getItem('pyquest_last_date');
+  const info = PyQuestCore.streakSummary(streak, Boolean(last) && daysBetween(last, todayKey()) === 0);
+  const card = dashEl('section', `dash-panel dash-streak${info.atRisk ? ' is-risk' : ''}`);
+  const count = dashEl('div', 'dash-streak-count');
+  const flame = dashEl('span', 'dash-streak-flame');
+  flame.setAttribute('aria-hidden', 'true');
+  flame.innerHTML = Icons.svg('flame', 28);
+  count.append(flame, dashEl('strong', 'dash-streak-value', t('{n} gün', { n: info.days })));
+  const message = { start: t('Bugün başla, seriyi kur'), good: t('İyi başlangıç!'), keep: t('Seriyi kırma!') }[info.message];
+  const copy = dashEl('div', 'dash-streak-copy');
+  copy.append(dashEl('span', 'dash-overline', t('Seri')), count, dashEl('p', 'dash-streak-text', message));
+
+  const dots = dashEl('ol', 'day-dots');
+  dots.setAttribute('aria-label', t('Son 7 gün'));
+  week.forEach((day) => {
+    const done = day.xp > 0;
+    const item = dashEl('li', `day-dot${done ? ' is-done' : ''}${day.today ? ' is-today' : ''}${day.tracked ? '' : ' is-off'}`);
+    item.setAttribute('aria-label', `${day.label}: ${t(done ? 'Çalışıldı' : 'Çalışılmadı')}`);
+    const mark = dashEl('span', 'day-dot-mark');
+    if (done) mark.innerHTML = Icons.svg('check', 10);
+    item.append(mark, dashEl('span', 'day-dot-label', day.label));
+    dots.appendChild(item);
+  });
+  card.append(copy, dots);
+
+  const nextIdx = nextLessonIndex();
+  if (info.atRisk && nextIdx >= 0) {
+    const warn = dashEl('div', 'dash-streak-warn');
+    warn.append(dashEl('span', '', t('Bugün henüz çalışmadın')), dashButton(t('1 ders bitir'), 'duo-btn duo-cyan small-btn', () => openLesson(nextIdx)));
+    card.appendChild(warn);
+  }
+  return card;
+}
+
+// Bugünün hedefi: gün içinde sabit kalan en çok 3 ders; ders bitince canlı güncellenir.
+const TODAY_GOAL_KEY = 'pyquest_today_goal_v1';
+
+function todayGoal() {
+  const goal = PyQuestCore.todayTargets(readStoredJSON(TODAY_GOAL_KEY, {}), {
+    today: todayKey(), track, ids: trackLessons().map((lesson) => lesson.id), done: completedIds, startId: LESSONS[nextLessonIndex()]?.id,
+  });
+  localStorage.setItem(TODAY_GOAL_KEY, JSON.stringify(goal));
+  return goal;
+}
+
+function createTodayCard() {
+  const list = trackLessons();
+  if (list.length && list.every((lesson) => completedIds.has(lesson.id))) {
+    const card = dashPanel(t('Tebrikler, {track} yolunu bitirdin!', { track: TRACKS[track].name }), '');
+    card.classList.add('dash-today', 'is-complete');
+    card.appendChild(dashButton(t('Tekrarlara git'), 'duo-btn duo-cyan small-btn dash-panel-link', () => switchView('review')));
+    return card;
+  }
+  const lessons = todayGoal().ids.map((id) => LESSONS.find((lesson) => lesson.id === id)).filter(Boolean);
+  const doneCount = lessons.filter((lesson) => completedIds.has(lesson.id)).length;
+  if (doneCount === lessons.length) {
+    const card = dashPanel(t('Bugünün hedefi tamam!'), `${doneCount} / ${lessons.length}`);
+    card.classList.add('dash-today', 'is-complete');
+    card.appendChild(dashEl('p', 'dash-today-text', t('Yarın devam et — serin korunuyor.')));
+    return card;
+  }
+  const card = dashPanel(t('Bugünün hedefi — {n} ders', { n: lessons.length }), `${doneCount} / ${lessons.length}`);
+  card.classList.add('dash-today');
+  const rows = dashEl('ol', 'dash-today-list');
+  const current = lessons.find((lesson) => !completedIds.has(lesson.id));
+  lessons.forEach((lesson) => {
+    const isDone = completedIds.has(lesson.id);
+    const idx = LESSONS.indexOf(lesson);
+    const row = dashButton('', `dash-today-row${isDone ? ' is-done' : ''}${lesson === current ? ' is-next' : ''}`, () => openLesson(idx));
+    row.setAttribute('aria-label', `${lesson.name || lesson.title}: ${t(isDone ? 'Tamamlandı' : 'Tamamlanmadı')}`);
+    const mark = dashEl('span', 'dash-check');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', t(isDone ? 'Tamamlandı' : 'Tamamlanmadı'));
+    if (isDone) mark.innerHTML = Icons.svg('check', 10);
+    row.append(mark, dashEl('span', 'dash-path-title', lesson.name || lesson.title));
+    if (lesson === current) row.appendChild(dashEl('span', 'dash-pill is-accent', t('Şimdi')));
+    const item = dashEl('li');
+    item.appendChild(row);
+    rows.appendChild(item);
+  });
+  card.append(dashBar(doneCount, lessons.length, t('Bugünün hedefi')), rows);
+  return card;
+}
+
+// Hedef açılışta kurulur: Genel Bakış'a uğramadan bitirilen dersler de bugüne sayılır.
+todayGoal();
+
+window.addEventListener('pyquest:lesson-complete', () => {
+  const goal = readStoredJSON(TODAY_GOAL_KEY, {});
+  if (goal.date === todayKey() && !goal.celebrated && Array.isArray(goal.ids) && goal.ids.length && goal.ids.every((id) => completedIds.has(id))) {
+    localStorage.setItem(TODAY_GOAL_KEY, JSON.stringify({ ...goal, celebrated: true }));
+    Animator.launchConfetti(); // kendi içinde prefers-reduced-motion'a uyar
+    Animator.showToast(t('Bugünün hedefi tamam!'), 'gold', 'trophy');
+  }
+  document.querySelector('#dashboard-grid .dash-today')?.replaceWith(createTodayCard());
+});
+
+// İlk açılış turu: Genel Bakış ilk kez açıldığında 3 adım; Atla yalnız işaretler, Hemen başla ders 1'i açar.
+const ONBOARDING_KEY = 'pyquest_onboarding_v1';
+let onboardingOpen = false;
+
+async function showOnboarding() {
+  if (onboardingOpen || !window.PyQuestUI) return;
+  if (!PyQuestCore.shouldShowOnboarding(localStorage.getItem(ONBOARDING_KEY), completedIds.size > 0)) {
+    localStorage.setItem(ONBOARDING_KEY, 'done');
+    return;
+  }
+  onboardingOpen = true;
+  const steps = [
+    { icon: 'rocket', title: t('PyQuest’e hoş geldin'), text: t('Python’u yazarak öğren. Her ders: kısa anlatım → animasyon → alıştırma → kod.') },
+    { icon: 'terminal', title: t('Kodunu burada çalıştır'), text: t('Korkma, bozamazsın: her şey bu cihazda.'), hint: t('Çalıştırmak için Ctrl+Enter') },
+    { icon: 'flame', title: t('Her gün bir ders'), text: t('Her gün bir ders bitir, serini büyüt. İlk hedefin: 1 ders.') },
+  ];
+  let step = 0;
+  try {
+    for (;;) {
+      const s = steps[step];
+      const body = dashEl('div', 'onb-step');
+      const icon = dashEl('span', 'onb-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = Icons.svg(s.icon, 32);
+      body.append(icon, dashEl('p', 'onb-text', s.text));
+      if (s.hint) body.appendChild(dashEl('p', 'onb-hint dash-mono', s.hint));
+      body.appendChild(dashEl('span', 'dash-caption onb-count', t('Adım {n} / {total}', { n: step + 1, total: steps.length })));
+      const last = step === steps.length - 1;
+      const actions = [{ label: t('Atla'), kind: 'ghost', value: 'skip' }];
+      if (step > 0) actions.push({ label: t('Geri'), kind: 'ghost', value: 'back' });
+      actions.push({ label: t(last ? 'Hemen başla' : 'İleri'), kind: 'primary', value: 'next' });
+      const next = PyQuestCore.onboardingStep(step, await PyQuestUI.modal({ title: s.title, body, actions, className: 'pq-onboarding', dismissible: false }), steps.length);
+      if (next.done) {
+        localStorage.setItem(ONBOARDING_KEY, 'done');
+        if (next.start) openLesson(Math.max(0, LESSONS.indexOf(trackLessons()[0])));
+        return;
+      }
+      step = next.step;
+    }
+  } finally {
+    onboardingOpen = false;
+  }
 }
 
 export function renderStats() {
@@ -336,7 +482,7 @@ export function renderSettings() {
     if (window.pyquestAPI?.backupNow?.('sifirlama') === false) { window.alert(t('Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.')); return; }
     ['pyquest_done', 'pyquest_xp', 'pyquest_streak', 'pyquest_last_date', 'pyquest_daily_date', 'pyquest_daily_xp', 'pyquest_activity_v1', 'pyquest_activity_start_v1', 'pyquest_study_seconds_v1', 'pyquest_last_lesson_id', STUDY_KEY, REVIEW_KEY, EXAM_KEY,
       ...Object.values(PyQuestEconomy.KEYS), 'pyquest_quests_v1', 'pyquest_quest_streak_v1', 'pyquest_profile_showcase_v1',
-      'pyquest_bosses_v1', 'pyquest_hub_queue_v1', 'pyquest_path_seen_v1', 'pyquest_learnstats_v1', 'pyquest_games_v1', 'pyquest_achievements_v1', 'pyquest_profile_recent_v1']
+      'pyquest_bosses_v1', 'pyquest_hub_queue_v1', 'pyquest_path_seen_v1', 'pyquest_learnstats_v1', 'pyquest_games_v1', 'pyquest_achievements_v1', 'pyquest_profile_recent_v1', TODAY_GOAL_KEY]
       .forEach((key) => localStorage.removeItem(key));
     updateCoinHUD();
     setCompletedIds(new Set());

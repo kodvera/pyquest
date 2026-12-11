@@ -128,11 +128,54 @@
 .dash-quests li.is-done .dash-quest-title { color: var(--text-secondary); }
 .dash-panel-link { align-self: flex-start; }
 
+/* Seri kartı: büyük sayı + son 7 gün şeridi */
+.dash-streak { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
+.dash-streak-copy { display: flex; flex-direction: column; gap: var(--space-1); min-width: 180px; }
+.dash-streak-count { display: flex; align-items: center; gap: var(--space-2); }
+.dash-streak-flame { display: grid; color: var(--accent-warning); }
+.dash-streak-value { font-size: 32px; line-height: 40px; font-weight: var(--weight-strong); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.dash-streak-text { font-size: var(--text-base); line-height: 20px; color: var(--text-secondary); }
+.day-dots { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; gap: var(--space-2); }
+.day-dot { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.day-dot-mark {
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full);
+  background: var(--bg-hover); color: var(--accent-text); transition: background var(--dur-slow) var(--ease-out);
+}
+.day-dot.is-done .day-dot-mark { background: var(--accent-subtle); }
+.day-dot.is-today .day-dot-mark { box-shadow: inset 0 0 0 2px var(--accent-primary); }
+.day-dot.is-off { opacity: .45; }
+.day-dot-label { font-size: 11px; line-height: 16px; color: var(--text-muted); }
+.dash-streak-warn {
+  flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding-top: var(--space-3); border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-base); line-height: 20px; color: var(--accent-warning);
+}
+
+/* Bugünün hedefi: yol satırlarıyla aynı ritim */
+.dash-today-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.dash-today-row {
+  width: 100%; min-height: 44px; padding: var(--space-3); display: flex; align-items: center; gap: var(--space-3);
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-primary);
+  text-align: left; cursor: pointer; transition: var(--transition-ui);
+}
+.dash-today-row:hover, .dash-today-row.is-next { background: var(--bg-hover); }
+.dash-today-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.dash-today-row.is-done .dash-check { background: var(--accent-success); border-color: var(--accent-success); }
+.dash-today-row.is-done .dash-path-title { color: var(--text-secondary); }
+.dash-today.is-complete .dash-panel-head h3 { color: var(--accent-success); }
+.dash-today-text { font-size: var(--text-base); line-height: 20px; color: var(--text-secondary); }
+
+/* İlk açılış turu */
+.pq-onboarding .onb-step { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.pq-onboarding .onb-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--accent-subtle); color: var(--accent-text); }
+.pq-onboarding .onb-text { font-size: var(--text-base); line-height: 22px; color: var(--text-primary); }
+.pq-onboarding .onb-hint { font-size: var(--text-xs); color: var(--text-secondary); }
+
 /* Dar pencere: sağ sütun alta iner, istatistikler 2x2 */
 @media (max-width: 1100px) {
   .dash-columns { grid-template-columns: minmax(0, 1fr); }
   .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (prefers-reduced-motion: reduce) { .dash-bar-fill { transition: none; } }
-:root.reduce-motion .dash-bar-fill { transition: none; }
+@media (prefers-reduced-motion: reduce) { .dash-bar-fill, .day-dot-mark, .dash-today-row { transition: none; } }
+:root.reduce-motion .dash-bar-fill, :root.reduce-motion .day-dot-mark, :root.reduce-motion .dash-today-row { transition: none; }

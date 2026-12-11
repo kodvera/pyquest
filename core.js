@@ -21,7 +21,7 @@
       const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ago);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
       const tracked = !trackingStart || key >= trackingStart;
-      const value = Number(history[key]);
+      const value = Number(history?.[key]);
       days.push({
         key,
         label: new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date).replace('.', ''),
@@ -40,5 +40,31 @@
     if (ratio < 0.4) return { id: 'beginner', label: 'Başlangıç' };
     if (ratio < 0.7) return { id: 'intermediate', label: 'Orta' };
     return { id: 'advanced', label: 'İleri' };
+  },
+  // Seri kartı: mesaj kimliği (start | good | keep) ve bugün henüz etkinlik yoksa risk.
+  streakSummary(streak, activeToday) {
+    const days = Math.max(0, Math.floor(Number(streak) || 0));
+    return { days, message: days === 0 ? 'start' : days < 3 ? 'good' : 'keep', atRisk: !activeToday };
+  },
+  // Bugünün hedefi: aynı gün ve yol için kayıtlı hedef aynen kalır (tamamlananlar ✓ olur);
+  // yoksa startId'den itibaren en çok `max` tamamlanmamış ders seçilir. Yol bittiyse ids boştur.
+  todayTargets(stored, { today, track, ids = [], done = new Set(), startId, max = 3 } = {}) {
+    const known = new Set(ids);
+    if (stored && stored.date === today && stored.track === track && Array.isArray(stored.ids)
+      && stored.ids.length && stored.ids.every((id) => known.has(id))) return stored;
+    const from = Math.max(0, ids.indexOf(startId));
+    const picked = ids.slice(from).filter((id) => !done.has(id)).slice(0, max);
+    return { date: today, track, ids: picked, celebrated: false };
+  },
+  // İlk açılış turu bir kez ve yalnız yeni kullanıcıya; 'done' yazılınca ya da ilerleme varsa açılmaz.
+  shouldShowOnboarding(value, hasProgress = false) {
+    return value !== 'done' && !hasProgress;
+  },
+  // Tur düğmesi → sonraki adım. Atla/kapat (null) yalnız işaretler; son adımdaki İleri dersi açar.
+  onboardingStep(step, action, total = 3) {
+    if (action === 'next' && step >= total - 1) return { done: true, start: true };
+    if (action === 'next') return { step: step + 1 };
+    if (action === 'back') return { step: Math.max(0, step - 1) };
+    return { done: true, start: false };
   },
 }));

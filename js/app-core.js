@@ -112,7 +112,7 @@ export function todayKey() {
   return `${y}-${m}-${day}`;
 }
 
-function daysBetween(aStr, bStr) {
+export function daysBetween(aStr, bStr) {
   const a = new Date(`${aStr}T00:00:00`);
   const b = new Date(`${bStr}T00:00:00`);
   return Math.round((b - a) / 86400000);
