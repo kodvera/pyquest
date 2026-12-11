@@ -5,6 +5,25 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-11
+
+İlk gün güncellemesi: yeni başlayanlar için kısa bir tur ve günlük hedef, kendi rekorların ve daha görünür gizlilik. İlerlemen aynı kalır.
+
+### Added
+
+- **İlk açılış turu**: üç adımlık kısa tur; atlanabilir.
+- **Bugünün hedefi**: Genel Bakış'ta gün boyu sabit kalan en çok 3 derslik hedef; dersler bitince canlı işaretlenir, hedef tamamlanınca kutlama.
+- **Seri kartı**: Genel Bakış'ta serin ve son 7 günün hangi günlerinde çalıştığın.
+- **Kendi rekorların** (Sıralama): en iyi gün, en iyi hafta, en uzun seri, aktif gün sayısı ve günlük XP grafiği. Yalnız bu cihazdaki verilerden hesaplanır, sunucuya istek atılmaz. Dünya listesi yüklenemezse buradan rekorlarına bakabilirsin.
+- **Gizlilik özeti** (Ayarlar): dünya sıralamasına katılırsan hangi verilerin gönderildiği tek ekranda.
+- **Basılı tut onayı**: İlerlemeyi sıfırla ve Katılımdan ayrıl ve verimi sil 3 saniye basılı tutulunca çalışır; erken bırakmak hiçbir şeyi silmez. Klavyede Space ile de çalışır.
+
+### Changed
+
+- Dünya sıralamasına katılmak için açık onay kutusunu işaretlemek gerekir.
+- Sıralamadan ayrılınca sunucudaki kaydın, lig geçmişin ve arkadaş bağlantıların silinir; bu cihazdaki ilerlemen kalır.
+- Düğmeler: işlem sürerken yükleniyor göstergesi (genişlik sabit, düğme kaymaz) ve daha belirgin üzerine gelme durumu.
+
 ### Security
 
 - **Otomatik yedekler şifreli** (`pyquest-backup-v2`): ilerleme de sıralama kimliği de Windows hesabına bağlı şifreyle saklanır. Ayarlar > Yedek indir ile alınan dosya da şifrelidir ve yalnız aynı bilgisayarda, aynı Windows hesabında açılır. Eski yedekler okunmaya devam eder.

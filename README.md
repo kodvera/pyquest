@@ -80,7 +80,7 @@ Requires Node.js 22.15 or newer.
 ```bash
 npm ci
 npm start   # launch the app
-npm test    # 286 tests: lesson solutions, sandbox, storage, build, gamification
+npm test    # 338 tests: lesson solutions, sandbox, storage, build, gamification
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
@@ -228,7 +228,7 @@ npm start     # uygulamayı başlatır
 npm test      # testleri çalıştırır (node --test)
 ```
 
-`npm test` (286 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
+`npm test` (338 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
 
 Sürüm notları [CHANGELOG.md](CHANGELOG.md), yayın öncesi kontrol listesi [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) dosyasındadır.
 
