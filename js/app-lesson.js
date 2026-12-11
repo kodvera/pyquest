@@ -111,7 +111,7 @@ export function setStepProgress(step) {
 }
 
 export function openLesson(idx) {
-  if (!canLeaveExam()) return;
+  if (!canLeaveExam(() => openLesson(idx))) return;
   const safeIndex = Math.max(0, Math.min(LESSONS.length - 1, Number(idx) || 0));
   setCurrentLessonIdx(safeIndex);
   const lesson = LESSONS[safeIndex];
@@ -184,14 +184,14 @@ bindCodeEditor(
   () => Animator.showToast(t('Ders taslağı bu cihazda kaydedildi.'), 'info', 'check'),
 );
 
-function canReplaceDraft(nextCode) {
+async function canReplaceDraft(nextCode) {
   const current = codeEditor.value;
   if (current === nextCode || current === LESSONS[currentLessonIdx].starterCode) return true;
-  return window.confirm(t('Yazdığın kod silinip yerine yenisi gelsin mi?'));
+  return PyQuestUI.confirm({ message: t('Yazdığın kod silinip yerine yenisi gelsin mi?'), danger: true });
 }
 
-document.getElementById('lesson-load-starter').onclick = () => {
-  if (!canReplaceDraft(LESSONS[currentLessonIdx].starterCode)) return;
+document.getElementById('lesson-load-starter').onclick = async () => {
+  if (!(await canReplaceDraft(LESSONS[currentLessonIdx].starterCode))) return;
   codeEditor.value = LESSONS[currentLessonIdx].starterCode;
   saveLessonDraft(codeEditor.value);
   syncEditorVisuals(codeEditor, lineNumbers, codeHighlight);
@@ -223,7 +223,7 @@ hintBtn.onclick = () => {
   updateAssistUI(lesson);
 };
 
-document.getElementById('solution-btn').onclick = () => {
+document.getElementById('solution-btn').onclick = async () => {
   SoundFX.click();
   const lesson = LESSONS[currentLessonIdx];
   const costsXp = !completedIds.has(lesson.id) && readStudyState(lesson.id).assist < 3;
@@ -232,9 +232,9 @@ document.getElementById('solution-btn').onclick = () => {
     const message = [
       t('Çözümü görürsen bu dersten {full} XP yerine {xp} XP kazanırsın.', { full: lesson.xp, xp: PyQuestPractice.xpFor(lesson.xp, 3) }),
       replaces ? t('Yazdığın kod silinip yerine yenisi gelsin mi?') : t('Çözüm gösterilsin mi?'),
-    ].join('\n');
-    if (!window.confirm(message)) return;
-  } else if (!canReplaceDraft(lesson.solution)) return;
+    ];
+    if (!(await PyQuestUI.confirm({ message: message.join(' ') }))) return;
+  } else if (!(await canReplaceDraft(lesson.solution))) return;
   codeEditor.value = LESSONS[currentLessonIdx].solution;
   saveLessonDraft(codeEditor.value);
   syncEditorVisuals(codeEditor, lineNumbers, codeHighlight);
@@ -242,10 +242,10 @@ document.getElementById('solution-btn').onclick = () => {
   updateAssistUI(LESSONS[currentLessonIdx]);
 };
 
-document.getElementById('reset-code').onclick = () => {
+document.getElementById('reset-code').onclick = async () => {
   SoundFX.click();
   const lesson = LESSONS[currentLessonIdx];
-  if (codeEditor.value !== lesson.starterCode && !window.confirm(t('Bu dersteki taslak başlangıç koduna döndürülsün mü?'))) return;
+  if (codeEditor.value !== lesson.starterCode && !(await PyQuestUI.confirm({ message: t('Bu dersteki taslak başlangıç koduna döndürülsün mü?'), danger: true }))) return;
   localStorage.removeItem(lessonDraftKey(lesson.id));
   codeEditor.value = lesson.starterCode;
   syncEditorVisuals(codeEditor, lineNumbers, codeHighlight);

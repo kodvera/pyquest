@@ -538,22 +538,26 @@ img.brand-logo, img.about-logo { background: none; box-shadow: none; object-fit:
   color: var(--text-primary);
   border-color: var(--border-default);
 }
-.duo-ghost:hover { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text-primary); }
-.duo-ghost:disabled:hover { background: var(--bg-elevated); border-color: var(--border-default); }
+.duo-ghost:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text-primary); }
 
 .danger-action, .duo-btn.danger-action { color: var(--danger-text); background: var(--danger-subtle); border-color: color-mix(in srgb, var(--danger-text) 40%, transparent); }
 .danger-action:hover:not(:disabled) { color: var(--danger-text); border-color: var(--danger-text); background: var(--danger-subtle); }
 
 .duo-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .duo-btn:disabled, .duo-btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; transform: none; }
-/* Loading: label keeps its width, a spinner sits on top (a real live indicator). */
-.duo-btn.is-loading, .duo-btn[aria-busy="true"] { position: relative; color: transparent !important; pointer-events: none; }
-.duo-btn.is-loading::after, .duo-btn[aria-busy="true"]::after {
-  content: ''; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid; border-color: var(--text-primary) transparent var(--text-primary) transparent;
+/* Loading: label stays, a spinner leads it; setLoading() locks the width so nothing jumps. */
+.duo-btn.is-loading, .duo-btn[aria-busy="true"] { cursor: progress; pointer-events: none; }
+.duo-btn.is-loading::before, .duo-btn[aria-busy="true"]::before {
+  content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid; border-color: currentColor transparent currentColor transparent;
   animation: pq-spin 0.8s linear infinite;
 }
-.duo-cyan.is-loading::after, .duo-cyan[aria-busy="true"]::after { border-color: var(--btn-primary-text) transparent var(--btn-primary-text) transparent; }
+/* Hold to confirm: a bar fills along the bottom while the button is held (--hold-progress 0..1). */
+.hold-btn { position: relative; overflow: hidden; }
+.hold-btn::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: currentColor; transform: scaleX(var(--hold-progress, 0)); transform-origin: left;
+}
 @keyframes pq-spin { to { transform: rotate(360deg); } }
 
 /* Shared hover / press / focus for interactive items */
@@ -1661,11 +1665,13 @@ html[lang="en"] .privacy-dialog [lang="tr"], html:not([lang="en"]) .privacy-dial
   }
   .path-node-inner, .start-bubble, .mascot-wrap { animation: none !important; }
   .path-node-inner { opacity: 1; }
-  .duo-btn.is-loading::after, .duo-btn[aria-busy="true"]::after { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
+  .duo-btn.is-loading::before, .duo-btn[aria-busy="true"]::before { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
+  .duo-btn:active { transform: none !important; }
   :is(.ach-card, .theme-card, .exam-card):hover { transform: none; }
   .celebrate-ring::after { animation: none; }
 }
 :root.reduce-motion .celebrate-ring::after { animation: none; }
+:root.reduce-motion .duo-btn:active { transform: none !important; }
 
 /* Inputs: accent border + focus ring; error = danger border */
 :is(.settings-row input, .theme-select, .input-row input, .command-dialog input, .lb-input):focus,

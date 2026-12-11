@@ -120,8 +120,8 @@ function renderSandboxLibrary(mode = sandboxLibraryMode) {
       remove.className = 'library-remove';
       remove.textContent = t('Sil');
       remove.setAttribute('aria-label', t('{name} parçasını sil', { name: item.name }));
-      remove.addEventListener('click', () => {
-        if (!window.confirm(t('“{name}” kod parçası silinsin mi?', { name: item.name }))) return;
+      remove.addEventListener('click', async () => {
+        if (!(await PyQuestUI.confirm({ message: t('“{name}” kod parçası silinsin mi?', { name: item.name }), confirmLabel: t('Sil'), danger: true }))) return;
         const remaining = getSandboxItems('pyquest_sandbox_snippets_v1').filter((entry) => entry.id !== item.id);
         localStorage.setItem('pyquest_sandbox_snippets_v1', JSON.stringify(remaining));
         renderSandboxLibrary('snippets');
@@ -215,8 +215,8 @@ document.querySelectorAll('[data-tpl]').forEach((btn) => {
   };
 });
 
-document.getElementById('sandbox-clear').onclick = () => {
-  if (sandboxEditor.value && !window.confirm(t('Playground taslağı temizlensin mi?'))) return;
+document.getElementById('sandbox-clear').onclick = async () => {
+  if (sandboxEditor.value && !(await PyQuestUI.confirm({ message: t('Playground taslağı temizlensin mi?'), danger: true }))) return;
   SoundFX.click();
   sandboxEditor.value = '';
   saveSandboxDraft('');

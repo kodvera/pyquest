@@ -83,7 +83,7 @@
     const refuse = () => { message.textContent = t('Önce çalışan kodun bitmesini bekle ya da onu durdur.'); };
     if (await api.isBusy()) return refuse(); // kurulamayacaksa sınav ve savaş bırakılmaz
     // Süren sınav ya da patron savaşı varsa önce kendi onayı sorulur.
-    if (!canLeaveExam() || (await root.PyQuestBosses?.leaveBattle?.()) === false) return;
+    if (!canLeaveExam(() => install(message)) || (await root.PyQuestBosses?.leaveBattle?.()) === false) return;
     if ((await api.install()) === 'busy') refuse();
   }
 

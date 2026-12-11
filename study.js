@@ -492,7 +492,7 @@ function backupRow() {
     } finally {
       file.value = '';
     }
-    if (!window.confirm(t('Yedekteki kayıtlar bu cihazdaki ilerlemenin yerine geçsin mi?'))) return;
+    if (!(await PyQuestUI.confirm({ message: t('Yedekteki kayıtlar bu cihazdaki ilerlemenin yerine geçsin mi?'), danger: true }))) return;
     if (window.pyquestAPI?.backupNow?.('yukleme') === false) {
       status.textContent = t('Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.');
       return;
@@ -684,11 +684,15 @@ function createExamCard(chapter, lessons) {
 
 let examActive = false;
 
-// Süren sınavdan ayrılmadan önce onay ister.
-function canLeaveExam() {
-  if (examActive && !window.confirm(t('Sınavdan ayrılırsan cevapların silinir. Ayrılmak istiyor musun?'))) return false;
-  examActive = false;
-  return true;
+// Süren sınavdan ayrılmadan önce onay ister. Sınav sürüyorsa false döner; onaylanırsa retry() yeniden çalıştırılır.
+function canLeaveExam(retry) {
+  if (!examActive) return true;
+  PyQuestUI.confirm({ message: t('Sınavdan ayrılırsan cevapların silinir. Ayrılmak istiyor musun?'), danger: true }).then((ok) => {
+    if (!ok) return;
+    examActive = false;
+    retry?.();
+  });
+  return false;
 }
 
 function startExam(chapterId) {

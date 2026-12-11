@@ -466,19 +466,24 @@ export function renderSettings() {
 
   const world = settingsPanel(t('Dünya sıralaması'));
   if (window.PyQuestHub?.active()) {
-    const leave = actionButton(t('Katılımdan ayrıl ve verimi sil'), 'duo-ghost danger-action', async () => {
-      const result = await window.PyQuestLeaderboard.leave();
-      if (result) renderSettings();
-      else if (result === false) window.alert(t('Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.'));
+    const leave = actionButton(t('Katılımdan ayrıl ve verimi sil'), 'duo-ghost danger-action', () => {});
+    leave.id = 'leave-leaderboard';
+    PyQuestHold.holdToConfirm(leave, {
+      onConfirm: async () => {
+        const result = await window.PyQuestLeaderboard.leave();
+        if (result) renderSettings();
+        else if (result === false) window.alert(t('Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.'));
+      },
     });
-    world.appendChild(settingRow(t('Katılımdan ayrıl ve verimi sil'), t('Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.'), leave));
+    world.appendChild(settingRow(t('Katılımdan ayrıl ve verimi sil'), t('Bu geri alınamaz: sunucudaki kaydın, lig geçmişin ve arkadaş bağlantıların kalıcı olarak silinir. Bu cihazdaki ilerlemen kalır.'), leave));
   } else {
     world.appendChild(settingRow(t('Katılmadın'), t('Sıralama sunucusuna hiçbir veri gönderilmiyor.')));
   }
   right.appendChild(world);
 
-  const resetButton = actionButton(t('İlerlemeyi sıfırla'), 'duo-ghost danger-action', () => {
-    if (!window.confirm(t('Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Önce bu cihaza otomatik bir yedek alınır.'))) return;
+  const resetButton = actionButton(t('İlerlemeyi sıfırla'), 'duo-ghost danger-action', () => {});
+  resetButton.id = 'reset-progress';
+  PyQuestHold.holdToConfirm(resetButton, { onConfirm: () => {
     if (window.pyquestAPI?.backupNow?.('sifirlama') === false) { window.alert(t('Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.')); return; }
     ['pyquest_done', 'pyquest_xp', 'pyquest_streak', 'pyquest_last_date', 'pyquest_daily_date', 'pyquest_daily_xp', 'pyquest_activity_v1', 'pyquest_activity_start_v1', 'pyquest_study_seconds_v1', 'pyquest_last_lesson_id', STUDY_KEY, REVIEW_KEY, EXAM_KEY,
       ...Object.values(PyQuestEconomy.KEYS), 'pyquest_quests_v1', 'pyquest_quest_streak_v1', 'pyquest_profile_showcase_v1',
@@ -497,9 +502,9 @@ export function renderSettings() {
     updateReviewBadge();
     openLesson(0);
     switchView('settings');
-  });
+  } });
   const danger = settingsPanel(t('Tehlikeli bölge'), 'danger');
-  danger.appendChild(settingRow(t('İlerlemeyi sıfırla'), t('Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler.'), resetButton));
+  danger.appendChild(settingRow(t('İlerlemeyi sıfırla'), t('Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler; önce otomatik yedek alınır.'), resetButton));
   right.appendChild(danger);
 
   const version = make('span', 'set-value', '…');
@@ -642,7 +647,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 function setLanguage(next) {
-  if (next === LANG || !canLeaveExam()) return;
+  if (next === LANG || !canLeaveExam(() => setLanguage(next))) return;
   flushStudyTime();
   localStorage.setItem('pyquest_lang_v1', next);
   window.location.reload();

@@ -110,6 +110,7 @@ const appFiles = [
   'js/app-sandbox.js',
   'js/app-nav.js',
   'js/app-dashboard.js',
+  'js/hold-confirm.js',
   'icon.png',
   'icon.ico',
   'LICENSE',

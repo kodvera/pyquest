@@ -10,7 +10,7 @@ const navBtns = document.querySelectorAll('.nav-btn');
 const views = document.querySelectorAll('.view');
 
 export function switchView(viewName, silent = false) {
-  if (viewName !== 'exam' && !canLeaveExam()) return;
+  if (viewName !== 'exam' && !canLeaveExam(() => switchView(viewName, silent))) return;
   // Patron savaşı sürerken başka ekrana geçmeden önce onay iste.
   if (viewName !== 'bosses' && window.PyQuestBosses?.isBattleActive?.()) {
     window.PyQuestBosses.leaveBattle().then((ok) => { if (ok) switchView(viewName, silent); });

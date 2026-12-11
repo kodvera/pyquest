@@ -464,9 +464,12 @@
     }
     return span;
   }
-  function button(label, kind, onClick, iconName) {
+  function button(label, kind, onClick, iconName, ariaLabel) {
+    // İkon-only düğme (metinsiz) aria-label olmadan oluşturulamaz.
+    if (!String(label ?? '').trim() && !ariaLabel) throw new Error('button(): ikon-only düğme için aria-label gerekir');
     const b = el('button', `duo-btn small-btn ${kind || 'duo-ghost'}`);
     b.type = 'button';
+    if (ariaLabel) b.setAttribute('aria-label', ariaLabel);
     if (iconName) b.appendChild(icon(iconName, 16));
     b.appendChild(el('span', '', label));
     if (onClick) b.addEventListener('click', onClick);
@@ -1159,11 +1162,9 @@
           if (typeof highlightCode === 'function') c.innerHTML = highlightCode(line, 'python');
           else c.textContent = line;
           li.appendChild(c);
-          const up = button('', 'duo-ghost puzzle-move', () => move(i, i - 1), 'chevLeft');
-          up.setAttribute('aria-label', `${tr('Yukarı taşı')}: ${line.trim()}`);
+          const up = button('', 'duo-ghost puzzle-move', () => move(i, i - 1), 'chevLeft', `${tr('Yukarı taşı')}: ${line.trim()}`);
           up.disabled = done || i === 0;
-          const down = button('', 'duo-ghost puzzle-move is-down', () => move(i, i + 1), 'chevLeft');
-          down.setAttribute('aria-label', `${tr('Aşağı taşı')}: ${line.trim()}`);
+          const down = button('', 'duo-ghost puzzle-move is-down', () => move(i, i + 1), 'chevLeft', `${tr('Aşağı taşı')}: ${line.trim()}`);
           down.disabled = done || i === order.length - 1;
           li.append(up, down);
           li.addEventListener('keydown', (e) => {

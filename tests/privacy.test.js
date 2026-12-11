@@ -69,16 +69,11 @@ test('Katıl düğmesi onay kutusuna bağlı ve onay saklanmaz', () => {
   assert.doesNotMatch(source, /setItem\([^)]*consent/, 'onay localStorage\'a yazılmaz');
 });
 
-test('ayrılma: iki onay, delete_player, yerel kimlik silinir; sonra ağ isteği yok', async () => {
+test('ayrılma: diyalog açmaz (onay basılı tutmakla alınır), delete_player, yerel kimlik silinir; sonra ağ isteği yok', async () => {
   const stored = { pyquest_lb_v1: JSON.stringify(identity), pyquest_hub_queue_v1: '[]', pyquest_lb_cache_v1: '{}', pyquest_hub_sync_v1: '{}' };
-  const vazgec = load(stored, { confirms: [true, false] });
-  assert.equal(await vazgec.api.leave(), null, 'ikinci adımda vazgeçilirse silinmez');
-  assert.equal(vazgec.asked.length, 2);
-  assert.equal(vazgec.calls.length, 0);
-  assert.ok(vazgec.data.has('pyquest_lb_v1'));
-
   const app = load(stored);
   assert.equal(await app.api.leave(), true);
+  assert.equal(app.asked.length, 0, 'window.confirm sorulmaz');
   assert.deepEqual(app.calls.map((c) => c.name), ['delete_player']);
   assert.deepEqual(app.calls[0].body, { p_id: identity.playerId, p_secret: identity.secret });
   for (const key of Object.keys(stored)) assert.equal(app.data.has(key), false, key);
@@ -88,10 +83,10 @@ test('ayrılma: iki onay, delete_player, yerel kimlik silinir; sonra ağ isteği
   assert.equal(app.calls.length, 1, 'ayrıldıktan sonra istek yok');
 });
 
-test('Ayarlar: katılmışsa "Katılımdan ayrıl ve verimi sil" leave() çağırır', () => {
+test('Ayarlar: katılmışsa "Katılımdan ayrıl ve verimi sil" basılı tutulunca leave() çağırır', () => {
   const source = read('js/app-dashboard.js');
   assert.match(source, /window\.PyQuestHub\?\.active\(\)/);
-  assert.match(source, /t\('Katılımdan ayrıl ve verimi sil'\)[\s\S]*?window\.PyQuestLeaderboard\.leave\(\)/);
+  assert.match(source, /t\('Katılımdan ayrıl ve verimi sil'\)[\s\S]*?holdToConfirm\(leave[\s\S]*?window\.PyQuestLeaderboard\.leave\(\)/);
 });
 
 test('npm run i18n sonrası i18n/ değişmez', () => {

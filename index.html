@@ -38,8 +38,8 @@
       <label id="snippet-title" for="snippet-name">Bu kod parçasına bir ad ver</label>
       <input id="snippet-name" type="text" maxlength="60" autocomplete="off" required>
       <div class="snippet-actions">
-        <button class="duo-btn duo-cyan small-btn" value="save">Kaydet</button>
-        <button class="duo-btn duo-ghost small-btn" value="cancel" formnovalidate>Vazgeç</button>
+        <button type="submit" class="duo-btn duo-cyan small-btn" value="save">Kaydet</button>
+        <button type="submit" class="duo-btn duo-ghost small-btn" value="cancel" formnovalidate>Vazgeç</button>
       </div>
     </form>
   </dialog>
@@ -77,7 +77,7 @@
         <p>Questions: the "issues" section of our GitHub page (About → Contact us).</p>
       </div>
       <div class="snippet-actions">
-        <button class="duo-btn duo-cyan small-btn" value="close"><span lang="tr">Kapat</span><span lang="en">Close</span></button>
+        <button type="submit" class="duo-btn duo-cyan small-btn" value="close"><span lang="tr">Kapat</span><span lang="en">Close</span></button>
       </div>
     </form>
   </dialog>
@@ -114,64 +114,64 @@
 
       <nav class="nav-links" aria-label="Ana Navigasyon">
         <span class="nav-section-label">Öğren</span>
-        <button class="nav-btn active" data-view="dashboard" aria-current="page">
+        <button type="button" class="nav-btn active" data-view="dashboard" aria-current="page">
           <span class="nav-icon" data-icon="grid" data-size="16"></span>
           <span>Genel Bakış</span>
         </button>
-        <button class="nav-btn" data-view="path">
+        <button type="button" class="nav-btn" data-view="path">
           <span class="nav-icon" data-icon="map" data-size="16"></span>
           <span>Öğrenme yolu</span>
         </button>
-        <button class="nav-btn" data-view="lesson">
+        <button type="button" class="nav-btn" data-view="lesson">
           <span class="nav-icon" data-icon="bolt" data-size="16"></span>
           <span>Aktif Ders</span>
         </button>
-        <button class="nav-btn" data-view="review">
+        <button type="button" class="nav-btn" data-view="review">
           <span class="nav-icon" data-icon="replay" data-size="16"></span>
           <span>Tekrar</span>
           <span class="nav-badge hidden" id="nav-review-count">0</span>
         </button>
-        <button class="nav-btn" data-view="sandbox">
+        <button type="button" class="nav-btn" data-view="sandbox">
           <span class="nav-icon" data-icon="terminal" data-size="16"></span>
           <span>Kod Laboratuvarı</span>
         </button>
 
         <div class="nav-divider"></div>
         <span class="nav-section-label">Oyna</span>
-        <button class="nav-btn" data-view="quests">
+        <button type="button" class="nav-btn" data-view="quests">
           <span class="nav-icon" data-icon="target" data-size="16"></span>
           <span>Günlük görevler</span>
           <span class="nav-badge hidden" id="nav-quests-count">0</span>
         </button>
-        <button class="nav-btn" data-view="games">
+        <button type="button" class="nav-btn" data-view="games">
           <span class="nav-icon" data-icon="puzzle" data-size="16"></span>
           <span>Mini Oyunlar</span>
         </button>
-        <button class="nav-btn" data-view="bosses">
+        <button type="button" class="nav-btn" data-view="bosses">
           <span class="nav-icon" data-icon="shield" data-size="16"></span>
           <span>Patron Savaşları</span>
         </button>
 
         <div class="nav-divider"></div>
         <span class="nav-section-label">İlerleme</span>
-        <button class="nav-btn" data-view="badges">
+        <button type="button" class="nav-btn" data-view="badges">
           <span class="nav-icon" data-icon="trophy" data-size="16"></span>
           <span>Başarımlar</span>
           <span class="nav-badge hidden" id="nav-badge-count">0</span>
         </button>
-        <button class="nav-btn" data-view="titles">
+        <button type="button" class="nav-btn" data-view="titles">
           <span class="nav-icon" data-icon="award" data-size="16"></span>
           <span>Unvanlar</span>
         </button>
-        <button class="nav-btn" data-view="stats">
+        <button type="button" class="nav-btn" data-view="stats">
           <span class="nav-icon" data-icon="chart" data-size="16"></span>
           <span>İstatistikler</span>
         </button>
-        <button class="nav-btn" data-view="leaderboard">
+        <button type="button" class="nav-btn" data-view="leaderboard">
           <span class="nav-icon" data-icon="award" data-size="16"></span>
           <span>Sıralama</span>
         </button>
-        <button class="nav-btn" data-view="shop">
+        <button type="button" class="nav-btn" data-view="shop">
           <span class="nav-icon" data-icon="tag" data-size="16"></span>
           <span>Mağaza</span>
         </button>
@@ -200,7 +200,7 @@
           <button class="nav-btn nav-mini" data-view="about" type="button" title="Hakkında" aria-label="Hakkında">
             <span class="nav-icon" data-icon="info" data-size="15" aria-hidden="true"></span>
           </button>
-          <button class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Sesler">
+          <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Sesler">
             <span class="btn-ico" id="sound-ico" data-icon="volumeOn" data-size="14"></span>
             <span id="sound-label">Sesler Açık</span>
           </button>
@@ -232,7 +232,7 @@
             <p id="dashboard-subtitle">İlerleme ve çalışma hedeflerin</p>
           </div>
           <div class="dash-head-actions" id="dashboard-actions">
-            <button class="duo-btn duo-ghost small-btn" id="cmd-trigger" title="Komut paleti (Ctrl+K)" aria-label="Ders ve ekran ara, Ctrl+K" aria-haspopup="dialog" aria-expanded="false">
+            <button type="button" class="duo-btn duo-ghost small-btn" id="cmd-trigger" title="Komut paleti (Ctrl+K)" aria-label="Ders ve ekran ara, Ctrl+K" aria-haspopup="dialog" aria-expanded="false">
               <span class="btn-ico" data-icon="search" data-size="14" aria-hidden="true"></span>
               <span>Ara</span>
               <span class="cmd-kbd">Ctrl+K</span>
@@ -259,7 +259,7 @@
               <input id="lesson-search" type="search" name="lesson-search" autocomplete="off" placeholder="Ders ara…" aria-label="Öğrenme yolunda ders ara">
             </label>
             <span class="stat-pill blue" id="path-progress-pill">0 / 15 Ders</span>
-            <button class="duo-btn duo-cyan small-btn" id="continue-btn">
+            <button type="button" class="duo-btn duo-cyan small-btn" id="continue-btn">
               <span>Devam et</span>
               <span class="btn-ico" data-icon="arrowRight" data-size="14"></span>
             </button>
@@ -285,7 +285,7 @@
               </div>
               <h3 id="side-next-title">1. Merhaba Python!</h3>
               <p id="side-next-desc">Sıradaki dersi tamamla.</p>
-              <button class="duo-btn duo-cyan full-btn small-btn" id="side-start-btn">
+              <button type="button" class="duo-btn duo-cyan full-btn small-btn" id="side-start-btn">
                 <span>Derse başla</span>
                 <span class="btn-ico" data-icon="arrowRight" data-size="14"></span>
               </button>
@@ -326,7 +326,7 @@
       <!-- VIEW: LESSON STUDIO -->
       <section class="view" id="view-lesson" aria-label="Aktif Ders">
         <header class="lesson-topbar">
-          <button class="duo-btn duo-ghost small-btn" id="back-to-path">
+          <button type="button" class="duo-btn duo-ghost small-btn" id="back-to-path">
             <span class="btn-ico" data-icon="arrowLeft" data-size="14"></span>
             <span>Geri</span>
           </button>
@@ -365,14 +365,14 @@
                   <span>Görsel Simülasyon</span>
                 </span>
                 <div class="stage-controls">
-                  <button class="mini-btn" id="play-anim" title="Oynat/Duraklat">
+                  <button type="button" class="mini-btn" id="play-anim" title="Oynat/Duraklat">
                     <span class="btn-ico" id="play-anim-ico" data-icon="pause" data-size="12"></span>
                     <span id="play-anim-label">Duraklat</span>
                   </button>
-                  <button class="mini-btn" id="step-anim" title="Sonraki adım">
+                  <button type="button" class="mini-btn" id="step-anim" title="Sonraki adım">
                     <span class="btn-ico" data-icon="stepForward" data-size="12"></span>
                   </button>
-                  <button class="mini-btn" id="replay-anim" title="Baştan oynat">
+                  <button type="button" class="mini-btn" id="replay-anim" title="Baştan oynat">
                     <span class="btn-ico" data-icon="replay" data-size="12"></span>
                   </button>
                 </div>
@@ -393,14 +393,14 @@
               <p id="lesson-task"></p>
               <p class="task-criteria" id="lesson-criteria"></p>
               <div class="task-helpers">
-                <button class="link-btn" id="hint-btn" aria-expanded="false">
+                <button type="button" class="link-btn" id="hint-btn" aria-expanded="false">
                   <span class="btn-ico" data-icon="bulb" data-size="12" aria-hidden="true"></span>
                   <span>İpucu</span>
                 </button>
-                <button class="link-btn" id="lesson-load-starter">
+                <button type="button" class="link-btn" id="lesson-load-starter">
                   <span>Başlangıç kodunu yükle</span>
                 </button>
-                <button class="link-btn" id="solution-btn">
+                <button type="button" class="link-btn" id="solution-btn">
                   <span class="btn-ico" data-icon="key" data-size="12" aria-hidden="true"></span>
                   <span>Çözümü göster</span>
                 </button>
@@ -421,11 +421,11 @@
                 </div>
               </div>
               <div class="lesson-actions">
-                <button class="duo-btn duo-cyan" id="run-code">
+                <button type="button" class="duo-btn duo-cyan" id="run-code">
                   <span class="btn-ico" data-icon="play" data-size="12" aria-hidden="true"></span>
                   <span>Çalıştır</span>
                 </button>
-                <button class="duo-btn duo-ghost lesson-ghost" id="reset-code">
+                <button type="button" class="duo-btn duo-ghost lesson-ghost" id="reset-code">
                   <span class="btn-ico" data-icon="replay" data-size="12" aria-hidden="true"></span>
                   <span>Sıfırla</span>
                 </button>
@@ -487,16 +487,16 @@
             <p>Serbest Python kodu yaz ve çalıştır. input() desteklenir.</p>
           </div>
           <div class="path-stats">
-            <button class="duo-btn duo-ghost small-btn" data-tpl="calc">Hesap Makinesi</button>
-            <button class="duo-btn duo-ghost small-btn" data-tpl="pattern">Yıldız Piramidi</button>
-            <button class="duo-btn duo-ghost small-btn" data-tpl="oop">Mini OOP</button>
-            <button class="duo-btn duo-ghost small-btn" id="sandbox-save-snippet">Parçayı kaydet</button>
-            <button class="duo-btn duo-ghost small-btn" id="sandbox-clear">
+            <button type="button" class="duo-btn duo-ghost small-btn" data-tpl="calc">Hesap Makinesi</button>
+            <button type="button" class="duo-btn duo-ghost small-btn" data-tpl="pattern">Yıldız Piramidi</button>
+            <button type="button" class="duo-btn duo-ghost small-btn" data-tpl="oop">Mini OOP</button>
+            <button type="button" class="duo-btn duo-ghost small-btn" id="sandbox-save-snippet">Parçayı kaydet</button>
+            <button type="button" class="duo-btn duo-ghost small-btn" id="sandbox-clear">
               <span class="btn-ico" data-icon="trash" data-size="12"></span>
               <span>Temizle</span>
             </button>
             <button class="duo-btn duo-ghost small-btn hidden" id="sandbox-stop" type="button">Durdur</button>
-            <button class="duo-btn duo-cyan small-btn" id="sandbox-run">
+            <button type="button" class="duo-btn duo-cyan small-btn" id="sandbox-run">
               <span class="btn-ico" data-icon="play" data-size="14"></span>
               <span>Çalıştır</span>
             </button>
@@ -743,6 +743,7 @@ for i in range(1, 6):
   <script src="practice.js"></script>
   <script src="study.js"></script>
   <script src="ui.js"></script>
+  <script src="js/hold-confirm.js"></script>
   <script src="economy.js"></script>
   <script src="frame-catalog.js"></script>
   <script src="frame-engine.js"></script>

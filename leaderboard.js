@@ -574,13 +574,8 @@
 
   async function leave() {
     const identity = readIdentity();
-    if (!identity) return null;
-    const ask = (message, confirmLabel) => (root.PyQuestUI?.confirm
-      ? root.PyQuestUI.confirm({ title: tr('Sıralamadan ayrıl'), message, confirmLabel, danger: true })
-      : Promise.resolve(typeof root.confirm !== 'function' || root.confirm(message)));
-    // İki adım: silme geri alınamaz.
-    if (!(await ask(tr('Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?'), tr('Devam')))) return null; // null: vazgeçildi, false: silinemedi
-    if (!(await ask(tr('Bu geri alınamaz: sunucudaki kaydın, lig geçmişin ve arkadaş bağlantıların kalıcı olarak silinir. Bu cihazdaki ilerlemen kalır.'), tr('Ayrıl ve sil')))) return null;
+    if (!identity) return null; // null: kayıt yok, false: silinemedi
+    // Onay arayüzde basılı tutarak alınır (js/hold-confirm.js); burada tekrar sorulmaz.
     await inflight?.catch(() => {}); // süren hub_join silmeden sonra kaydı yeniden oluşturmasın
     try {
       await rpc(config(), 'delete_player', { p_id: identity.playerId, p_secret: identity.secret });
@@ -626,6 +621,9 @@
     node.addEventListener('click', onClick);
     return node;
   }
+
+  // Silme geri alınamaz: tıklamak yetmez, 3 sn basılı tutulur (js/hold-confirm.js).
+  const holdButton = (node) => (root.PyQuestHold ? root.PyQuestHold.holdToConfirm(node, { onConfirm: leave }) : node);
 
   function avatarFor(row, size) {
     const box = el('span', 'lb-avatar');
@@ -1093,7 +1091,7 @@
       }
       const foot = el('footer', 'lb-foot');
       foot.append(el('p', 'lb-hint', tr('{name} adıyla katıldın.', { name: identity.nickname })),
-        button('duo-btn duo-ghost small-btn lb-leave', tr('Sıralamadan ayrıl ve verilerimi sil'), leave, 'lb-leave'));
+        holdButton(button('duo-btn duo-ghost small-btn lb-leave', tr('Sıralamadan ayrıl ve verilerimi sil'), () => {}, 'lb-leave')));
       main.append(section, foot);
     }
     target.append(top, body);

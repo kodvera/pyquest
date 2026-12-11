@@ -190,3 +190,123 @@ test('yerel sıralama: kendi rekorların ağ isteği atmaz (TR + EN)', async () 
   await page.click('#lb-local-start');
   await expect(page.locator('#view-lesson')).toHaveClass(/active/);
 });
+
+// Basılı tut onayı: tıklamak diyalog açmaz ve silmez; 3 sn basılı tutmak siler, erken bırakmak silmez.
+const noDialogs = (page) => {
+  const seen = [];
+  page.on('dialog', (dialog) => { seen.push(dialog.message()); dialog.dismiss(); });
+  return seen;
+};
+const seedProgress = (page) => page.evaluate(() => { localStorage.setItem('pyquest_xp', '500'); localStorage.setItem('pyquest_done', '[1]'); });
+const xpOf = (page) => page.evaluate(() => localStorage.getItem('pyquest_xp'));
+async function holdMouse(page, selector, ms) {
+  const box = await page.locator(selector).boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
+for (const lang of ['tr', 'en']) {
+  test(`ilerlemeyi sıfırla: tıklama diyalog açmaz, erken bırakmak silmez, 3 sn basılı tutmak siler (${lang})`, async () => {
+    const { page } = session;
+    const dialogs = noDialogs(page);
+    if (lang === 'en') {
+      await page.evaluate(() => localStorage.setItem('pyquest_lang_v1', 'en'));
+      await page.reload();
+      await page.waitForFunction(() => document.readyState === 'complete' && window.PyQuestApp);
+    }
+    await seedProgress(page);
+    await nav(page, 'settings');
+    const reset = page.locator('#reset-progress');
+    await expect(reset).toHaveAttribute('type', 'button');
+    await expect(reset).toContainText(lang === 'en' ? 'Reset progress' : 'İlerlemeyi sıfırla');
+    const hintId = await reset.getAttribute('aria-describedby');
+    await expect(page.locator(`#${hintId}`)).toHaveText(lang === 'en' ? 'Press and hold for 3 seconds to confirm' : 'Onaylamak için 3 saniye basılı tutun');
+
+    await reset.click();
+    // Erken bırakınca görünür ipucu (toast) çıkar.
+    await expect(page.locator('#toast-container .toast').last()).toContainText(lang === 'en' ? 'Press and hold for 3 seconds' : '3 saniye basılı tutun');
+    expect(await xpOf(page)).toBe('500');
+    await expect(page.locator('dialog.pq-modal')).toHaveCount(0);
+
+    await holdMouse(page, '#reset-progress', 1200);
+    await page.waitForTimeout(2200); // eşik geçse bile bırakılmış basış silmez
+    expect(await xpOf(page)).toBe('500');
+    expect(await reset.evaluate((b) => b.style.getPropertyValue('--hold-progress'))).toBe('0');
+
+    await holdMouse(page, '#reset-progress', 3400);
+    await expect.poll(() => xpOf(page)).not.toBe('500');
+    expect(await page.evaluate(() => localStorage.getItem('pyquest_done'))).not.toBe('[1]');
+    expect(dialogs).toEqual([]);
+  });
+}
+
+test('klavye: Tab ile sıfırla düğmesine gelinir, Space basılı tutulunca silinir, erken bırakınca silinmez', async () => {
+  const { page } = session;
+  const dialogs = noDialogs(page);
+  await seedProgress(page);
+  await nav(page, 'settings');
+  await page.locator('#reset-progress').scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.activeElement?.blur());
+  let reached = false;
+  for (let i = 0; i < 200 && !reached; i += 1) {
+    await page.keyboard.press('Tab');
+    reached = await page.evaluate(() => document.activeElement?.id === 'reset-progress');
+  }
+  expect(reached).toBe(true);
+  // Odak halkası görünür (yalnız :focus değil, :focus-visible).
+  expect(await page.locator('#reset-progress').evaluate((b) => b.matches(':focus-visible') && getComputedStyle(b).outlineStyle !== 'none')).toBe(true);
+
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(1200);
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(2200);
+  expect(await xpOf(page)).toBe('500');
+
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(3400);
+  await page.keyboard.up('Space');
+  await expect.poll(() => xpOf(page)).not.toBe('500');
+  expect(dialogs).toEqual([]);
+});
+
+test('sıralamadan ayrıl: tıklama diyalog açmaz ve leave() çağırmaz; 3 sn basılı tutunca bir kez çağrılır', async () => {
+  const { page } = session;
+  const dialogs = noDialogs(page);
+  const requests = [];
+  page.on('request', (request) => { if (/^(https?|wss?):/.test(request.url())) requests.push(request.url()); });
+  // Gerçek sunucuya dokunmamak için katılım ve ayrılma sayfa içinde taklit edilir.
+  await page.evaluate(() => {
+    window.__left = 0;
+    window.PyQuestHub = { ...window.PyQuestHub, active: () => true }; // asıl nesne dondurulmuş
+    window.PyQuestLeaderboard.leave = async () => { window.__left += 1; return null; };
+  });
+  await nav(page, 'settings');
+  const leave = page.locator('#leave-leaderboard');
+  await expect(leave).toBeVisible();
+  await leave.click();
+  await page.waitForTimeout(300);
+  await expect(page.locator('dialog.pq-modal')).toHaveCount(0);
+  await holdMouse(page, '#leave-leaderboard', 1000);
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => window.__left)).toBe(0);
+  await holdMouse(page, '#leave-leaderboard', 3400);
+  await expect.poll(() => page.evaluate(() => window.__left)).toBe(1);
+  expect(dialogs).toEqual([]);
+  expect(requests).toEqual([]);
+});
+
+test('düğme hijyeni: görünür her düğmenin type özniteliği ve erişilebilir adı var', async () => {
+  const { page } = session;
+  const problems = new Set();
+  for (const view of ['dashboard', 'path', 'sandbox', 'settings', 'leaderboard']) {
+    await nav(page, view);
+    const found = await page.evaluate(() => [...document.querySelectorAll('button')]
+      .filter((b) => b.offsetParent !== null)
+      .filter((b) => !b.hasAttribute('type') || !(b.getAttribute('aria-label') || b.getAttribute('aria-labelledby') || b.textContent.trim() || b.title))
+      .map((b) => b.outerHTML.slice(0, 120)));
+    found.forEach((item) => problems.add(item));
+  }
+  expect([...problems]).toEqual([]);
+});

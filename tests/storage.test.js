@@ -131,6 +131,7 @@ function boot(saved = {}, failOnValue = null) {
   context.window = context;
   vm.createContext(context);
   for (const script of scripts) script.runInContext(context);
+  context.PyQuestUI.confirm = async () => true; // sahte DOM'da modal kapanmaz; eski confirm: () => true ile aynı
   return {
     data, created,
     run: (code) => vm.runInContext(code, context),

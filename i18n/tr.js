@@ -236,9 +236,8 @@ globalThis.PYQUEST_I18N_TR = {
   "AI mentor": "AI mentor",
   "Bu uygulamada bir AI sağlayıcısı bağlı değil. Çalışmayan sahte bir sohbet yerine ders açıklamaları ve ipuçları kullanılabilir.": "Bu uygulamada bir AI sağlayıcısı bağlı değil. Çalışmayan sahte bir sohbet yerine ders açıklamaları ve ipuçları kullanılabilir.",
   "İlerleme verisi": "İlerleme verisi",
-  "Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler.": "Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler.",
+  "Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler; önce otomatik yedek alınır.": "Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler; önce otomatik yedek alınır.",
   "İlerlemeyi sıfırla": "İlerlemeyi sıfırla",
-  "Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Önce bu cihaza otomatik bir yedek alınır.": "Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Önce bu cihaza otomatik bir yedek alınır.",
   "Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.": "Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.",
   "Kayıtların okunamadı; {date} tarihli otomatik yedek geri yüklendi.": "Kayıtların okunamadı; {date} tarihli otomatik yedek geri yüklendi.",
   "PyQuest içinde ara": "PyQuest içinde ara",
@@ -637,9 +636,6 @@ globalThis.PYQUEST_I18N_TR = {
   "Bugün listeye yeni girdi": "Bugün listeye yeni girdi",
   "{name} adıyla katıldın.": "{name} adıyla katıldın.",
   "Sıralamadan ayrıl ve verilerimi sil": "Sıralamadan ayrıl ve verilerimi sil",
-  "Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?": "Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?",
-  "Sıralamadan ayrıl": "Sıralamadan ayrıl",
-  "Ayrıl ve sil": "Ayrıl ve sil",
   "Sıralamadan ayrıldın, verilerin silindi.": "Sıralamadan ayrıldın, verilerin silindi.",
   "Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.": "Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.",
   "Lig için sıralamaya katıl": "Lig için sıralamaya katıl",
@@ -1236,7 +1232,6 @@ globalThis.PYQUEST_I18N_TR = {
   "Takma adım, ilerleme kimliklerim ve kozmetik seçimlerim dünya sıralaması sunucusuna gönderilecek.": "Takma adım, ilerleme kimliklerim ve kozmetik seçimlerim dünya sıralaması sunucusuna gönderilecek.",
   "Gizlilik": "Gizlilik",
   "Katılımdan ayrıl ve verimi sil": "Katılımdan ayrıl ve verimi sil",
-  "Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.": "Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.",
   "Katılmadın": "Katılmadın",
   "Sıralama sunucusuna hiçbir veri gönderilmiyor.": "Sıralama sunucusuna hiçbir veri gönderilmiyor.",
   "Hesap yok; ilerlemen bu cihazda kalır. Dünya sıralamasına katılırsan hangi verilerin gönderildiğini buradan gör.": "Hesap yok; ilerlemen bu cihazda kalır. Dünya sıralamasına katılırsan hangi verilerin gönderildiğini buradan gör.",
@@ -1294,5 +1289,6 @@ globalThis.PYQUEST_I18N_TR = {
   "Son 90 günde {n} XP": "Son 90 günde {n} XP",
   "Yalnız bu cihazdaki verilerin gösterilir; sunucuya istek atılmaz.": "Yalnız bu cihazdaki verilerin gösterilir; sunucuya istek atılmaz.",
   "Kendi rekorların: yalnız bu cihazdaki ilerlemen.": "Kendi rekorların: yalnız bu cihazdaki ilerlemen.",
-  "Sıralama türü": "Sıralama türü"
+  "Sıralama türü": "Sıralama türü",
+  "Onaylamak için {n} saniye basılı tutun": "Onaylamak için {n} saniye basılı tutun"
 };

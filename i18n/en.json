@@ -235,9 +235,8 @@
   "AI mentor": "AI mentor",
   "Bu uygulamada bir AI sağlayıcısı bağlı değil. Çalışmayan sahte bir sohbet yerine ders açıklamaları ve ipuçları kullanılabilir.": "No AI provider is connected. Use the lesson explanations and hints instead of a fake chat.",
   "İlerleme verisi": "Progress data",
-  "Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler.": "Deletes lesson, XP, PyCoin, item and streak records from this device.",
+  "Ders, XP, PyCoin, eşya ve seri kayıtlarını bu cihazdan siler; önce otomatik yedek alınır.": "Deletes lesson, XP, PyCoin, item and streak records from this device; an automatic backup is saved first.",
   "İlerlemeyi sıfırla": "Reset progress",
-  "Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri ve etkin süre kayıtları silinsin mi? Önce bu cihaza otomatik bir yedek alınır.": "Delete lesson progress, XP, PyCoins, items, quests, streak and study time? An automatic backup is saved on this device first.",
   "Otomatik yedek alınamadı, hiçbir kayıt değiştirilmedi. Diskte boş yer olduğundan emin ol.": "The automatic backup failed, so nothing was changed. Make sure the disk has free space.",
   "Kayıtların okunamadı; {date} tarihli otomatik yedek geri yüklendi.": "Your data could not be read; the automatic backup from {date} was restored.",
   "PyQuest içinde ara": "Search PyQuest",
@@ -636,9 +635,6 @@
   "Bugün listeye yeni girdi": "New on the list today",
   "{name} adıyla katıldın.": "You joined as {name}.",
   "Sıralamadan ayrıl ve verilerimi sil": "Leave the leaderboard and delete my data",
-  "Sıralamadan ayrılıp sunucudaki tüm verini silmek istiyor musun?": "Leave the leaderboard and delete all your data on the server?",
-  "Sıralamadan ayrıl": "Leave the leaderboard",
-  "Ayrıl ve sil": "Leave and delete",
   "Sıralamadan ayrıldın, verilerin silindi.": "You left the leaderboard, your data was deleted.",
   "Sunucuya ulaşılamadı; verilerin silinmedi. İnternete bağlanıp tekrar dene.": "Could not reach the server; your data was not deleted. Connect to the internet and try again.",
   "Lig için sıralamaya katıl": "Join the leaderboard to enter a league",
@@ -1235,7 +1231,6 @@
   "Takma adım, ilerleme kimliklerim ve kozmetik seçimlerim dünya sıralaması sunucusuna gönderilecek.": "My nickname, progress IDs and cosmetic choices will be sent to the world leaderboard server.",
   "Gizlilik": "Privacy",
   "Katılımdan ayrıl ve verimi sil": "Leave and delete my data",
-  "Sunucudaki kaydını siler; bu cihazdaki ilerlemen kalır.": "Deletes your server record; your progress on this device stays.",
   "Katılmadın": "Not joined",
   "Sıralama sunucusuna hiçbir veri gönderilmiyor.": "No data is being sent to the leaderboard server.",
   "Hesap yok; ilerlemen bu cihazda kalır. Dünya sıralamasına katılırsan hangi verilerin gönderildiğini buradan gör.": "No account; your progress stays on this device. See here which data is sent if you join the world leaderboard.",
@@ -1293,5 +1288,6 @@
   "Son 90 günde {n} XP": "{n} XP in the last 90 days",
   "Yalnız bu cihazdaki verilerin gösterilir; sunucuya istek atılmaz.": "Only data on this device is shown; no request is sent to the server.",
   "Kendi rekorların: yalnız bu cihazdaki ilerlemen.": "Your records: only your progress on this device.",
-  "Sıralama türü": "Leaderboard type"
+  "Sıralama türü": "Leaderboard type",
+  "Onaylamak için {n} saniye basılı tutun": "Press and hold for {n} seconds to confirm"
 }
