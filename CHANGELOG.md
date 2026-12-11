@@ -5,6 +5,10 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ## [Unreleased]
 
+### Security
+
+- **Otomatik yedekler şifreli** (`pyquest-backup-v2`): ilerleme de sıralama kimliği de Windows hesabına bağlı şifreyle saklanır. Ayarlar > Yedek indir ile alınan dosya da şifrelidir ve yalnız aynı bilgisayarda, aynı Windows hesabında açılır. Eski yedekler okunmaya devam eder.
+
 ## [2.0.0] - 2026-12-08
 
 Büyük güncelleme: PyQuest artık kurulum dosyasıyla kurulur ve kendini uygulama içinden güncelleyebilir. Yeni tasarım, unvanlar, lig amblemleri ve hareketli çerçeveler de bu sürümde. İlerlemen aynı kalır.

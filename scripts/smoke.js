@@ -55,7 +55,12 @@ const { open, running, waitFor } = createDriver(exe, profile);
 
   const backups = fs.readdirSync(path.join(profile, 'backups'));
   assert.equal(backups.length, 1, `Gereksiz yedek: ${backups}`);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, 'backups', backups[0]), 'utf8')).data.pyquest_done, '[1]');
+  // Dosya şifreli (v2): içerik aşağıda, veritabanı bozulunca uygulamanın yedekten geri yüklemesiyle doğrulanır.
+  const backupText = fs.readFileSync(path.join(profile, 'backups', backups[0]), 'utf8');
+  const backupFile = JSON.parse(backupText);
+  assert.equal(backupFile.format, 'pyquest-backup-v2');
+  assert.equal(typeof backupFile.enc?.data, 'string');
+  assert.doesNotMatch(backupText, /pyquest_done|pyquest_xp/);
   const database = path.join(profile, 'Local Storage', 'leveldb');
   fs.readdirSync(database).forEach((file) => fs.writeFileSync(path.join(database, file), 'bozuk'));
   app = await open();

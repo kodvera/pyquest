@@ -479,7 +479,13 @@ function backupRow() {
   file.addEventListener('change', async () => {
     let entries;
     try {
-      entries = PyQuestPractice.parseBackup(await file.files[0].text());
+      // Şifreli (v2) dosyayı ana süreç çözer; düz metin yine parseBackup'tan geçer.
+      const opened = window.pyquestAPI?.importBackup ? await window.pyquestAPI.importBackup(await file.files[0].text()) : { text: await file.files[0].text() };
+      if (opened.locked) {
+        status.textContent = t('Bu yedek şifreli, bu cihazda açılamaz.');
+        return;
+      }
+      entries = PyQuestPractice.parseBackup(opened.text);
     } catch (_) {
       status.textContent = t('Bu dosya geçerli bir PyQuest yedeği değil.');
       return;
@@ -498,12 +504,19 @@ function backupRow() {
       status.textContent = t('Yedek yüklenemedi: kayıt yazılamadı. Eski ilerlemen korundu.');
     }
   });
-  return settingRow(t('Yedek dosyası'), t('İlerlemeni bir dosyaya kaydet veya başka bilgisayara taşı.'),
-    actionButton(t('Yedek indir'), 'duo-ghost', () => {
+  return settingRow(t('Yedek dosyası'), t('İlerlemeni şifreli bir dosyaya kaydet; dosya yalnız bu bilgisayarda ve bu Windows hesabında açılır.'),
+    actionButton(t('Yedek indir'), 'duo-ghost', async () => {
       flushStudyTime();
       const entries = Object.keys(localStorage).filter((key) => !DEVICE_ONLY_KEYS.includes(key)).map((key) => [key, localStorage.getItem(key)]);
+      let text = PyQuestPractice.buildBackup(entries);
+      try {
+        if (window.pyquestAPI?.exportBackup) text = await window.pyquestAPI.exportBackup(text);
+      } catch (_) {
+        status.textContent = t('Yedek dosyası hazırlanamadı.');
+        return;
+      }
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([PyQuestPractice.buildBackup(entries)], { type: 'application/json' }));
+      link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       link.download = `pyquest-yedek-${todayKey()}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);

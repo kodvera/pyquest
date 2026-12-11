@@ -279,7 +279,7 @@ const backupDir = () => path.join(app.getPath('userData'), 'backups');
 const backups = () => (backupStore ||= createBackups({
   dir: backupDir(),
   version: require(path.join(__dirname, 'package.json')).version,
-  // Windows hesabına bağlı şifre (DPAPI). Kullanılamıyorsa sıralama kimliği yedeğe hiç yazılmaz.
+  // Windows hesabına bağlı şifre (DPAPI). Kullanılamıyorsa ilerleme 'encrypted: false' ile düz yazılır, sıralama kimliği hiç yazılmaz.
   encrypt: (text) => (safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(text).toString('base64') : null),
   decrypt: (text) => safeStorage.decryptString(Buffer.from(text, 'base64')),
 }));
@@ -326,6 +326,10 @@ handleSync('data-restore-failed', (message) => {
   dialog.showErrorBox('PyQuest', `Yedek geri yüklenemedi / Restore failed: ${message}\n${backupDir()}`);
   app.exit(1);
 });
+
+// Ayarlar > Yedek indir / Yedekten yükle: dosya içeriği şifrelenir ya da çözülür; doğrulama sayfada parseBackup'tadır.
+handle('backup-export', (_event, text) => backups().exportText(String(text)));
+handle('backup-import', (_event, text) => backups().importText(String(text)));
 
 handle('python-status', () => ({ available: true, command: 'gömülü', version: PYTHON_VERSION }));
 // Only the fixed support address can be opened, never a URL sent by the page.

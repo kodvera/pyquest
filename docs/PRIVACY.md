@@ -11,7 +11,8 @@ PyQuest hesap istemez. Dünya sıralamasına katılmazsan hiçbir verin bu cihaz
 ### Bu cihazda kalanlar
 - Ders ilerlemesi, XP, PyCoin, eşyalar, görevler, seri, ayarlar: tarayıcı deposu (`localStorage`).
 - Otomatik yedekler: `%APPDATA%\PyQuest\backups\` (Electron `userData` klasörü). Yalnız bu cihazdadır, hiçbir yere gönderilmez.
-  Katıldıysan sıralama kimliği bu yedeklerde yalnız Windows ile şifrelenmiş (`safeStorage`) `device` alanında durur; elle dışa aktarılan yedeğe hiç yazılmaz.
+  Yedekler (`pyquest-backup-v2`) Windows hesabına bağlı şifreyle (`safeStorage`) şifrelenir: ilerleme (XP, tamamlanan dersler, takma ad, seri, ayarlar) `enc.data`, katıldıysan sıralama kimliği ayrıca `enc.device` alanında durur; dosyada düz metin olarak görünmez. Ayarlar > Yedek indir ile alınan dosya da şifrelidir, sıralama kimliğini hiç içermez ve yalnız aynı bilgisayardaki aynı Windows hesabında açılır.
+  Şifreleme kullanılamazsa (ör. Linux'ta anahtarlık yoksa) ilerleme yedeği `encrypted: false` işaretiyle şifresiz yazılır, sıralama kimliği hiç yazılmaz; aynı veriler zaten `localStorage`'da şifresiz durur. Eski (`pyquest-backup-v1`) yedeklerde ilerleme şifresizdir; yeni yedekler geldikçe çoğu silinir, ama en yüksek XP'li yedek ve az alınan sıfırlama/yükleme yedekleri uzun süre kalabilir. Bunları `backups` klasöründen elle silebilirsin.
 
 ### Dünya sıralaması (isteğe bağlı)
 Sunucu: `leaderboard-config.js` içindeki Supabase projesi.
@@ -52,7 +53,8 @@ PyQuest needs no account. If you do not join the world leaderboard, none of your
 ### Stays on this device
 - Lesson progress, XP, PyCoin, items, quests, streak, settings: browser storage (`localStorage`).
 - Automatic backups: `%APPDATA%\PyQuest\backups\` (the Electron `userData` folder). They stay on this device and are never sent anywhere.
-  If you joined, the leaderboard identity is kept in them only inside the `device` field, encrypted by Windows (`safeStorage`); a manual export never includes it.
+  Backups (`pyquest-backup-v2`) are encrypted with a key bound to your Windows account (`safeStorage`): progress (XP, completed lessons, nickname, streak, settings) is in `enc.data` and, if you joined, the leaderboard identity separately in `enc.device`; none of it appears as plain text in the file. A file saved with Settings > Download backup is encrypted too, never includes the leaderboard identity and opens only on the same computer and Windows account.
+  If encryption is not available (for example on Linux without a keyring), the progress backup is written unencrypted and marked `encrypted: false`, and the leaderboard identity is not written at all; the same data is already stored unencrypted in `localStorage`. Older (`pyquest-backup-v1`) backups keep progress unencrypted; most are deleted as new backups arrive, but the one with the most XP and rare reset or import backups can stay for a long time. You can delete them by hand from the `backups` folder.
 
 ### World leaderboard (optional)
 Server: the Supabase project in `leaderboard-config.js`.

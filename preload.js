@@ -31,6 +31,8 @@ contextBridge.exposeInMainWorld('pyquestAPI', {
   getVersion: () => ipcRenderer.invoke('app-version'),
   restoredFrom: opened?.restore?.createdAt || null,
   backupNow,
+  exportBackup: (text) => ipcRenderer.invoke('backup-export', text),
+  importBackup: (text) => ipcRenderer.invoke('backup-import', text),
   update: {
     get: () => ipcRenderer.invoke('update-get'),
     check: () => ipcRenderer.invoke('update-check'),
