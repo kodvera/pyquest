@@ -324,7 +324,7 @@
   const sameIdentity = (identity) => readIdentity()?.playerId === identity.playerId;
   const readQueue = () => cleanQueue(readJSON(QUEUE_KEY));
 
-  const ui = { section: 'board', scope: 'all', loading: false, error: '', offline: false, board: null, boardScope: '', at: 0, syncError: '', joining: false, joinError: '', joinDraft: '', consent: false, animated: '', rolledWeek: 0 };
+  const ui = { section: 'board', scope: 'all', loading: false, error: '', offline: false, board: null, boardScope: '', at: 0, syncError: '', joining: false, joinError: '', joinDraft: '', consent: false, animated: '', rolledWeek: 0, tab: null, period: 'week' };
   // consent bilerek yalnız bellekte: her katılımda veri gönderimi yeniden açıkça onaylanır (eski bir onay sessizce yeniden kullanılmaz).
   const hubClock = { serverOffsetMs: 0, weekEnd: 0, season: 0 };
   const hub = { state: null, at: 0, gen: 0, pending: null, pendingGen: -1 };
@@ -800,11 +800,22 @@
     panel.appendChild(status);
     if (!showing) {
       if (ui.loading && root.PyQuestUI?.skeleton) panel.appendChild(root.PyQuestUI.skeleton(5));
+      else if (ui.error) {
+        const box = el('div', 'lb-empty');
+        box.append(el('p', '', tr('Liste yüklenemedi. Bu arada kendi rekorlarına bakabilirsin.')), localLink());
+        panel.appendChild(box);
+      }
       return panel;
     }
     const nick = identity.nickname.toLowerCase();
     const isMe = (row) => row.nickname.toLowerCase() === nick;
-    if (!showing.rows.length) panel.appendChild(el('p', 'lb-empty', tr('Bu dönemde henüz kimse puan almadı. İlk sen ol!')));
+    if (!showing.rows.length) {
+      const box = el('div', 'lb-empty');
+      const actions = el('div', 'lb-empty-actions');
+      actions.append(button('duo-btn duo-cyan small-btn', tr('Derse git'), startLesson), localLink());
+      box.append(el('p', '', tr(ui.scope === 'week' ? 'Bu hafta kimse XP kazanmadı. Sen başlat!' : 'Bu dönemde henüz kimse puan almadı. İlk sen ol!')), actions);
+      panel.appendChild(box);
+    }
     else {
       // Kürsü yalnız ilk üç değişince yeniden canlanır.
       const key = `${ui.scope}|${showing.rows.slice(0, 3).map((r) => r.nickname).join()}`;
@@ -850,7 +861,7 @@
   function setupCard() {
     const card = el('section', 'lb-card lb-notice');
     card.append(el('h3', '', tr('Sunucu henüz yapılandırılmadı')),
-      el('p', '', tr('Sıralama sunucusu ayarlanınca burada dünya sıralamasını göreceksin. Şu an hiçbir veri gönderilmiyor.')));
+      el('p', '', tr('Sıralama sunucusu ayarlanınca burada dünya sıralamasını göreceksin. Şu an hiçbir veri gönderilmiyor.')), localLink());
     return card;
   }
 
@@ -897,17 +908,142 @@
       el('p', '', tr('Takma adın, avatar/çerçeve/unvanın, seviyen, XP puanın ve ligin diğer oyunculara görünür. E-posta, gerçek ad, yazdığın kod veya cihaz bilgisi gönderilmez; sunucu sağlayıcısı her internet isteğinde olduğu gibi IP adresini görebilir.')),
       el('p', 'lb-hint', tr('XP sunucuda hesaplanır, ama dersler bu cihazda çalıştığı için sunucu onları gerçekten yaptığını doğrulayamaz.')),
       el('p', 'lb-hint', tr('Katılmak isteğe bağlıdır; istediğin zaman ayrılıp sunucudaki verini silebilirsin.')),
-      form);
+      form, localLink());
     return card;
+  }
+
+  // ---------- Kendi rekorların: yalnız bu cihazdaki veri. Bu yol load/flush/rpc çağırmaz: ağ isteği yok. ----------
+  const TAB_KEY = 'pyquest_lb_tab_v1';
+  const TABS = ['world', 'local'];
+  const TAB_LABELS = { world: 'Dünya', local: 'Kendi rekorların' };
+  const PERIODS = ['week', 'month', 'all'];
+  const PERIOD_LABELS = { week: 'Haftalık', month: 'Aylık', all: 'Tüm Zamanlar' };
+  // shortcut: "Tüm zamanlar" grafiği son 30 günü gösterir (geçmiş 90 gün tutulur); haftalık toplam grafiği istenirse eklenir.
+  const PERIOD_DAYS = { week: 7, month: 30, all: 30 };
+  function readTab() {
+    let saved = null;
+    try { saved = store().getItem(TAB_KEY); } catch (_) { /* depo yoksa varsayılan */ }
+    return TABS.includes(saved) ? saved : (isConfigured(config()) ? 'world' : 'local');
+  }
+  function selectTab(tab) {
+    if (tab === ui.tab) return;
+    ui.tab = tab;
+    try { store().setItem(TAB_KEY, tab); } catch (_) { /* seçim hatırlanmazsa sorun değil */ }
+    render();
+  }
+  function selectPeriod(period) {
+    if (period === ui.period) return;
+    ui.period = period;
+    paint(true);
+  }
+  const startLesson = () => root.openLesson?.(root.nextLessonIndex?.() ?? 0);
+  const localLink = () => button('duo-btn duo-ghost small-btn lb-to-local', tr('Kendi rekorlarını gör'), () => selectTab('local'));
+  const dateOf = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+  const shortDate = (key) => dateOf(key).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  const xpText = (n) => tr('{n} XP', { n: fmt(n) });
+
+  function deltaNode(cmp, week) {
+    if (cmp.percent === null) return el('p', 'lb-delta is-new', tr('Yeni dönem — kıyaslanacak önceki veri yok'));
+    const n = Math.abs(cmp.percent);
+    if (cmp.percent > 0) return el('p', 'lb-delta is-up', tr(week ? '+%{n} geçen haftaya göre' : '+%{n} önceki 30 güne göre', { n }));
+    if (cmp.percent < 0) return el('p', 'lb-delta is-down', tr(week ? '-%{n} geçen haftaya göre' : '-%{n} önceki 30 güne göre', { n }));
+    return el('p', 'lb-delta', tr(week ? 'Geçen haftayla aynı' : 'Önceki 30 günle aynı'));
+  }
+
+  function chartNode(rec, goal, days) {
+    const card = el('section', 'lb-card');
+    const head = el('div', 'lb-chart-head');
+    head.append(el('h3', '', tr('Günlük XP')), el('span', 'lb-chart-legend', tr('Hedef {n} XP', { n: fmt(goal) })));
+    card.appendChild(head);
+    const peak = Math.max(goal, ...rec.series.map((d) => d.xp));
+    const chart = el('div', 'lb-chart');
+    chart.setAttribute('role', 'img');
+    chart.setAttribute('aria-label', tr('Son {d} günde günlük XP: toplam {n} XP, günlük hedef {goal} XP.', { d: days, n: fmt(rec.total), goal: fmt(goal) }));
+    chart.style.setProperty('--lb-cols', String(days));
+    const bars = el('div', 'lb-chart-bars');
+    const labels = el('div', 'lb-chart-labels');
+    const weekday = new Intl.DateTimeFormat(locale(), { weekday: 'short' });
+    rec.series.forEach((d, i) => {
+      const bar = el('div', `lb-chart-bar${d.xp ? '' : ' is-empty'}${d.today ? ' is-today' : ''}`);
+      bar.style.height = `${d.xp ? Math.max(4, (d.xp / peak) * 100) : 2}%`;
+      bar.title = `${shortDate(d.key)}: ${xpText(d.xp)}`;
+      bars.appendChild(bar);
+      const date = dateOf(d.key);
+      labels.appendChild(el('span', d.today ? 'is-today' : '', days === 7 ? weekday.format(date).replace('.', '') : (i % 5 === 4 ? String(date.getDate()) : '')));
+    });
+    const line = el('div', 'lb-chart-goal');
+    line.style.bottom = `${(goal / peak) * 100}%`;
+    bars.appendChild(line);
+    chart.append(bars, labels);
+    card.append(chart, el('p', 'lb-hint', tr('Son {d} günün {n} gününde günlük hedefini tuttun.', { d: days, n: rec.goalDays })));
+    return card;
+  }
+
+  function recordsNode(bests, streak) {
+    const card = el('section', 'lb-card');
+    card.appendChild(el('h3', '', tr('Kişisel rekorlar')));
+    if (!bests.activeDays) {
+      card.appendChild(el('p', 'lb-hint', tr('Son 90 günde kayıtlı etkinlik yok — bir ders bitir, rekorların burada birikir.')));
+      return card;
+    }
+    const list = el('ul', 'lb-records');
+    const item = (label, value, sub) => {
+      const li = el('li', 'lb-record');
+      li.append(el('span', 'lb-record-label', label), el('strong', 'lb-record-value', value), el('span', 'lb-record-sub', sub));
+      list.appendChild(li);
+    };
+    item(tr('En iyi gün'), xpText(bests.bestDay.xp), shortDate(bests.bestDay.key));
+    item(tr('En iyi hafta'), xpText(bests.bestWeek.xp), tr('{date} haftası', { date: shortDate(bests.bestWeek.start) }));
+    item(tr('En uzun seri'), tr('{n} gün', { n: streak.longest }), tr('Şu anki seri: {n} gün', { n: streak.current }));
+    item(tr('Aktif gün'), fmt(bests.activeDays), tr('son 90 günde'));
+    card.appendChild(list);
+    return card;
+  }
+
+  function renderLocal() {
+    const core = root.PyQuestCore;
+    const today = new Date();
+    const history = readJSON('pyquest_activity_v1');
+    const totalXp = toInt(store().getItem('pyquest_xp'), MAX_XP);
+    const bests = core.personalBests(history, { today });
+    const wrap = el('div', 'lb-local');
+    if (!bests.activeDays && !totalXp) {
+      const empty = el('div', 'lb-empty lb-local-empty');
+      empty.append(el('p', '', tr('Henüz kaydın yok — ilk dersini bitir.')), button('duo-btn duo-cyan', tr('Derse başla'), startLesson, 'lb-local-start'));
+      wrap.appendChild(empty);
+      return wrap;
+    }
+    const period = ui.period;
+    const days = PERIOD_DAYS[period];
+    const goal = Number(root.getDailyGoal?.()) || 100;
+    wrap.appendChild(tabList({ ids: PERIODS, labels: PERIOD_LABELS, selected: period, prefix: 'lb-period', label: 'Dönem', panel: 'lb-local-body', onSelect: selectPeriod }));
+    const body = el('div', 'lb-local-body');
+    body.id = 'lb-local-body';
+    body.setAttribute('role', 'tabpanel');
+    body.setAttribute('aria-labelledby', `lb-period-${period}`);
+    const head = el('section', 'lb-card lb-big-card');
+    if (period === 'all') {
+      head.append(el('p', 'lb-hint', tr('Toplam XP')), el('strong', 'lb-big', xpText(totalXp)), el('p', 'lb-delta', tr('Son 90 günde {n} XP', { n: fmt(bests.totalXp) })));
+    } else {
+      const cmp = core.comparePeriods(history, { today, days });
+      head.append(el('p', 'lb-hint', tr(days === 7 ? 'Son 7 gün' : 'Son 30 gün')), el('strong', 'lb-big', xpText(cmp.current)), deltaNode(cmp, days === 7));
+    }
+    body.append(head, chartNode(core.recordsFor(history, { today, days, goal }), goal, days), recordsNode(bests, core.streakStats(history, today)),
+      el('p', 'lb-hint', tr('Yalnız bu cihazdaki verilerin gösterilir; sunucuya istek atılmaz.')));
+    wrap.appendChild(body);
+    return wrap;
   }
 
   // force: lig/arkadaş bölümü yalnız görünüm açılınca ve bölüm değişince yeniden çizilir (odak ve girdiler korunur).
   function paint(force) {
     const target = host();
     if (!target) return;
+    if (!ui.tab) ui.tab = readTab();
+    const local = ui.tab === 'local';
     const identity = active() ? readIdentity() : null;
-    const key = identity ? `${identity.playerId}|${ui.section}` : '';
-    if (!force && identity && ui.section !== 'board' && target.dataset.key === key) return;
+    const key = `${ui.tab}|${identity ? `${identity.playerId}|${ui.section}` : ''}`;
+    // Yerel görünüm arka plan senkronundan (flush/load bitişi) etkilenmez: yeniden çizim yok, çubuklar titremez.
+    if (!force && target.dataset.key === key && (local || (identity && ui.section !== 'board'))) return;
     target.dataset.key = key;
     const focused = target.contains(doc.activeElement) ? doc.activeElement.id : '';
     const scroll = target.querySelector('.lb-body')?.scrollTop || 0;
@@ -917,15 +1053,15 @@
 
     const top = el('header', 'path-topbar lb-topbar');
     const titles = el('div');
-    titles.append(el('h2', '', tr('Sıralama')), el('p', '', tr('Haftalık XP\'ye göre lig sıralaması. Sezon pazar günü kapanır.')));
+    titles.append(el('h2', '', tr('Sıralama')), el('p', '', local ? tr('Kendi rekorların: yalnız bu cihazdaki ilerlemen.') : tr('Haftalık XP\'ye göre lig sıralaması. Sezon pazar günü kapanır.')));
     top.appendChild(titles);
     const actions = el('div', 'lb-actions');
-    if (identity && hubClock.weekEnd) {
+    if (identity && !local && hubClock.weekEnd) {
       const days = Math.max(0, Math.ceil(timeLeft(hubClock) / 86400000));
       actions.appendChild(el('span', 'lb-pill', tr('Sezon kapanışına {n} gün', { n: days })));
     }
-    if (identity && ui.section !== 'friends') actions.appendChild(button('duo-btn duo-ghost small-btn', tr('Arkadaşlar'), () => selectSection('friends'), 'lb-open-friends'));
-    if (identity && ui.section === 'board') {
+    if (identity && !local && ui.section !== 'friends') actions.appendChild(button('duo-btn duo-ghost small-btn', tr('Arkadaşlar'), () => selectSection('friends'), 'lb-open-friends'));
+    if (identity && !local && ui.section === 'board') {
       const refresh = button('duo-btn duo-ghost small-btn lb-refresh', tr('Yenile'), () => { flush(); dropState(); load(); }, 'lb-refresh');
       refresh.disabled = ui.loading;
       actions.appendChild(refresh);
@@ -933,11 +1069,17 @@
     top.appendChild(actions);
 
     const body = el('div', 'lb-body');
+    const main = el('div', 'lb-section');
+    main.id = 'lb-mode-panel';
+    main.setAttribute('role', 'tabpanel');
+    main.setAttribute('aria-labelledby', `lb-mode-${ui.tab}`);
+    body.append(tabList({ ids: TABS, labels: TAB_LABELS, selected: ui.tab, prefix: 'lb-mode', label: 'Sıralama türü', panel: 'lb-mode-panel', onSelect: selectTab }), main);
     let foreign = null;
-    if (!isConfigured(config())) body.appendChild(setupCard());
-    else if (!identity) body.appendChild(joinCard());
+    if (local) main.appendChild(renderLocal());
+    else if (!isConfigured(config())) main.appendChild(setupCard());
+    else if (!identity) main.appendChild(joinCard());
     else {
-      body.appendChild(tabList({ ids: SECTIONS, labels: SECTION_LABELS, selected: ui.section, prefix: 'lb-section', label: 'Rekabet merkezi bölümleri', panel: 'lb-section-panel', onSelect: selectSection }));
+      main.appendChild(tabList({ ids: SECTIONS, labels: SECTION_LABELS, selected: ui.section, prefix: 'lb-section', label: 'Rekabet merkezi bölümleri', panel: 'lb-section-panel', onSelect: selectSection }));
       const section = el('div', 'lb-section');
       section.id = 'lb-section-panel';
       section.setAttribute('role', 'tabpanel');
@@ -952,7 +1094,7 @@
       const foot = el('footer', 'lb-foot');
       foot.append(el('p', 'lb-hint', tr('{name} adıyla katıldın.', { name: identity.nickname })),
         button('duo-btn duo-ghost small-btn lb-leave', tr('Sıralamadan ayrıl ve verilerimi sil'), leave, 'lb-leave'));
-      body.append(section, foot);
+      main.append(section, foot);
     }
     target.append(top, body);
     body.scrollTop = scroll;
@@ -963,7 +1105,7 @@
   // Görünüm açılınca app.js çağırır.
   function render() {
     paint(true);
-    if (!active() || ui.section !== 'board' || ui.loading || (ui.boardScope === ui.scope && Date.now() - ui.at <= 60000)) return;
+    if (ui.tab !== 'world' || !active() || ui.section !== 'board' || ui.loading || (ui.boardScope === ui.scope && Date.now() - ui.at <= 60000)) return;
     const cached = readCache(ui.scope);
     if (cached && !ui.board) Object.assign(ui, { ...cached, boardScope: ui.scope });
     load();

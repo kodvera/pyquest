@@ -2,7 +2,7 @@
 // Import sırası eski üst düzey kodun sırasını korur (tek fark: nav'ın dinleyicileri artık lesson/sandbox'tan sonra kurulur; ortak öğe yok); değiştirme.
 import {
   hooks, completedIds, currentLessonIdx, xp, readStoredJSON, trackLessons, applyTheme, flushStudyTime, todayKey, getStreak,
-  escapeHtml, highlightCode, emitGameEvent, awardXp, getProfileName, updateSoundBtn, updateHUD,
+  escapeHtml, highlightCode, emitGameEvent, awardXp, getProfileName, updateSoundBtn, updateHUD, nextLessonIndex, getDailyGoal,
 } from './js/app-core.js';
 import { openLesson, setStepProgress } from './js/app-lesson.js';
 import './js/app-sandbox.js';
@@ -16,7 +16,7 @@ Object.assign(hooks, { openLesson, switchView, renderDashboard, renderStats, ren
 // Yeniden atanan durum getter ile verilir ki okumalar hep güncel kalsın; dışarıdan atayan betik yok.
 Object.assign(window, {
   readStoredJSON, trackLessons, applyTheme, flushStudyTime, todayKey, getStreak, escapeHtml, highlightCode,
-  switchView, setStepProgress, openLesson, emitGameEvent, awardXp, getProfileName, saveProfileName,
+  switchView, setStepProgress, openLesson, emitGameEvent, awardXp, getProfileName, saveProfileName, nextLessonIndex, getDailyGoal,
 });
 Object.defineProperties(window, {
   completedIds: { get: () => completedIds },

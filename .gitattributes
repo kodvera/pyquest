@@ -1,0 +1,2 @@
+# Üretilen i18n betikleri (scripts/gen-i18n.js) her platformda LF yazılır; satır sonu dönüşümü diff gürültüsü yapmasın.
+i18n/*.js -text

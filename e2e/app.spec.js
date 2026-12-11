@@ -125,3 +125,68 @@ test('ilk açılış turu, seri kartı ve bugünün hedefi (TR + EN)', async () 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await page.locator('.day-dot-mark').first().evaluate((node) => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(0.001);
 });
+
+test('yerel sıralama: kendi rekorların ağ isteği atmaz (TR + EN)', async () => {
+  const { page } = session;
+  const key = (ago) => {
+    const d = new Date();
+    d.setDate(d.getDate() - ago);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  // Bu hafta 120 XP; önceki hafta 90 XP (+%33); 20 gün önce 300 XP (aylık toplamı değiştirir).
+  const history = { [key(0)]: 60, [key(2)]: 60, [key(9)]: 90, [key(20)]: 300 };
+  await page.evaluate((h) => {
+    localStorage.setItem('pyquest_activity_v1', JSON.stringify(h));
+    localStorage.setItem('pyquest_xp', '1234');
+    localStorage.setItem('pyquest_daily_goal', '50');
+    window.__fetchCalls = 0;
+    const real = window.fetch;
+    window.fetch = (...args) => { window.__fetchCalls += 1; return real(...args); };
+  }, history);
+  const requests = [];
+  page.on('request', (request) => { if (/^(https?|wss?):/.test(request.url())) requests.push(request.url()); });
+
+  await nav(page, 'leaderboard');
+  await page.click('#lb-mode-local');
+  const local = page.locator('.lb-local');
+  await expect(local).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('pyquest_lb_tab_v1'))).toBe('local');
+  await expect(page.locator('.lb-chart[role="img"]')).toHaveAttribute('aria-label', /hedef 50 XP/);
+  await expect(page.locator('.lb-chart-bar')).toHaveCount(7);
+  await expect(page.locator('.lb-chart-bar:not(.is-empty)')).toHaveCount(2);
+  await expect(page.locator('.lb-chart-goal')).toBeVisible();
+  await expect(page.locator('.lb-big')).toHaveText('120 XP');
+  await expect(page.locator('.lb-delta')).toHaveText('+%33 geçen haftaya göre');
+  await expect(page.locator('.lb-delta')).toHaveClass(/is-up/);
+  await expect(page.locator('.lb-record')).toHaveCount(4);
+  await expect(page.locator('.lb-record').first()).toContainText('300 XP');
+
+  await page.click('#lb-period-month');
+  await expect(page.locator('.lb-big')).toHaveText('510 XP');
+  await expect(page.locator('.lb-chart-bar')).toHaveCount(30);
+  await page.click('#lb-period-all');
+  await expect(page.locator('.lb-big')).toHaveText('1.234 XP');
+
+  // Seçim hatırlanır; İngilizce metinler.
+  await page.evaluate(() => localStorage.setItem('pyquest_lang_v1', 'en'));
+  await page.reload();
+  await page.waitForFunction(() => document.readyState === 'complete' && window.PyQuestApp);
+  await page.evaluate(() => { window.__fetchCalls = 0; const real = window.fetch; window.fetch = (...a) => { window.__fetchCalls += 1; return real(...a); }; });
+  await nav(page, 'leaderboard');
+  await expect(page.locator('#lb-mode-local')).toHaveText('Your records');
+  await expect(page.locator('#lb-mode-local')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.lb-delta')).toHaveText('+33% vs last week');
+  await expect(page.locator('.lb-chart-bar')).toHaveCount(7);
+
+  // Kanıt: yerel mod açıkken hiçbir ağ isteği ve fetch çağrısı yok.
+  expect(await page.evaluate(() => window.__fetchCalls)).toBe(0);
+  expect(requests).toEqual([]);
+
+  // Hiç veri yoksa boş durum ve derse başla.
+  await page.evaluate(() => { localStorage.removeItem('pyquest_activity_v1'); localStorage.setItem('pyquest_xp', '0'); });
+  await nav(page, 'path');
+  await nav(page, 'leaderboard');
+  await expect(page.locator('.lb-local-empty')).toContainText('No records yet');
+  await page.click('#lb-local-start');
+  await expect(page.locator('#view-lesson')).toHaveClass(/active/);
+});

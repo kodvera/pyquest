@@ -2,7 +2,84 @@
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.PyQuestCore = api;
-})(globalThis, () => ({
+})(globalThis, () => {
+// ---- Kendi rekorların (yerel sıralama): saf; girdi pyquest_activity_v1 biçimi { 'YYYY-MM-DD': xp } ----
+const KEEP_DAYS = 90; // app-core.js recordDailyActivity ile aynı: bugün + önceki 90 gün tutulur
+const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const shift = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const parseKey = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+// Geçerli anahtar, pozitif sonlu XP, [bugün-90, bugün] aralığı; bozuk girdiler sessizce atılır.
+function cleanHistory(history, today) {
+  const from = keyOf(shift(today, -KEEP_DAYS));
+  const to = keyOf(today);
+  const out = {};
+  if (!history || typeof history !== 'object') return out;
+  for (const [key, raw] of Object.entries(history)) {
+    const xp = Number(raw);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(key) && key === keyOf(parseKey(key)) && key >= from && key <= to && Number.isFinite(xp) && xp > 0) out[key] = Math.floor(xp);
+  }
+  return out;
+}
+// Bugün dahil son `days` gün (eskiden yeniye). goal verilirse hedefi tutan gün sayısı da döner.
+function recordsFor(history, { today = new Date(), days = 7, goal = 0 } = {}) {
+  const clean = cleanHistory(history, today);
+  const series = [];
+  for (let ago = days - 1; ago >= 0; ago -= 1) {
+    const key = keyOf(shift(today, -ago));
+    series.push({ key, xp: clean[key] || 0, today: ago === 0 });
+  }
+  const active = series.filter((d) => d.xp > 0);
+  const total = active.reduce((sum, d) => sum + d.xp, 0);
+  return {
+    total,
+    activeDays: active.length,
+    bestDay: active.reduce((best, d) => Math.max(best, d.xp), 0),
+    average: active.length ? Math.round(total / active.length) : 0,
+    goalDays: goal > 0 ? series.filter((d) => d.xp >= goal).length : 0,
+    series,
+  };
+}
+// Bu dönem ile hemen önceki aynı uzunluktaki dönem. Önceki dönem boşsa yüzde yok (null).
+function comparePeriods(history, { today = new Date(), days = 7 } = {}) {
+  const current = recordsFor(history, { today, days }).total;
+  const previous = recordsFor(history, { today: shift(today, -days), days }).total;
+  const delta = current - previous;
+  return { current, previous, delta, percent: previous > 0 ? Math.round((delta / previous) * 100) : null };
+}
+const mondayOf = (key) => { const d = parseKey(key); return keyOf(shift(d, -((d.getDay() + 6) % 7))); };
+function personalBests(history, { today = new Date() } = {}) {
+  const clean = cleanHistory(history, today);
+  const keys = Object.keys(clean).sort();
+  const weeks = {};
+  let bestDay = null;
+  for (const key of keys) {
+    if (!bestDay || clean[key] > bestDay.xp) bestDay = { key, xp: clean[key] };
+    const start = mondayOf(key);
+    weeks[start] = (weeks[start] || 0) + clean[key];
+  }
+  let bestWeek = null;
+  for (const start of Object.keys(weeks).sort()) if (!bestWeek || weeks[start] > bestWeek.xp) bestWeek = { start, xp: weeks[start] };
+  return { bestDay, bestWeek, totalXp: keys.reduce((sum, k) => sum + clean[k], 0), activeDays: keys.length };
+}
+// Seri: bugün ya da dün etkinlik varsa süren ardışık günler (getStreak gibi dünkü seri bugün hâlâ canlı).
+function streakStats(history, today = new Date()) {
+  const clean = cleanHistory(history, today);
+  const keys = Object.keys(clean).sort();
+  let longest = 0;
+  let run = 0;
+  let prev = null;
+  for (const key of keys) {
+    run = prev && keyOf(shift(parseKey(prev), 1)) === key ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    prev = key;
+  }
+  let current = 0;
+  let day = clean[keyOf(today)] ? today : shift(today, -1);
+  while (clean[keyOf(day)]) { current += 1; day = shift(day, -1); }
+  return { current, longest, activeDays: keys.length };
+}
+return {
+  recordsFor, comparePeriods, personalBests, streakStats,
   normalizeOutput(value) {
     return String(value ?? '').replace(/\r\n?/g, '\n').trim();
   },
@@ -67,4 +144,5 @@
     if (action === 'back') return { step: Math.max(0, step - 1) };
     return { done: true, start: false };
   },
-}));
+};
+});
