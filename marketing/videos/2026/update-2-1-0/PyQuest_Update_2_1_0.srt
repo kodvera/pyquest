@@ -1,0 +1,67 @@
+1
+00:00:00,800 --> 00:00:01,986
+Basılı tut.
+
+2
+00:00:02,600 --> 00:00:04,111
+Yeni sürüm hazır.
+
+3
+00:00:06,900 --> 00:00:09,660
+PyQuest 2.1.0.
+
+4
+00:00:09,700 --> 00:00:11,954
+İlk günden itibaren seninle.
+
+5
+00:00:12,300 --> 00:00:14,275
+Kısa bir tur seni karşılar.
+
+6
+00:00:14,600 --> 00:00:16,854
+İlk kodunu yaz, çalıştır.
+
+7
+00:00:17,000 --> 00:00:19,115
+Her gün küçük bir hedef.
+
+8
+00:00:19,300 --> 00:00:21,879
+Seri kartın son yedi günü gösterir.
+
+9
+00:00:22,300 --> 00:00:25,297
+Sıralamada yeni sekme: kendi rekorların.
+
+10
+00:00:25,900 --> 00:00:28,479
+En iyi günün, en iyi haftan.
+
+11
+00:00:30,300 --> 00:00:33,660
+Gizlilik özeti, neyin gönderildiğini gösterir.
+
+12
+00:00:33,700 --> 00:00:36,651
+Dünya sıralamasına katılım, açık onayınla.
+
+13
+00:00:36,900 --> 00:00:40,960
+Yedeklerin şifreli; yalnız senin Windows hesabında açılır.
+
+14
+00:00:41,000 --> 00:00:43,347
+Silmek mi? Önce basılı tut.
+
+15
+00:00:48,300 --> 00:00:50,960
+PyQuest 2.1.0.
+
+16
+00:00:51,000 --> 00:00:53,486
+Öğrenmek kolay, verin güvende.
+
+17
+00:00:54,000 --> 00:00:56,300
+Uygulama içinden güncelle.
