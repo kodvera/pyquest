@@ -20,6 +20,7 @@
     "dist": "electron-builder --win nsis --x64 --publish never",
     "smoke": "node scripts/smoke.js dist/win-unpacked/PyQuest.exe",
     "test:update": "node scripts/try-update.js",
+    "live:smoke": "node scripts/live-smoke.js",
     "i18n": "node scripts/gen-i18n.js",
     "pretest": "npm run i18n",
     "test": "node --test",

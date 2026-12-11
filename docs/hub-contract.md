@@ -19,6 +19,14 @@ XP catalog generator: `node server/gen-hub-catalog.js`. Static checks: `tests/hu
 4. Released 1.0.0 builds have no server config, so they are unaffected. The current branch's `leaderboard.js` calls the
    revoked functions and must move to this contract before release (piece A below).
 
+### Canlı sunucu doğrulaması (live server check)
+
+`npm run live:smoke` runs `scripts/live-smoke.js` against the server in `leaderboard-config.js`: it joins with a random
+`TEST-e2e-xxxxxxx` nickname and an in-memory identity, checks `hub_state`, leaves with `delete_player`, confirms the record is gone,
+and deletes itself in a `finally` if a step fails (it prints the nickname and `player_id` if even that fails). It also checks that no
+request goes out before consent or after leaving, and that a network error on leave keeps the local identity. It never reads the
+app's real storage. `npm run live:smoke -- --dry-run` prints the plan and sends no request. Run it by hand only; it is not in CI.
+
 ## 2. Calling convention
 
 - `POST {url}/rest/v1/rpc/<name>`, JSON body with the named parameters below, headers exactly as in

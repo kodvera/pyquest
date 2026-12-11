@@ -3,9 +3,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
-const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
+const { loadLeaderboard } = require('./helpers/leaderboard-env');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -14,26 +13,18 @@ const identity = { playerId: '123e4567-e89b-42d3-a456-426614174000', secret: 'a'
 
 // leaderboard.js tarayıcıdaki gibi yüklenir; fetch bir sayaçla değiştirilir.
 function load(stored = {}, { confirms = [] } = {}) {
-  const data = new Map(Object.entries(stored));
   const calls = [];
   const asked = [];
-  const ctx = {
-    PYQUEST_LEADERBOARD: CFG,
-    localStorage: { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) },
+  const app = loadLeaderboard({
+    config: CFG,
+    stored,
     fetch: async (url, init) => {
       calls.push({ name: url.split('/').pop(), body: JSON.parse(init.body) });
       return { ok: true, text: async () => JSON.stringify(true) };
     },
     confirm: (message) => { asked.push(message); return confirms.length ? confirms.shift() : true; },
-    addEventListener: () => {}, dispatchEvent: () => {},
-    CustomEvent: class { constructor(type) { this.type = type; } },
-    setTimeout: () => 0, clearTimeout: () => {},
-    crypto: crypto.webcrypto, AbortController, atob,
-  };
-  ctx.globalThis = ctx;
-  vm.createContext(ctx);
-  vm.runInContext(read('leaderboard.js'), ctx);
-  return { api: ctx.PyQuestLeaderboard, hub: ctx.PyQuestHub, calls, asked, data };
+  });
+  return { ...app, calls, asked };
 }
 
 test('docs/PRIVACY.md: iki dil, gönderilen veri ve silme hakkı', () => {
