@@ -32,9 +32,11 @@ const { open, running, waitFor } = createDriver(exe, profile);
   const lesson = await app.evaluate(`(async () => {
     openLesson(0);
     saveStudyState(LESSONS[0].id, { practice: true });
-    codeEditor.value = LESSONS[0].solution;
-    await runLessonCode();
-    return { done: localStorage.getItem('pyquest_done'), xp: Number(localStorage.getItem('pyquest_xp')), status: termStatus.textContent };
+    document.getElementById('code-editor').value = LESSONS[0].solution;
+    const run = document.getElementById('run-code');
+    run.click();
+    while (run.disabled) await new Promise((resolve) => setTimeout(resolve, 100));
+    return { done: localStorage.getItem('pyquest_done'), xp: Number(localStorage.getItem('pyquest_xp')), status: document.getElementById('term-status').textContent };
   })()`);
   assert.equal(lesson.done, '[1]', JSON.stringify(lesson));
   assert.ok(lesson.xp > 0);
@@ -45,7 +47,7 @@ const { open, running, waitFor } = createDriver(exe, profile);
   step('kod çalışırken kapanış, geride süreç kalmadı');
 
   app = await open();
-  const progress = () => app.evaluate("({ done: [...completedIds], xp })");
+  const progress = () => app.evaluate("({ done: [...completedIds], xp: PyQuestApp.xp() })");
   const expected = { done: [1], xp: lesson.xp };
   assert.deepEqual(await progress(), expected);
   await app.close();

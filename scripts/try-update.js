@@ -143,8 +143,10 @@ function uninstall() {
   assert.equal(half.status, 'downloading');
   await app.evaluate('pyquestAPI.update.download().then(() => 0)');
   const lesson = await app.evaluate(`(async () => {
-    openLesson(0); saveStudyState(LESSONS[0].id, { practice: true }); codeEditor.value = LESSONS[0].solution;
-    await runLessonCode(); return Number(localStorage.getItem('pyquest_xp')); })()`);
+    openLesson(0); saveStudyState(LESSONS[0].id, { practice: true }); document.getElementById('code-editor').value = LESSONS[0].solution;
+    const run = document.getElementById('run-code'); run.click();
+    while (run.disabled) await new Promise((resolve) => setTimeout(resolve, 100));
+    return Number(localStorage.getItem('pyquest_xp')); })()`);
   assert.ok(lesson > 0);
   await reach('ready');
   assert.equal(installerRequests, 1, 'aynı dosya iki kez indirildi');
