@@ -470,6 +470,54 @@ function restoreProgress(entries) {
   }
 }
 
+// Parola sorar; iptalde null döner. confirm: true ise parola iki kez yazılır (indirirken).
+async function askBackupPassword({ title, message, confirm }) {
+  const body = make('div', 'backup-password');
+  body.appendChild(make('p', '', message));
+  const field = (label) => {
+    const wrap = make('label', 'backup-password-field');
+    wrap.appendChild(make('span', '', label));
+    const input = make('input', 'backup-password-input');
+    input.type = 'password';
+    input.autocomplete = 'new-password';
+    wrap.appendChild(input);
+    body.appendChild(wrap);
+    return input;
+  };
+  const first = field(t('Parola'));
+  const second = confirm ? field(t('Parola (tekrar)')) : null;
+  const error = make('p', 'backup-password-error');
+  error.setAttribute('role', 'alert');
+  body.appendChild(error);
+  let password = null;
+  const value = await PyQuestUI.modal({
+    title,
+    body,
+    actions: [
+      { label: t('Vazgeç'), kind: 'ghost', value: false },
+      {
+        label: t('Tamam'), kind: 'primary', value: true,
+        onClick: () => {
+          if (confirm && [...first.value].length < 8) { error.textContent = t('Parola en az 8 karakter olmalı.'); return false; }
+          if (!first.value) { error.textContent = t('Parolayı yaz.'); return false; }
+          if (second && second.value !== first.value) { error.textContent = t('İki parola aynı değil.'); return false; }
+          password = first.value;
+          return true;
+        },
+      },
+    ],
+  });
+  return value === true ? password : null;
+}
+
+function downloadBackup(text, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 function backupRow() {
   const status = make('span', 'settings-status');
   status.setAttribute('role', 'status');
@@ -480,9 +528,19 @@ function backupRow() {
     let entries;
     try {
       // Şifreli (v2) dosyayı ana süreç çözer; düz metin yine parseBackup'tan geçer.
-      const opened = window.pyquestAPI?.importBackup ? await window.pyquestAPI.importBackup(await file.files[0].text()) : { text: await file.files[0].text() };
+      const content = await file.files[0].text();
+      let opened = window.pyquestAPI?.importBackup ? await window.pyquestAPI.importBackup(content) : { text: content };
+      if (opened.needsPassword) {
+        const password = await askBackupPassword({ title: t('Taşınabilir yedek'), message: t('Bu yedeği indirirken seçtiğin parolayı yaz.') });
+        if (password === null) return;
+        opened = await window.pyquestAPI.importBackup(content, password);
+      }
+      if (opened.wrongPassword) {
+        status.textContent = t('Parola yanlış ya da dosya bozulmuş. Hiçbir kayıt değiştirilmedi.');
+        return;
+      }
       if (opened.locked) {
-        status.textContent = t('Bu yedek şifreli, bu cihazda açılamaz.');
+        status.textContent = t('Bu yedek yalnız indirildiği bilgisayarda açılır. Başka bilgisayara geçmek için eski bilgisayarda "Taşınabilir yedek indir"i kullan.');
         return;
       }
       entries = PyQuestPractice.parseBackup(opened.text);
@@ -504,7 +562,7 @@ function backupRow() {
       status.textContent = t('Yedek yüklenemedi: kayıt yazılamadı. Eski ilerlemen korundu.');
     }
   });
-  return settingRow(t('Yedek dosyası'), t('İlerlemeni şifreli bir dosyaya kaydet; dosya yalnız bu bilgisayarda ve bu Windows hesabında açılır.'),
+  return settingRow(t('Yedek dosyası'), t('İlerlemeni şifreli bir dosyaya kaydet. "Yedek indir" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için "Taşınabilir yedek indir"i kullan, parolayla açılır.'),
     actionButton(t('Yedek indir'), 'duo-ghost', async () => {
       flushStudyTime();
       const entries = Object.keys(localStorage).filter((key) => !DEVICE_ONLY_KEYS.includes(key)).map((key) => [key, localStorage.getItem(key)]);
@@ -515,11 +573,24 @@ function backupRow() {
         status.textContent = t('Yedek dosyası hazırlanamadı.');
         return;
       }
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-      link.download = `pyquest-yedek-${todayKey()}.json`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      downloadBackup(text, `pyquest-yedek-${todayKey()}.json`);
+    }),
+    actionButton(t('Taşınabilir yedek indir'), 'duo-ghost', async () => {
+      if (!window.pyquestAPI?.exportPortableBackup) return;
+      const password = await askBackupPassword({
+        title: t('Taşınabilir yedek'),
+        message: t('Bu dosya her bilgisayarda açılır. Açmak için bu parola gerekecek; parolayı unutursan dosya açılamaz.'),
+        confirm: true,
+      });
+      if (password === null) return;
+      flushStudyTime();
+      const entries = Object.keys(localStorage).filter((key) => !DEVICE_ONLY_KEYS.includes(key)).map((key) => [key, localStorage.getItem(key)]);
+      try {
+        const text = await window.pyquestAPI.exportPortableBackup(PyQuestPractice.buildBackup(entries), password);
+        downloadBackup(text, `pyquest-tasinabilir-yedek-${todayKey()}.json`);
+      } catch (_) {
+        status.textContent = t('Yedek dosyası hazırlanamadı.');
+      }
     }),
     actionButton(t('Yedekten yükle'), 'duo-ghost', () => file.click()),
     file,

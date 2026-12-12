@@ -83,3 +83,13 @@
   .set-row-control { justify-content: flex-start; max-width: none; }
   #view-settings .theme-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Taşınabilir yedek parolası (Ayarlar > Yedek dosyası) */
+.backup-password { display: flex; flex-direction: column; gap: var(--space-3); }
+.backup-password-field { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--text-secondary); }
+.backup-password-input {
+  height: var(--btn-height); padding: 0 var(--space-3); font: inherit; font-size: var(--text-base);
+  color: var(--text-primary); background: var(--bg-deep); border: 1px solid var(--border-default); border-radius: var(--radius-md);
+}
+.backup-password-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.backup-password-error { min-height: 1em; margin: 0; font-size: var(--text-sm); color: var(--danger-text); }

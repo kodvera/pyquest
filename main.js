@@ -337,7 +337,9 @@ handleSync('data-restore-failed', (message) => {
 
 // Ayarlar > Yedek indir / Yedekten yükle: dosya içeriği şifrelenir ya da çözülür; doğrulama sayfada parseBackup'tadır.
 handle('backup-export', (_event, text) => backups().exportText(String(text)));
-handle('backup-import', (_event, text) => backups().importText(String(text)));
+// Taşınabilir yedek: kullanıcının parolasıyla şifrelenir, başka bilgisayarda da açılır. Parola hiçbir yere yazılmaz.
+handle('backup-export-portable', (_event, text, password) => backups().exportPortable(String(text), String(password ?? '')));
+handle('backup-import', (_event, text, password) => backups().importText(String(text), typeof password === 'string' ? password : undefined));
 
 handle('python-status', () => ({ available: true, command: 'gömülü', version: PYTHON_VERSION }));
 // Only the fixed support address can be opened, never a URL sent by the page.

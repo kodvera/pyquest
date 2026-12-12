@@ -353,8 +353,6 @@
   "Yedek indir": "Download backup",
   "Yedekten yükle": "Restore backup",
   "İlerleme yedeği": "Progress backup",
-  "İlerlemeni şifreli bir dosyaya kaydet; dosya yalnız bu bilgisayarda ve bu Windows hesabında açılır.": "Save your progress to an encrypted file; it opens only on this computer and this Windows account.",
-  "Bu yedek şifreli, bu cihazda açılamaz.": "This backup is encrypted and cannot be opened on this device.",
   "Yedek dosyası hazırlanamadı.": "The backup file could not be created.",
   "Bu derste input() cevapları otomatik verilir: {list}": "In this lesson input() is answered automatically: {list}",
   "Çıktı doğru, ama görev şunları kullanmanı istiyor: {list}": "The output is right, but the task asks you to use: {list}",
@@ -1290,5 +1288,18 @@
   "Kendi rekorların: yalnız bu cihazdaki ilerlemen.": "Your records: only your progress on this device.",
   "Sıralama türü": "Leaderboard type",
   "Onaylamak için {n} saniye basılı tutun": "Press and hold for {n} seconds to confirm",
-  "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.": "The output looks right, but you printed the line \"{line}\" as ready-made text. Make your code work out that result."
+  "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.": "The output looks right, but you printed the line \"{line}\" as ready-made text. Make your code work out that result.",
+  "Parola": "Password",
+  "Parola (tekrar)": "Password (again)",
+  "Tamam": "OK",
+  "Parola en az 8 karakter olmalı.": "The password must be at least 8 characters.",
+  "Parolayı yaz.": "Type the password.",
+  "İki parola aynı değil.": "The two passwords are not the same.",
+  "Taşınabilir yedek": "Portable backup",
+  "Bu yedeği indirirken seçtiğin parolayı yaz.": "Type the password you chose when you downloaded this backup.",
+  "Parola yanlış ya da dosya bozulmuş. Hiçbir kayıt değiştirilmedi.": "Wrong password, or the file is damaged. Nothing was changed.",
+  "Bu yedek yalnız indirildiği bilgisayarda açılır. Başka bilgisayara geçmek için eski bilgisayarda \"Taşınabilir yedek indir\"i kullan.": "This backup only opens on the computer it was downloaded on. To move to another computer, use \"Download portable backup\" on the old one.",
+  "Taşınabilir yedek indir": "Download portable backup",
+  "Bu dosya her bilgisayarda açılır. Açmak için bu parola gerekecek; parolayı unutursan dosya açılamaz.": "This file opens on any computer. You will need this password to open it; if you forget it, the file cannot be opened.",
+  "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır.": "Save your progress to an encrypted file. A \"Download backup\" file only opens on this computer; for another computer use \"Download portable backup\", which opens with a password."
 }

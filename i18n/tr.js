@@ -354,8 +354,6 @@ globalThis.PYQUEST_I18N_TR = {
   "Yedek indir": "Yedek indir",
   "Yedekten yükle": "Yedekten yükle",
   "İlerleme yedeği": "İlerleme yedeği",
-  "İlerlemeni şifreli bir dosyaya kaydet; dosya yalnız bu bilgisayarda ve bu Windows hesabında açılır.": "İlerlemeni şifreli bir dosyaya kaydet; dosya yalnız bu bilgisayarda ve bu Windows hesabında açılır.",
-  "Bu yedek şifreli, bu cihazda açılamaz.": "Bu yedek şifreli, bu cihazda açılamaz.",
   "Yedek dosyası hazırlanamadı.": "Yedek dosyası hazırlanamadı.",
   "Bu derste input() cevapları otomatik verilir: {list}": "Bu derste input() cevapları otomatik verilir: {list}",
   "Çıktı doğru, ama görev şunları kullanmanı istiyor: {list}": "Çıktı doğru, ama görev şunları kullanmanı istiyor: {list}",
@@ -1291,5 +1289,18 @@ globalThis.PYQUEST_I18N_TR = {
   "Kendi rekorların: yalnız bu cihazdaki ilerlemen.": "Kendi rekorların: yalnız bu cihazdaki ilerlemen.",
   "Sıralama türü": "Sıralama türü",
   "Onaylamak için {n} saniye basılı tutun": "Onaylamak için {n} saniye basılı tutun",
-  "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.": "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla."
+  "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.": "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.",
+  "Parola": "Parola",
+  "Parola (tekrar)": "Parola (tekrar)",
+  "Tamam": "Tamam",
+  "Parola en az 8 karakter olmalı.": "Parola en az 8 karakter olmalı.",
+  "Parolayı yaz.": "Parolayı yaz.",
+  "İki parola aynı değil.": "İki parola aynı değil.",
+  "Taşınabilir yedek": "Taşınabilir yedek",
+  "Bu yedeği indirirken seçtiğin parolayı yaz.": "Bu yedeği indirirken seçtiğin parolayı yaz.",
+  "Parola yanlış ya da dosya bozulmuş. Hiçbir kayıt değiştirilmedi.": "Parola yanlış ya da dosya bozulmuş. Hiçbir kayıt değiştirilmedi.",
+  "Bu yedek yalnız indirildiği bilgisayarda açılır. Başka bilgisayara geçmek için eski bilgisayarda \"Taşınabilir yedek indir\"i kullan.": "Bu yedek yalnız indirildiği bilgisayarda açılır. Başka bilgisayara geçmek için eski bilgisayarda \"Taşınabilir yedek indir\"i kullan.",
+  "Taşınabilir yedek indir": "Taşınabilir yedek indir",
+  "Bu dosya her bilgisayarda açılır. Açmak için bu parola gerekecek; parolayı unutursan dosya açılamaz.": "Bu dosya her bilgisayarda açılır. Açmak için bu parola gerekecek; parolayı unutursan dosya açılamaz.",
+  "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır.": "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır."
 };
