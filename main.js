@@ -128,7 +128,7 @@ function startPythonProcess() {
   return runner;
 }
 
-// User JavaScript may start its own processes; they must end with it.
+// Kullanıcı JavaScript süreci (izin modeli alt süreci engellese de) kendi grubuyla birlikte sonlandırılır.
 function killTree(child) {
   if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
   if (process.platform !== 'win32') {
@@ -245,8 +245,16 @@ function runPython(code, options, sender) {
   });
 }
 
+// Python'daki gibi kısıtlı: yalnızca js-runner.js okunur; yazma, alt süreç, worker, eklenti ve eval/Function yok.
+// Kod js-runner.js'te require, process ve ağ olmayan ayrı bir vm bağlamında çalışır.
 function runJavaScript(code) {
-  const child = startRunner(['-'], ['pipe', 'pipe', 'pipe'], { detached: process.platform !== 'win32' });
+  const script = path.join(__dirname, 'js-runner.js');
+  const child = startRunner([
+    '--permission',
+    `--allow-fs-read=${script}`,
+    '--disallow-code-generation-from-strings',
+    script,
+  ], ['pipe', 'pipe', 'pipe'], { detached: process.platform !== 'win32' });
   const watch = watchProcess(child, () => killTree(child));
   watch.arm(EXECUTION_TIMEOUT_MS, timeoutMessage());
   child.stdin.end(code, 'utf8');
