@@ -5,6 +5,15 @@ Daha eski sürümlerin notları [GitHub Releases](https://github.com/kodvera/pyq
 
 ## [Unreleased]
 
+### Added
+
+- **Taşınabilir yedek** (Ayarlar > Yedek dosyası): ilerlemeni senin seçtiğin parolayla şifreli bir dosyaya kaydeder; dosya başka bilgisayarda da parolayla açılır. Eski "Yedek indir" dosyaları ve otomatik yedekler aynen çalışır.
+
+### Fixed
+
+- Bir ders, beklenen çıktıyı kopyalayıp `print("...")` ile yazdırarak geçilemez; PyQuest sonucu kodla hesaplamanı ister.
+- JavaScript kodu Python kodu gibi kısıtlı çalışır: dosyalara, ağa ve başka programlara erişemez.
+
 ## [2.1.0] - 2026-12-11
 
 İlk gün güncellemesi: yeni başlayanlar için kısa bir tur ve günlük hedef, kendi rekorların ve daha görünür gizlilik. İlerlemen aynı kalır.
