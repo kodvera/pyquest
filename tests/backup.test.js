@@ -226,3 +226,31 @@ test('a failed write throws and leaves the earlier backups in place', (t) => {
   assert.deepEqual(files(), before);
   assert.throws(() => store().save([['baska_anahtar', 'x']], 'kapanis'), /Geçersiz/);
 });
+
+test('portable export opens on another computer with the password, and only with it', () => {
+  const { buildBackup } = require('../practice');
+  const entries = progress(50, { pyquest_profile_name_v1: 'Ada', pyquest_lb_v1: '{"secret":"s"}' });
+  const text = store().exportPortable(buildBackup(entries), 'gizli-parola-1');
+  assert.doesNotMatch(text, /pyquest_|Ada|"secret"|gizli-parola/);
+  assert.equal(JSON.parse(text).format, 'pyquest-backup-portable-v1');
+  // Başka bilgisayar: bu hesabın anahtarı (DPAPI) hiç çalışmıyor.
+  const other = createBackups({ dir, version: '1.0.0', encrypt: () => null, decrypt: () => { throw new Error('başka hesap'); } });
+  assert.deepEqual(other.importText(text), { needsPassword: true });
+  assert.deepEqual(other.importText(text, 'yanlis-parola'), { wrongPassword: true });
+  const expected = Object.fromEntries(entries.filter(([key]) => key !== 'pyquest_lb_v1'));
+  assert.deepEqual(Object.fromEntries(parseBackup(other.importText(text, 'gizli-parola-1').text)), expected);
+});
+
+test('a changed portable file is rejected and short passwords are refused', () => {
+  const { buildBackup } = require('../practice');
+  const v1 = buildBackup(progress(50));
+  assert.throws(() => store().exportPortable(v1, 'kisa'), /8 karakter/);
+  assert.throws(() => store().exportPortable(v1, undefined), /8 karakter/);
+  const file = JSON.parse(store().exportPortable(v1, 'gizli-parola-1'));
+  const tampered = { ...file, createdAt: '2020-01-01T00:00:00.000Z' };
+  assert.deepEqual(store().importText(JSON.stringify(tampered), 'gizli-parola-1'), { wrongPassword: true });
+  const flipped = { ...file, data: Buffer.from(Buffer.from(file.data, 'base64').map((byte, i) => (i === 0 ? byte ^ 1 : byte))).toString('base64') };
+  assert.deepEqual(store().importText(JSON.stringify(flipped), 'gizli-parola-1'), { wrongPassword: true });
+  // Tanınmayan şifreleme ayarı: dosya geçersiz sayılır.
+  assert.throws(() => parseBackup(store().importText(JSON.stringify({ ...file, kdf: { ...file.kdf, N: 2 } }), 'gizli-parola-1').text));
+});
