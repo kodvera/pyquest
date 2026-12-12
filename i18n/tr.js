@@ -1290,5 +1290,6 @@ globalThis.PYQUEST_I18N_TR = {
   "Yalnız bu cihazdaki verilerin gösterilir; sunucuya istek atılmaz.": "Yalnız bu cihazdaki verilerin gösterilir; sunucuya istek atılmaz.",
   "Kendi rekorların: yalnız bu cihazdaki ilerlemen.": "Kendi rekorların: yalnız bu cihazdaki ilerlemen.",
   "Sıralama türü": "Sıralama türü",
-  "Onaylamak için {n} saniye basılı tutun": "Onaylamak için {n} saniye basılı tutun"
+  "Onaylamak için {n} saniye basılı tutun": "Onaylamak için {n} saniye basılı tutun",
+  "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.": "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla."
 };

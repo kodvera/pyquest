@@ -67,6 +67,33 @@ test('ders: yanlış çıktı farkı gösterir, doğru çözüm tamamlar, ilerle
   expect(await page.evaluate(() => [localStorage.getItem('pyquest_done'), Number(localStorage.getItem('pyquest_xp'))])).toEqual(['[1]', xp]);
 });
 
+test('ders: beklenen çıktıyı hazır yazı olarak yazdırmak dersi geçirmez', async () => {
+  const { page } = session;
+  // İlk üç ders bitmiş: "Devam et" dördüncü derse (type()) götürür.
+  await page.evaluate(() => {
+    localStorage.setItem('pyquest_done', JSON.stringify(LESSONS.slice(0, 3).map((lesson) => lesson.id)));
+    saveStudyState(LESSONS[3].id, { practice: true });
+  });
+  await page.reload();
+  await nav(page, 'path');
+  await page.click('#continue-btn');
+  await expect(page.locator('#lesson-title')).toHaveText(await page.evaluate(() => LESSONS[3].title));
+
+  const expected = await page.evaluate(() => LESSONS[3].expectedOutput.split('\n'));
+  const copy = `t = type(1)\n${expected.map((line) => `print("${line}")`).join('\n')}`;
+  await page.fill('#code-editor', copy);
+  await page.click('#run-code');
+  await expect(page.locator('#term-status')).toHaveClass(/err/);
+  await expect(page.locator('#error-help')).toContainText('hazır yazı');
+  await expect(page.locator('#victory-bar')).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pyquest_done')).includes(LESSONS[3].id))).toBe(false);
+
+  await page.fill('#code-editor', await page.evaluate(() => LESSONS[3].solution));
+  await page.click('#run-code');
+  await expect(page.locator('#term-status')).toHaveClass(/ok/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pyquest_done')).includes(LESSONS[3].id))).toBe(true);
+});
+
 test('serbest editör: Python çalışır, çıktı görünür', async () => {
   const { page } = session;
   await nav(page, 'sandbox');

@@ -1290,5 +1290,6 @@ globalThis.PYQUEST_I18N_EN = {
   "Yalnız bu cihazdaki verilerin gösterilir; sunucuya istek atılmaz.": "Only data on this device is shown; no request is sent to the server.",
   "Kendi rekorların: yalnız bu cihazdaki ilerlemen.": "Your records: only your progress on this device.",
   "Sıralama türü": "Leaderboard type",
-  "Onaylamak için {n} saniye basılı tutun": "Press and hold for {n} seconds to confirm"
+  "Onaylamak için {n} saniye basılı tutun": "Press and hold for {n} seconds to confirm",
+  "Çıktı doğru görünüyor, ama \"{line}\" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.": "The output looks right, but you printed the line \"{line}\" as ready-made text. Make your code work out that result."
 };
