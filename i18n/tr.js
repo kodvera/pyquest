@@ -365,7 +365,6 @@ globalThis.PYQUEST_I18N_TR = {
   "Bugünün soruları": "Bugünün soruları",
   "Python": "Python",
   "{version} PyQuest’in içinde hazır. Ayrıca kurulum gerekmez.": "{version} PyQuest’in içinde hazır. Ayrıca kurulum gerekmez.",
-  "Python gömülü yorumlayıcıda, ayrı bir sanal dosya sistemiyle çalışır; yine de tam bir güvenlik sandbox’ı sayılmaz. JavaScript kodu Windows hesabının izinleriyle çalışır. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.": "Python gömülü yorumlayıcıda, ayrı bir sanal dosya sistemiyle çalışır; yine de tam bir güvenlik sandbox’ı sayılmaz. JavaScript kodu Windows hesabının izinleriyle çalışır. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.",
   "Satır sonunda iki nokta (:) eksik.": "Satır sonunda iki nokta (:) eksik.",
   "Bir parantez veya tırnak açılmış ama kapatılmamış.": "Bir parantez veya tırnak açılmış ama kapatılmamış.",
   "Girinti hatalı. Blok içindeki satırlar 4 boşluk içeriden başlamalı.": "Girinti hatalı. Blok içindeki satırlar 4 boşluk içeriden başlamalı.",
@@ -1302,5 +1301,6 @@ globalThis.PYQUEST_I18N_TR = {
   "Bu yedek yalnız indirildiği bilgisayarda açılır. Başka bilgisayara geçmek için eski bilgisayarda \"Taşınabilir yedek indir\"i kullan.": "Bu yedek yalnız indirildiği bilgisayarda açılır. Başka bilgisayara geçmek için eski bilgisayarda \"Taşınabilir yedek indir\"i kullan.",
   "Taşınabilir yedek indir": "Taşınabilir yedek indir",
   "Bu dosya her bilgisayarda açılır. Açmak için bu parola gerekecek; parolayı unutursan dosya açılamaz.": "Bu dosya her bilgisayarda açılır. Açmak için bu parola gerekecek; parolayı unutursan dosya açılamaz.",
-  "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır.": "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır."
+  "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır.": "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır.",
+  "Python ve JavaScript kodu ayrı, kısıtlı bir süreçte çalışır: dosyalarına yazamaz, başka program başlatamaz. Yine de tam bir güvenlik sandbox’ı sayılmaz. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.": "Python ve JavaScript kodu ayrı, kısıtlı bir süreçte çalışır: dosyalarına yazamaz, başka program başlatamaz. Yine de tam bir güvenlik sandbox’ı sayılmaz. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır."
 };

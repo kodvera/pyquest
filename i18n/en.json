@@ -364,7 +364,6 @@
   "Bugünün soruları": "Today’s questions",
   "Python": "Python",
   "{version} PyQuest’in içinde hazır. Ayrıca kurulum gerekmez.": "{version} is built into PyQuest. Nothing else to install.",
-  "Python gömülü yorumlayıcıda, ayrı bir sanal dosya sistemiyle çalışır; yine de tam bir güvenlik sandbox’ı sayılmaz. JavaScript kodu Windows hesabının izinleriyle çalışır. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.": "Python runs in an embedded interpreter with its own virtual file system, but it is not a full security sandbox. JavaScript runs with your Windows account permissions. Only run code you wrote or reviewed.",
   "Satır sonunda iki nokta (:) eksik.": "A colon (:) is missing at the end of the line.",
   "Bir parantez veya tırnak açılmış ama kapatılmamış.": "A bracket or quote was opened but never closed.",
   "Girinti hatalı. Blok içindeki satırlar 4 boşluk içeriden başlamalı.": "Indentation is wrong. Lines inside a block start 4 spaces in.",
@@ -1301,5 +1300,6 @@
   "Bu yedek yalnız indirildiği bilgisayarda açılır. Başka bilgisayara geçmek için eski bilgisayarda \"Taşınabilir yedek indir\"i kullan.": "This backup only opens on the computer it was downloaded on. To move to another computer, use \"Download portable backup\" on the old one.",
   "Taşınabilir yedek indir": "Download portable backup",
   "Bu dosya her bilgisayarda açılır. Açmak için bu parola gerekecek; parolayı unutursan dosya açılamaz.": "This file opens on any computer. You will need this password to open it; if you forget it, the file cannot be opened.",
-  "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır.": "Save your progress to an encrypted file. A \"Download backup\" file only opens on this computer; for another computer use \"Download portable backup\", which opens with a password."
+  "İlerlemeni şifreli bir dosyaya kaydet. \"Yedek indir\" dosyası yalnız bu bilgisayarda açılır; başka bilgisayar için \"Taşınabilir yedek indir\"i kullan, parolayla açılır.": "Save your progress to an encrypted file. A \"Download backup\" file only opens on this computer; for another computer use \"Download portable backup\", which opens with a password.",
+  "Python ve JavaScript kodu ayrı, kısıtlı bir süreçte çalışır: dosyalarına yazamaz, başka program başlatamaz. Yine de tam bir güvenlik sandbox’ı sayılmaz. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.": "Python and JavaScript code run in a separate, restricted process: they cannot write your files or start other programs. This is still not a complete security sandbox. Only run code you wrote yourself or have checked."
 }

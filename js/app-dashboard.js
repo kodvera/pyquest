@@ -528,7 +528,7 @@ export function renderSettings() {
     settingRow(t('Sürüm'), '', version),
     ...(window.PyQuestUpdate ? [window.PyQuestUpdate.settingsRow()] : []),
     settingRow(t('Python'), pythonStatus),
-    settingRow(t('Kod çalıştırma güvenliği'), t('Python gömülü yorumlayıcıda, ayrı bir sanal dosya sistemiyle çalışır; yine de tam bir güvenlik sandbox’ı sayılmaz. JavaScript kodu Windows hesabının izinleriyle çalışır. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.')),
+    settingRow(t('Kod çalıştırma güvenliği'), t('Python ve JavaScript kodu ayrı, kısıtlı bir süreçte çalışır: dosyalarına yazamaz, başka program başlatamaz. Yine de tam bir güvenlik sandbox’ı sayılmaz. Yalnızca kendin yazdığın veya incelediğin kodu çalıştır.')),
     settingRow(t('AI mentor'), t('Bu uygulamada bir AI sağlayıcısı bağlı değil. Çalışmayan sahte bir sohbet yerine ders açıklamaları ve ipuçları kullanılabilir.')),
   );
   right.appendChild(about);
