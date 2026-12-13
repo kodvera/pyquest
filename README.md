@@ -80,7 +80,7 @@ Requires Node.js 22.15 or newer.
 ```bash
 npm ci
 npm start   # launch the app
-npm test    # 338 tests: lesson solutions, sandbox, storage, build, gamification
+npm test    # 356 tests: lesson solutions, sandbox, storage, build, gamification
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
@@ -90,7 +90,7 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 - **Electron** shell with plain HTML/CSS/JS (no framework or bundler). Lessons are data files (`lessons*.js`, `guides*.js`).
 - Learner code runs in a **separate process** with a time limit and output cap, so an infinite loop never freezes the app.
 - The Python process is **sandboxed**: Node's permission model plus a lockdown of Node APIs after Pyodide loads, so lesson code cannot read or write your files, start processes or reach the network. Tests cover known escape paths.
-- JavaScript lessons run on Node with your user's permissions; the app says so before you run them.
+- JavaScript lessons run in the same kind of restricted process (`js-runner.js`): Node's permission model, no `eval`/`Function`, and a separate `vm` context with no `require`, `process`, `import` or network. Tests cover known escape paths.
 
 ### Quality
 
@@ -228,7 +228,7 @@ npm start     # uygulamayı başlatır
 npm test      # testleri çalıştırır (node --test)
 ```
 
-`npm test` (338 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
+`npm test` (356 test), her dersin iki dildeki çözümünü, İngilizce metinlerin eksiksizliğini, müfredat yapısını, Python/JavaScript çalıştırıcısını ve oyunlaştırma modüllerini (ekonomi, mağaza, görevler, profil, başarımlar, mini oyunlar, patronlar, sıralama) sınar.
 
 Sürüm notları [CHANGELOG.md](CHANGELOG.md), yayın öncesi kontrol listesi [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) dosyasındadır.
 
@@ -246,7 +246,7 @@ Kurulumsuz klasör paketi için `npm run pack`: paket `PyQuest-App` klasörüne 
 ## Güvenlik notu
 
 - **Python** ayrı bir süreçte ve sanal dosya sistemiyle, yalıtılmış olarak çalışır. Süreç Node izin modeliyle (`--permission`) başlatılır: dosya yazamaz, alt süreç açamaz, ana bilgisayarın dosyalarını okuyamaz. `eval`/`Function` ve ek modül yükleme kapalıdır. Bu katmanlar bilinen kaçış yollarını (`js`, `pyodide_js`, `ctypes`, `data:` içe aktarma) engeller; yine de tam bir güvenlik sandbox'ı değildir.
-- **JavaScript** dersleri yalıtılmış değildir; kod yerel kullanıcı hesabının tam yetkisiyle çalışır.
+- **JavaScript** dersleri de aynı izin modeliyle (`--permission`, `eval`/`Function` kapalı) ayrı bir süreçte çalışır; kod `require`, `process`, `import` ve ağ olmayan ayrı bir `vm` bağlamındadır (`js-runner.js`). Yine de tam bir güvenlik sandbox'ı değildir.
 - Süre ve çıktı sınırları vardır. Kaynağını bilmediğin kodu çalıştırma.
 
 ## Proje yapısı

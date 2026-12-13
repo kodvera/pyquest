@@ -273,8 +273,12 @@ function completeLesson(lesson, runBtn) {
   });
 }
 
-// Doğru çıktıdan sonra: istenen yapılar ve gizli testler. Sorun varsa açıklamasını döndürür.
+// Doğru çıktıdan sonra: kopyalanmış çıktı, istenen yapılar ve gizli testler. Sorun varsa açıklamasını döndürür.
 async function verifySolution(lesson, code) {
+  const copied = PyQuestPractice.copiedOutputLines(code, lesson);
+  if (copied.length) {
+    return t('Çıktı doğru görünüyor, ama "{line}" satırını hazır yazı olarak yazdırdın. Bu sonucu kodunla hesapla.', { line: copied[0] });
+  }
   const missing = PyQuestPractice.missingRequirements(code, lesson.id, lesson.track, lesson.need);
   if (missing.length) {
     return t('Çıktı doğru, ama görev şunları kullanmanı istiyor: {list}', { list: missing.join('  ') });

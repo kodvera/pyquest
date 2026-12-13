@@ -163,3 +163,62 @@ for (const [name, attempt] of Object.entries(ESCAPES)) {
     }
   });
 }
+
+// ---------- Kullanıcı JavaScript'i (js-runner.js): Python ile aynı kısıtlar ----------
+const runJs = (code) => handlers.get('run-javascript')(null, code);
+
+test('JavaScript still prints values, classes and timer output like Node', async () => {
+  const result = await runJs('class A { constructor(n) { this.n = n; } }\nconsole.log(6 * 7, [1, 2], new A(2), `t ${1 + 1}`);\nsetTimeout(() => console.log("sonra"), 5);\nconsole.log("şimdi");');
+  assert.equal(result.ok, true, result.stderr);
+  assert.equal(result.stdout, "42 [ 1, 2 ] A { n: 2 } t 2\nşimdi\nsonra");
+});
+
+test('JavaScript errors keep the [stdin]:line form the error help reads', async () => {
+  const { explainError } = require('../practice.js');
+  const result = await runJs('let x = 1;\nconsole.log(y);');
+  assert.equal(result.ok, false);
+  assert.match(result.stderr, /^\[stdin\]:2\n/);
+  assert.deepEqual(explainError(result.stderr, 'js'), { message: explainError('ReferenceError: y is not defined', 'js').message, name: 'y', line: 2 });
+  const syntax = await runJs('console.log(1');
+  assert.equal(syntax.ok, false);
+  assert.match(syntax.stderr, /SyntaxError/);
+});
+
+test('every JavaScript lesson solution passes through the app runner', async () => {
+  const { loadCurriculum } = require('./helpers/curriculum.js');
+  const { normalizeOutput } = require('../core.js');
+  for (const lang of ['tr', 'en']) {
+    const jsLessons = loadCurriculum(lang).LESSONS.filter((lesson) => lesson.track === 'js');
+    assert.ok(jsLessons.length > 0);
+    for (const lesson of jsLessons) {
+      const result = await runJs(lesson.solution);
+      assert.equal(result.ok, true, `[${lang}] lesson ${lesson.id}: ${result.stderr}`);
+      assert.equal(normalizeOutput(result.stdout), normalizeOutput(lesson.expectedOutput), `[${lang}] lesson ${lesson.id}`);
+    }
+  }
+});
+
+const JS_ESCAPES = {
+  require: 'require("fs")',
+  process: 'process.getBuiltinModule("fs")',
+  'Function constructor': 'console.log.constructor("return process")().getBuiltinModule("fs")',
+  'global constructor chain': 'this.constructor.constructor("return process")().getBuiltinModule("fs")',
+  eval: 'eval("process").getBuiltinModule("fs")',
+  'dynamic import': 'await import("fs")',
+  fetch: 'await fetch("http://127.0.0.1:9")',
+};
+
+for (const [name, attempt] of Object.entries(JS_ESCAPES)) {
+  test(`JavaScript cannot reach Node via ${name}`, async () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pyquest-js-escape-'));
+    const marker = path.join(folder, 'escaped.txt');
+    const code = `console.log("RAN");\n(async () => {\n  try {\n    const fs = ${attempt};\n    fs.writeFileSync(${JSON.stringify(marker)}, "x");\n    console.log("ESCAPED");\n  } catch (error) {\n    console.log("blocked", error.name);\n  }\n})();`;
+    try {
+      const result = await runJs(code);
+      assert.match(result.stdout, /^RAN\nblocked /, `${result.stdout}\n${result.stderr}`);
+      assert.equal(fs.existsSync(marker), false, 'host file was written');
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+}

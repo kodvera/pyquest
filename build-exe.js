@@ -39,6 +39,7 @@ const appFiles = [
   'updater.js',
   'update.js',
   'py-runner.js',
+  'js-runner.js',
   'practice.js',
   'study.js',
   'index.html',

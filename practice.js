@@ -62,6 +62,50 @@
 
   const testsFor = (lessonId, lang, lesson) => lesson?.tests || TESTS[lessonId]?.[lang] || [];
 
+  // ---------- 1b. Beklenen çıktıyı hazır yazı olarak yazdırma ----------
+  // Yanlış cevapta beklenen çıktı gösterildiği için öğrenci onu kopyalayıp print("...") ile geçebiliyordu.
+  // Kodun yazı/sayı sabitlerinde beklenen çıktının bir satırı birebir geçiyor, dersin kendi çözümünde
+  // geçmiyorsa o satır hesaplanmamış, kopyalanmıştır. Çözüm de aynı yazıyı yazdırıyorsa (ör. print("Merhaba")) serbesttir.
+  const PY_STRING = /([rRbBuUfF]{0,2})("""|'''|"|')((?:\\[\s\S]|(?!\2)[^\\])*?)\2/g;
+  const JS_STRING = /()(`|"|')((?:\\[\s\S]|(?!\2)[^\\])*?)\2/g;
+  const ESCAPES = { n: '\n', t: '\t', r: '', '\\': '\\', '"': '"', "'": "'", '`': '`', 0: '\0' };
+
+  function unescapeLiteral(body, raw) {
+    if (raw) return body;
+    return body.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|\n|[\s\S])/g, (match, code) => {
+      if (code === '\n') return '';
+      if (code.startsWith('u{')) return String.fromCodePoint(parseInt(code.slice(2, -1), 16));
+      if (/^[ux][0-9a-fA-F]/.test(code)) return String.fromCharCode(parseInt(code.slice(1), 16));
+      return Object.hasOwn(ESCAPES, code) ? ESCAPES[code] : match;
+    });
+  }
+
+  // Koddaki sabit yazıların satırları ve doğrudan yazdırılan sayılar. İçinde hesaplanan parça olan
+  // f-string / şablon yazılar sayılmaz.
+  function literalLines(code, language = 'python') {
+    const lines = new Set();
+    const add = (text) => text.split('\n').forEach((line) => { if (line.trim()) lines.add(line.trim()); });
+    const source = String(code || '');
+    const isJs = language === 'js';
+    for (const match of source.matchAll(isJs ? JS_STRING : PY_STRING)) {
+      const [, prefix, quote, body] = match;
+      const formatted = isJs ? quote === '`' && body.includes('${') : /f/i.test(prefix) && /(^|[^{])\{(?!\{)/.test(body);
+      if (!formatted) add(unescapeLiteral(body, /r/i.test(prefix)));
+    }
+    const printed = isJs ? /console\.log\(\s*(-?\d+(?:\.\d+)?)\s*\)/g : /\bprint\(\s*(-?\d+(?:\.\d+)?)\s*\)/g;
+    for (const [, number] of source.matchAll(printed)) lines.add(number);
+    return lines;
+  }
+
+  // Beklenen çıktının, kodda hazır yazılmış (ama çözümde hesaplanan) satırları.
+  function copiedOutputLines(code, lesson) {
+    const language = lesson?.track === 'js' ? 'js' : 'python';
+    const expected = String(lesson?.expectedOutput || '').split('\n').map((line) => line.trim()).filter(Boolean);
+    const own = literalLines(stripCode(String(code || ''), language, true), language);
+    const allowed = literalLines(stripCode(String(lesson?.solution || ''), language, true), language);
+    return [...new Set(expected.filter((line) => own.has(line) && !allowed.has(line)))];
+  }
+
   // ---------- 2. Hata açıklama ----------
   const ERRORS = [
     [/SyntaxError: expected ':'/, 'Satır sonunda iki nokta (:) eksik.'],
@@ -282,7 +326,7 @@
   }
 
   return {
-    REQUIRED, missingRequirements, testsFor, explainError, buildExercises, examQuestions, xpFor,
+    REQUIRED, missingRequirements, testsFor, copiedOutputLines, literalLines, explainError, buildExercises, examQuestions, xpFor,
     nextReview, dueLessons, addDays, buildBackup, parseBackup, DEVICE_ONLY, stripCode,
     errorMessages: ERRORS.map(([, message]) => message),
   };

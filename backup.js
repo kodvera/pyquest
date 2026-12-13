@@ -3,10 +3,14 @@
 // ayrı ayrı safeStorage ile şifrelenir (enc.data, enc.device). Eski pyquest-backup-v1 dosyaları hâlâ okunur.
 const fs = require('fs');
 const path = require('path');
-const { createHash } = require('crypto');
+const { createHash, createCipheriv, createDecipheriv, randomBytes, scryptSync } = require('crypto');
 
 const FORMAT = 'pyquest-backup-v2';
 const V1 = 'pyquest-backup-v1'; // eski otomatik yedekler ve Ayarlar > Yedekten yükle'nin doğruladığı düz biçim
+// Ayarlar > Taşınabilir yedek indir: kullanıcının parolasıyla şifrelenir (scrypt + AES-256-GCM), her bilgisayarda açılır.
+const PORTABLE = 'pyquest-backup-portable-v1';
+const MIN_PASSWORD = 8;
+const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const NAME = /^(\d{6,})-(\d{4}-\d{2}-\d{2})-(kapanis|guncelleme|sifirlama|yukleme)\.json$/;
 const KEEP_DAYS = 7; // kapanış: günde en yeni bir dosya, son 7 kullanım günü
 const KEEP_EVENTS = 3; // güncelleme, sıfırlama ve yükleme öncesi: her türden son 3 dosya
@@ -160,9 +164,11 @@ function createBackups({ dir, version, encrypt, decrypt }) {
 
   // Ayarlar > Yedekten yükle: v2'yi practice.parseBackup'ın doğruladığı düz v1 metnine çevirir. v1 ve tanınmayan
   // metin olduğu gibi geçer (parseBackup reddeder). Bu hesapta çözülemeyen şifreli dosya { locked: true } döner.
-  function importText(text) {
+  // Taşınabilir dosya parolasız { needsPassword: true }, yanlış parolayla { wrongPassword: true } döner.
+  function importText(text, password) {
     let file;
     try { file = JSON.parse(text); } catch { return { text }; }
+    if (file?.format === PORTABLE) return openPortable(file, password);
     if (file?.format !== FORMAT) return { text };
     if (file.encrypted === false) return { text: JSON.stringify({ format: V1, createdAt: file.createdAt, data: file.data }) };
     try {
@@ -170,7 +176,39 @@ function createBackups({ dir, version, encrypt, decrypt }) {
     } catch { return { locked: true }; }
   }
 
-  return { open, save, exportText, importText };
+  return { open, save, exportText, importText, exportPortable };
 }
 
-module.exports = { createBackups };
+const portableKey = (password, salt) => scryptSync(String(password).normalize('NFC'), salt, 32, SCRYPT);
+
+// practice.buildBackup'ın düz v1 metnini parolayla şifreler. Kimlik (DEVICE_ONLY) zaten içinde değildir.
+function exportPortable(text, password) {
+  if (typeof password !== 'string' || [...password].length < MIN_PASSWORD) throw new Error('Parola en az 8 karakter olmalı');
+  const { createdAt, data } = JSON.parse(text);
+  if (!isObject(data) || !Object.entries(data).every(isEntry)) throw new Error('Geçersiz kayıt');
+  const salt = randomBytes(16);
+  const iv = randomBytes(12);
+  const head = { format: PORTABLE, createdAt, kdf: { name: 'scrypt', N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p, salt: salt.toString('base64') }, cipher: 'aes-256-gcm' };
+  const cipher = createCipheriv('aes-256-gcm', portableKey(password, salt), iv);
+  cipher.setAAD(Buffer.from(JSON.stringify(head)));
+  const body = Buffer.concat([cipher.update(JSON.stringify(data), 'utf8'), cipher.final()]);
+  return JSON.stringify({ ...head, iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64'), data: body.toString('base64') }, null, 2);
+}
+
+function openPortable(file, password) {
+  if (typeof password !== 'string' || !password) return { needsPassword: true };
+  const { kdf } = file;
+  if (kdf?.name !== 'scrypt' || kdf.N !== SCRYPT.N || kdf.r !== SCRYPT.r || kdf.p !== SCRYPT.p || file.cipher !== 'aes-256-gcm') return { text: '' };
+  const head = { format: PORTABLE, createdAt: file.createdAt, kdf, cipher: file.cipher };
+  try {
+    const decipher = createDecipheriv('aes-256-gcm', portableKey(password, Buffer.from(kdf.salt, 'base64')), Buffer.from(file.iv, 'base64'));
+    decipher.setAAD(Buffer.from(JSON.stringify(head)));
+    decipher.setAuthTag(Buffer.from(file.tag, 'base64'));
+    const plain = Buffer.concat([decipher.update(Buffer.from(file.data, 'base64')), decipher.final()]).toString('utf8');
+    return { text: JSON.stringify({ format: V1, createdAt: file.createdAt, data: JSON.parse(plain) }) };
+  } catch {
+    return { wrongPassword: true }; // yanlış parola ya da değiştirilmiş dosya: GCM etiketi tutmaz
+  }
+}
+
+module.exports = { createBackups, MIN_PASSWORD };
